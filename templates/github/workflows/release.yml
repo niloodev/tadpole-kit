@@ -1,0 +1,56 @@
+# TEMPLATE: tag-triggered release. Target: .github/workflows/release.yml.
+# Push a tag vX.Y.Z on main; CI re-runs the gates, builds, writes SHA256SUMS.txt and publishes a GitHub release.
+# Set runs-on to the platform you ship (windows-latest, macos-latest, ubuntu-latest). Delete this header.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pinned toolchain: a new compiler or linter release must not break a release by surprise.
+      # Uncomment exactly ONE block for the stack and pin its version (delete the others):
+      # - uses: actions/setup-node@v4
+      #   with:
+      #     node-version-file: .nvmrc
+      # - uses: actions/setup-go@v5
+      #   with:
+      #     go-version-file: go.mod
+      # - uses: dtolnay/rust-toolchain@master
+      #   with:
+      #     toolchain: 1.xx.0
+      # - uses: actions/setup-python@v5
+      #   with:
+      #     python-version-file: .python-version
+      # - uses: subosito/flutter-action@v2
+      #   with:
+      #     flutter-version: 3.xx.x
+
+      - name: Gates
+        run: |
+          {{LINT_CMD}}
+          {{TEST_CMD}}
+
+      - name: Build
+        run: "{{RELEASE_BUILD_CMD}}"
+
+      - name: Package and checksum
+        shell: bash
+        run: |
+          mkdir -p dist
+          # Copy the artifact with a versioned name, e.g. {{PROJECT_SLUG}}-${GITHUB_REF_NAME}-{{PLATFORM}}.{{EXT}}
+          {{PACKAGE_CMD}}
+          cd dist && sha256sum * > SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

@@ -1,0 +1,4 @@
+# TEMPLATE: target /.gitattributes. Forces LF so Windows/WSL/macOS agree; delete this comment.
+* text=auto eol=lf
+*.{png,jpg,jpeg,gif,webp,ico,glb,woff,woff2,pdf,zip} binary
+*.{cmd,bat,ps1} text eol=crlf

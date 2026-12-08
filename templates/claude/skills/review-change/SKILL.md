@@ -1,0 +1,36 @@
+---
+name: review-change
+description: Review the current change with parallel specialist reviewers, fix confirmed findings, prepare the environment and ask the owner for approval. Use after verify passes, before any commit of a feature or fix ("review this", "ready to ship?").
+---
+<!-- TEMPLATE: project skill. Target: .claude/skills/review-change/SKILL.md. Fill reviewers, demo accounts and the environment command; delete this comment. See handbook/07-review-agents.md. -->
+# Review change
+
+Skip only for docs-only changes, and say that you skipped it.
+
+## 1. Scope
+
+`git diff {{MAIN_BRANCH}}...HEAD --stat` and `git status`. Write a reviewer brief: goal, files, flows, roles involved, risky spots.
+
+## 2. Reviewers in parallel
+
+Launch {{REVIEWERS}} **in one message** (project subagents, or general-purpose agents told to read `.claude/agents/<name>.md`).
+Each one gets the brief, works read-only, verifies every finding in the code and returns severity, `file:line`, failure scenario, fix, what is already right, and a `VERDICT:` line.
+
+## 3. Fix
+
+Fix confirmed in-scope findings. Pre-existing or out-of-scope findings become follow-ups. Re-run the `verify` skill.
+
+## 4. Environment for the owner
+
+Bring up what the owner needs to try it (`{{ENV_UP_CMD}}`), check health, and keep it running.
+
+## 5. Ask for approval
+
+In {{OWNER_LANGUAGE}}, tell the owner:
+
+- what changed, in user terms;
+- where to try it and with which demo account ({{DEMO_ACCOUNTS}});
+- a short test script, including the edge cases the reviewers raised;
+- findings, fixes and follow-ups.
+
+Then ask approve / adjust. **Do not commit or report the change as finished before the owner approves.**

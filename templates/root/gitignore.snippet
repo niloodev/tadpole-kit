@@ -1,0 +1,23 @@
+# TEMPLATE: append to /.gitignore (keep the stack's own ignores too); delete this comment.
+
+# Secrets and local env (commit only .env.example)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Agent harness: shared settings are committed, personal ones are not
+.claude/settings.local.json
+.claude/.review-state
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Test and build output
+coverage/
+test-results/
+playwright-report/

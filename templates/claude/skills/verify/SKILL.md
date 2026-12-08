@@ -1,0 +1,36 @@
+---
+name: verify
+description: Run every automated check and a consistency pass over the diff, then report pass/fail per step. Use after implementing any change, before review, or when asked "is it green?", "run the checks", "verify".
+---
+<!-- TEMPLATE: project skill. Target: .claude/skills/verify/SKILL.md. Fill the commands; delete this comment. See handbook/08-skills.md. -->
+# Verify
+
+Run every step, even if an earlier one fails, then report. **Never claim success for a step you did not run.**
+
+## 1. Automated checks
+
+| Step | Command |
+|---|---|
+| Lint | `{{LINT_CMD}}` |
+| Format | `{{FORMAT_CHECK_CMD}}` |
+| Types | `{{TYPECHECK_CMD}}` |
+| Tests | `{{TEST_CMD}}` |
+| Build | `{{BUILD_CMD}}` |
+| Generated artifacts up to date | `{{GENERATE_CMD}} && git diff --exit-code {{GENERATED_PATHS}}` |
+| E2E (if a user flow changed and the app is up) | `{{E2E_CMD}}` |
+
+## 2. Consistency against the diff
+
+Use `git status --short` and `git diff {{MAIN_BRANCH}}...HEAD`:
+
+- Every new behavior has a test; every permission has an allowed-role and a role-below test.
+- No business rules in clients or entry layers.
+- Generated files regenerated and committed.
+- Docs updated in the same change: concept doc, `docs/API.md`, `docs/DECISIONS.md`, `docs/ROADMAP.md`, `CHANGELOG.md` `[Unreleased]`.
+- Language and writing rules from `docs/RULES.md` (no em dash, no comments except doc comments).
+
+## 3. Report
+
+A table `Step | Result (pass / fail / not run) | Note`, then the list of problems.
+
+Do not fix things silently inside this skill; report them so the caller decides.
