@@ -1,0 +1,11 @@
+# Local Claude Code settings (per machine)
+.claude/settings.local.json
+.claude/.review-state
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+.private-terms
