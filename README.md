@@ -1,0 +1,104 @@
+<h1 align="center">🐸 bootstrap-architecture-atomic</h1>
+
+<h4 align="center">A technology-agnostic handbook to bootstrap any project with AI coding agents: architecture, context-efficient docs, parallel review agents, skills, hooks and a development workflow, distilled from real projects. Point your agent at it and start building, with <a href="https://claude.com/claude-code" target="_blank">Claude Code</a> or any agent that reads <a href="https://agents.md/" target="_blank">AGENTS.md</a>.</h4>
+
+<p align="center">
+  <a href="#about">About</a> •
+  <a href="#how-to-use">How to use</a> •
+  <a href="#contents">Contents</a> •
+  <a href="#principles">Principles</a> •
+  <a href="#structure">Structure</a> •
+  <a href="#tools">Tools</a> •
+  <a href="#author">Author</a>
+</p>
+
+## About
+
+- A **playbook, not a framework**. It describes how to start a project so that people and agents can work on it from the first commit: what to ask, which docs to write, how to shape the code, how changes are reviewed and shipped.
+- **Agent-first.** [`AGENTS.md`](./AGENTS.md) tells an agent what to do when pointed here, and the [`bootstrap-project`](./.claude/skills/bootstrap-project/SKILL.md) skill runs the whole bootstrap as an interview → adapt → generate → verify loop.
+- **Technology-agnostic.** Principles come first and technology fills slots. The same practices are shown for web, backend, mobile, desktop (Rust) and CLI projects.
+- **Built on real projects.** Every practice records where it came from (for example [frog-devland](https://github.com/niloodev/frog-devland), [magista-rpg](https://github.com/niloodev/magista-rpg), [vee](https://github.com/niloodev/vee) and two private products). Chapter [14](./handbook/14-case-studies.md) shows how the practices evolved and which mistakes to avoid.
+- **Copy-ready.** [`templates/`](./templates) holds the actual files: `AGENTS.md`, `CLAUDE.md`, docs, reviewer subagents, skills, slash commands, hooks, `settings.json`, CI and release workflows. Fill the `{{PLACEHOLDERS}}` and go.
+
+## How to use
+
+- **Starting a new project:** open your agent in the new (empty) project folder and say:
+  > Bootstrap this project following `<path or URL to this repo>`. Read its AGENTS.md first.
+- **Retrofitting an existing project:** same prompt, plus "retrofit mode". The skill audits what exists and proposes only what is missing.
+- **Installing the skill globally (Claude Code):** copy [`.claude/skills/bootstrap-project`](./.claude/skills/bootstrap-project) to `~/.claude/skills/` and run `/bootstrap-project` from any project.
+- **Reading as a human:** start at [`handbook/00-index.md`](./handbook/00-index.md), then [01](./handbook/01-principles.md) and [02](./handbook/02-bootstrap-playbook.md); pick the rest by need.
+
+## Contents
+
+| # | Chapter | What you get |
+|---|---|---|
+| 00 | [Index](./handbook/00-index.md) | Map, reading paths, glossary |
+| 01 | [Principles](./handbook/01-principles.md) | The ideas everything else follows from |
+| 02 | [Bootstrap playbook](./handbook/02-bootstrap-playbook.md) | The ordered procedure, from interview to first commit |
+| 03 | [Architecture](./handbook/03-architecture.md) | Stack-agnostic MVC + Atomic Design, layers, unit anatomy, recipes |
+| 04 | [Context engineering](./handbook/04-context-engineering.md) | Docs that save tokens: router files, on-demand and path-scoped docs |
+| 05 | [Documentation system](./handbook/05-documentation-system.md) | Which docs exist, what each holds, size caps |
+| 06 | [Agent harness](./handbook/06-agent-harness.md) | CLAUDE.md / AGENTS.md, settings, hooks, subagents, memory |
+| 07 | [Review agents](./handbook/07-review-agents.md) | How parallel specialist reviewers work and how to enforce them |
+| 08 | [Skills](./handbook/08-skills.md) | Writing skills, skill chains, autonomy tiers |
+| 09 | [Development workflow](./handbook/09-development-workflow.md) | Stage loop, branches, commits, CI, releases |
+| 10 | [Quality and testing](./handbook/10-quality-and-testing.md) | Tests by layer, accessibility, measured budgets |
+| 11 | [Security baseline](./handbook/11-security-baseline.md) | Fail-closed auth, secrets, env, agent safety |
+| 12 | [Design system](./handbook/12-design-system.md) | Prototype first, token layers, skeletons |
+| 13 | [Writing and presentation](./handbook/13-writing-and-presentation.md) | Writing rules, README and commit style |
+| 14 | [Case studies](./handbook/14-case-studies.md) | How the practices evolved, mistakes to avoid |
+
+One-page checklists live in [`checklists/`](./checklists): bootstrap, definition of done, stage close, new module, security change.
+
+## Principles
+
+- **Docs are a context ladder:** a tiny root file routes to an architecture map, then to per-area docs, then to code. Agents read only the rung they need.
+- **Humans validate, agents review:** the user checks behavior and visuals first, then read-only specialist reviewers run in parallel on the diff, and nothing is "done" until their verdicts are handled.
+- **One source of truth per fact:** schemas and contracts generate types and clients, business rules live in one layer, decisions live in one log.
+- **Docs change in the same commit as the code.**
+- **Budgets are measured, not hoped for:** targets sit next to measured values, re-measured every milestone.
+- **Out of scope until a decision says otherwise,** and removed scope is deleted, not disabled.
+
+## Structure
+
+```
+AGENTS.md / CLAUDE.md     entry point for agents
+handbook/                 the material (00 to 14)
+templates/
+  root/                   AGENTS.md, CLAUDE.md, README, LICENSE, editor and git config, env example
+  docs/                   ARCH, RULES, DESIGN, DOMAIN, SECURITY, DEPLOY, API, ROADMAP, DECISIONS, ...
+  claude/                 settings.json, hooks, reviewer agents, skills, slash commands
+  github/                 CI, release, PR and issue templates
+checklists/               one-page checklists
+.claude/                  the bootstrap-project skill and this repo's own docs reviewer
+scripts/check-docs.sh     link, em dash and privacy checks (also run in CI)
+```
+
+## Tools
+
+##### Agents.
+
+- [Claude Code](https://claude.com/claude-code) (Primary target: subagents, skills, hooks, slash commands, memory)
+- [AGENTS.md](https://agents.md/) (Tool-neutral entry file read by Codex, Cursor, Copilot, Gemini and others)
+
+##### Conventions.
+
+- [Conventional Commits](https://www.conventionalcommits.org/) (Commit messages)
+- [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https://keepachangelog.com/) (Releases)
+- [Atomic Design](https://atomicdesign.bradfrost.com/) (UI composition levels)
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (Accessibility baseline)
+
+##### Code formatter, and other environment development tools.
+
+- [EditorConfig](https://editorconfig.org/) (Consistent whitespace and line endings)
+- [GitHub Actions](https://github.com/features/actions) (Runs `scripts/check-docs.sh` on every push)
+
+## Author
+
+**made by niloodev | Ezequiel Nilo**
+
+Distributed under the **MIT** license. See [`LICENSE`](./LICENSE) for more details.
+
+**ANY TIPS OR FEEDBACK IS HIGHLY APPRECIATED! 🐸**
+
+---
