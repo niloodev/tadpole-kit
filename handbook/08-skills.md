@@ -1,6 +1,6 @@
 # 08. Skills
 
-How to write skills: reusable, on-demand procedures an agent loads only when a task matches. This chapter covers their anatomy, how to write descriptions that trigger, how to chain them, autonomy tiers, persistent notes, shipping skills inside products, and how to test them.
+How to write skills: reusable, on-demand procedures an agent loads only when a task matches. This chapter covers their anatomy, how to write descriptions that trigger, how to chain them, autonomy tiers, persistent notes, shipping skills inside products, adopting third-party skills, and how to test them.
 
 ## Contents
 
@@ -18,7 +18,8 @@ How to write skills: reusable, on-demand procedures an agent loads only when a t
 - [12. Persistent notes](#12-persistent-notes)
 - [13. Skills shipped inside products](#13-skills-shipped-inside-products)
 - [14. Design-system skills from a prototype](#14-design-system-skills-from-a-prototype)
-- [15. Testing and iterating](#15-testing-and-iterating)
+- [15. Third-party skills](#15-third-party-skills)
+- [16. Testing and iterating](#16-testing-and-iterating)
 - [Related](#related)
 
 ---
@@ -194,8 +195,8 @@ If `SKILL.md` grows past ~200 lines, move tables and examples into `references/`
 Small skills that call each other beat one giant skill.
 
 ```text
-new-feature  --->  verify  --->  review-change  --->  (owner approval)  --->  commit
-   build            check           review + fix         human decides
+new-feature  --->  verify  --->  review-change  --->  (owner approval)  --->  commit  --->  pr-review  --->  PR (when asked)
+   build            check           review + fix         human decides                   last pass          human merges
 ```
 
 | Skill | Responsibility | Key rule | Template |
@@ -203,6 +204,7 @@ new-feature  --->  verify  --->  review-change  --->  (owner approval)  --->  co
 | `new-feature` | Build layer by layer | Each layer's tests pass before the next | [new-feature](../templates/claude/skills/new-feature/SKILL.md) |
 | `verify` | Run every automated check and consistency check, report a table | "Run every step, even if an earlier one fails. Never claim success for a step you did not run. Report, do not fix." | [verify](../templates/claude/skills/verify/SKILL.md) |
 | `review-change` | Scope the diff, launch reviewers in parallel, fix confirmed findings, prepare the environment for the owner, ask for approval | "Do not commit or report the change as finished before the owner approves." | [review-change](../templates/claude/skills/review-change/SKILL.md) |
+| `pr-review` | Last reviewer's-eye pass on the whole branch before each push that opens or updates a PR; fix only what the owner approves | "Do not edit before the owner answers. Push or open the PR only when asked." | [pr-review](../templates/claude/skills/pr-review/SKILL.md) |
 
 Why `verify` reports instead of fixing: if it fixed silently, the caller would not know the change had problems, and the fix would bypass review. The caller decides.
 
@@ -309,7 +311,26 @@ Why it is worth copying:
 
 See [12. Design system](12-design-system.md).
 
-## 15. Testing and iterating
+## 15. Third-party skills
+
+Some skills are worth installing instead of writing. Treat them like a dependency.
+
+| Rule | Why |
+|---|---|
+| Read the `SKILL.md` and its scripts before trusting it | A skill runs with the agent's permissions; it can start servers, write files and call the network |
+| Ask before installing; record the choice in `docs/DECISIONS.md` | Installing tools is a stop-and-ask action in the [bootstrap ground rules](../.claude/skills/bootstrap-project/SKILL.md) |
+| Pin the version and note how to update it | A skill changing under you changes the workflow silently |
+| Project scope (`.claude/skills/`) when it is a step of the project's workflow; user scope (`~/.claude/skills/`) only for personal extras | A workflow step must run the same for everyone; project-scoped skills travel with the repo |
+| Name where it sits in the loop (which step, before or after what) in `AGENTS.md` | Otherwise it is "available" but never run |
+| Project rules win | Write the precedence down when the skill has its own conventions (for example its own design doc format) |
+
+Recommended:
+
+| Skill | For | Step in the loop | Size |
+|---|---|---|---|
+| [Impeccable](https://impeccable.style) (`pbakaus/impeccable`) | Design critic for UI: `critique` (UX review with a heuristic score) and `audit` (accessibility, performance, responsive); other commands such as `polish` and `layout` act on the findings | Design critique ([09](09-development-workflow.md#1-the-stage-loop) step 4); rules in [12](12-design-system.md#10-visual-review-agents-vs-humans) | Any project with UI; optional |
+
+## 16. Testing and iterating
 
 Skills are prompts. Test them like code.
 
@@ -331,5 +352,5 @@ Signs a skill should be split: more than one "Use when" that has nothing in comm
 - [06. Agent harness](06-agent-harness.md): where skills sit next to agents, hooks and commands
 - [07. Review agents](07-review-agents.md): what `review-change` launches
 - [09. Development workflow](09-development-workflow.md): the stage loop the chain implements
-- [12. Design system](12-design-system.md): prototype skill details
-- Templates: [`_skill-template`](../templates/claude/skills/_skill-template/SKILL.md), [`new-feature`](../templates/claude/skills/new-feature/SKILL.md), [`verify`](../templates/claude/skills/verify/SKILL.md), [`review-change`](../templates/claude/skills/review-change/SKILL.md), [`close-stage` command](../templates/claude/commands/close-stage.md)
+- [12. Design system](12-design-system.md): prototype skill details, design critic
+- Templates: [`_skill-template`](../templates/claude/skills/_skill-template/SKILL.md), [`new-feature`](../templates/claude/skills/new-feature/SKILL.md), [`verify`](../templates/claude/skills/verify/SKILL.md), [`review-change`](../templates/claude/skills/review-change/SKILL.md), [`pr-review`](../templates/claude/skills/pr-review/SKILL.md), [`close-stage` command](../templates/claude/commands/close-stage.md)

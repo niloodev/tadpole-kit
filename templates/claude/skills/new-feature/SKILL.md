@@ -19,5 +19,7 @@ Work layer by layer. **Each layer's tests pass before moving to the next.**
 7. **UI**: units following the anatomy in `docs/ARCH.md` (view, hook, types, skeleton, test); all states (empty, loading, error, offline).
 8. **Docs**: concept doc (widen `paths:` if new files), `docs/API.md` and ARCH permission table, `docs/DECISIONS.md` entry, `CHANGELOG.md` line, roadmap status.
 9. **Verify**: run the `verify` skill.
-10. **Review and approval**: run the `review-change` skill.
-11. **Commit** only after approval, one logical change per commit.
+10. **(UI, if a design critic is installed) Design critique**: run its critique and audit on the changed screens, fix clear findings, list the rest for the owner, re-run `verify` if anything changed.
+11. **Review and approval**: run the `review-change` skill.
+12. **Commit** only after approval, one logical change per commit.
+13. **Before a PR**: run the `pr-review` skill on the whole branch. Push or open the PR only when the owner asks.

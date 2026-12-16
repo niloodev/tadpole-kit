@@ -1,6 +1,6 @@
 <h1 align="center">🐸 tadpole-kit</h1>
 
-<h4 align="center">A technology-agnostic handbook to bootstrap any project with AI coding agents: architecture, context-efficient docs, parallel review agents, skills, hooks and a development workflow, distilled from real projects. Point your agent at it and start building, with <a href="https://claude.com/claude-code" target="_blank">Claude Code</a> or any agent that reads <a href="https://agents.md/" target="_blank">AGENTS.md</a>.</h4>
+<h4 align="center">Every project starts as a tadpole. A technology-agnostic handbook to bootstrap any project with AI coding agents: architecture, context-efficient docs, parallel review agents, skills, hooks and a development workflow, distilled from real projects. Point your agent at it and start building, with <a href="https://claude.com/claude-code" target="_blank">Claude Code</a> or any agent that reads <a href="https://agents.md/" target="_blank">AGENTS.md</a>.</h4>
 
 <p align="center">
   <a href="#about">About</a> •
@@ -40,11 +40,11 @@
 | 05 | [Documentation system](./handbook/05-documentation-system.md) | Which docs exist, what each holds, size caps |
 | 06 | [Agent harness](./handbook/06-agent-harness.md) | CLAUDE.md / AGENTS.md, settings, hooks, subagents, memory |
 | 07 | [Review agents](./handbook/07-review-agents.md) | How parallel specialist reviewers work and how to enforce them |
-| 08 | [Skills](./handbook/08-skills.md) | Writing skills, skill chains, autonomy tiers |
-| 09 | [Development workflow](./handbook/09-development-workflow.md) | Stage loop, branches, commits, CI, releases |
+| 08 | [Skills](./handbook/08-skills.md) | Writing skills, skill chains, autonomy tiers, third-party skills |
+| 09 | [Development workflow](./handbook/09-development-workflow.md) | Stage loop, branches, commits, pre-PR pass, CI, releases |
 | 10 | [Quality and testing](./handbook/10-quality-and-testing.md) | Tests by layer, accessibility, measured budgets |
 | 11 | [Security baseline](./handbook/11-security-baseline.md) | Fail-closed auth, secrets, env, agent safety |
-| 12 | [Design system](./handbook/12-design-system.md) | Prototype first, token layers, skeletons |
+| 12 | [Design system](./handbook/12-design-system.md) | Prototype first, token layers, skeletons, design critique |
 | 13 | [Writing and presentation](./handbook/13-writing-and-presentation.md) | Writing rules, README and commit style |
 | 14 | [Case studies](./handbook/14-case-studies.md) | How the practices evolved, mistakes to avoid |
 
@@ -53,7 +53,7 @@ One-page checklists live in [`checklists/`](./checklists): bootstrap, definition
 ## Principles
 
 - **Docs are a context ladder:** a tiny root file routes to an architecture map, then to per-area docs, then to code. Agents read only the rung they need.
-- **Humans validate, agents review:** the user checks behavior and visuals first, then read-only specialist reviewers run in parallel on the diff, and nothing is "done" until their verdicts are handled.
+- **Humans validate, agents review:** an optional design critic makes a first pass on UI, the user checks behavior and visuals, then read-only specialist reviewers run in parallel on the diff, and nothing is "done" until their verdicts are handled. Every PR push gets a last pre-PR pass on the whole branch.
 - **One source of truth per fact:** schemas and contracts generate types and clients, business rules live in one layer, decisions live in one log.
 - **Docs change in the same commit as the code.**
 - **Budgets are measured, not hoped for:** targets sit next to measured values, re-measured every milestone.

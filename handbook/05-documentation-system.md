@@ -169,7 +169,7 @@ ADRs can also record **pivots**: a Before / Now table and a "Removed" list ("del
 ```markdown
 # Roadmap
 
-Each milestone ends with checks green, human validation, review, docs updated and a commit.
+Each milestone ends with checks green, design critique (UI, optional), human validation, review, docs updated and a commit.
 
 | # | Delivery | Acceptance criterion | Status |
 |---|---|---|---|

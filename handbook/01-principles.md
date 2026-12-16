@@ -72,7 +72,7 @@ Origin: a gym-management monorepo ("Business rules live only in the backend"), m
 
 The order matters:
 
-1. The agent implements and gets lint, typecheck, tests and build green.
+1. The agent implements and gets lint, typecheck, tests and build green (in UI projects, an optional design critic skill makes a first pass here).
 2. **A human validates** the behavior and visuals in the running app.
 3. Only then do the reviewer agents run.
 

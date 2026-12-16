@@ -9,7 +9,7 @@ Close stage $ARGUMENTS of {{PROJECT_NAME}}.
 
 ## 1. Checks
 
-Run `{{LINT_CMD}}`, `{{TYPECHECK_CMD}}`, `{{TEST_CMD}}`, `{{BUILD_CMD}}`, and `{{E2E_CMD}}` with the app up. Report each result; never claim a step you did not run.
+Run `{{LINT_CMD}}`, `{{TYPECHECK_CMD}}`, `{{TEST_CMD}}`, `{{BUILD_CMD}}`, and (UI only) `{{E2E_CMD}}` with the app up. Report each result; never claim a step you did not run.
 
 ## 2. Reviewers
 
@@ -28,10 +28,14 @@ In each prompt describe: the stage goal, the changed files (`git diff {{MAIN_BRA
 - `docs/DECISIONS.md`: any decision taken during the stage.
 - `CHANGELOG.md` `[Unreleased]`: user-visible changes.
 
-## 5. Commit
+## 5. Approval
+
+Show the user the verdicts, what the fixes changed (`git diff --stat`) and the follow-ups, then ask approve / adjust. The earlier validation covered the stage, not the reviewer fixes. **Commit only after an explicit approve.**
+
+## 6. Commit
 
 Conventional Commits on the stage branch (`stage-N-<slug>`), body as bullets ending with a `Docs:` line, no em dash. Do not push or merge unless the user asks. If commit signing times out, leave the changes staged and give the user the exact commit command.
 
-## 6. Summary
+## 7. Summary
 
-Verdicts, what was fixed, what is pending, and the next stage.
+Verdicts, what was fixed, what is pending, and the next stage. If a PR comes next, say that the `pr-review` skill runs on the whole branch before the push that opens it (and before every push that updates it).

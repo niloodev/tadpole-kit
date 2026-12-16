@@ -7,6 +7,10 @@ description: Review the current change with parallel specialist reviewers, fix c
 
 Skip only for docs-only changes, and say that you skipped it.
 
+## 0. Gate: owner validation first (UI changes)
+
+If the change touches UI and the owner has not validated it in this conversation, do not launch reviewers yet. Bring up the environment (`{{ENV_UP_CMD}}`), ask the owner to try it (after the optional design critique), adjust until they say ok. Review tokens spent on a UI that will still change are wasted.
+
 ## 1. Scope
 
 `git diff {{MAIN_BRANCH}}...HEAD --stat` and `git status`. Write a reviewer brief: goal, files, flows, roles involved, risky spots.
@@ -24,7 +28,7 @@ Fix confirmed in-scope findings. Pre-existing or out-of-scope findings become fo
 
 Bring up what the owner needs to try it (`{{ENV_UP_CMD}}`), check health, and keep it running.
 
-## 5. Ask for approval
+## 5. Ask for approval (sign-off after review)
 
 In {{OWNER_LANGUAGE}}, tell the owner:
 
@@ -34,3 +38,7 @@ In {{OWNER_LANGUAGE}}, tell the owner:
 - findings, fixes and follow-ups.
 
 Then ask approve / adjust. **Do not commit or report the change as finished before the owner approves.**
+
+## Next
+
+After the commit, before any push that opens or updates a PR: the `pr-review` skill.

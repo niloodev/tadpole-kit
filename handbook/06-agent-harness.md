@@ -40,6 +40,7 @@ apps/<app>/CLAUDE.md           3-6 bullets specific to the folder
     new-feature/SKILL.md       layered implementation checklist
     verify/SKILL.md            run every check, report pass/fail
     review-change/SKILL.md     orchestrate reviewers, fix, ask for approval
+    pr-review/SKILL.md         last pass on the whole branch before each PR push
   commands/
     close-stage.md             /close-stage: end-of-stage flow
   rules/
@@ -270,7 +271,7 @@ Run every step, even if an earlier one fails, then report. Never claim success f
 ...
 ```
 
-Skills chain: `new-feature -> verify -> review-change`. Full guide: [08. Skills](08-skills.md).
+Skills chain: `new-feature -> verify -> review-change -> commit -> pr-review`. Third-party skills (such as a design critic) are adopted like dependencies. Full guide: [08. Skills](08-skills.md).
 
 ## Slash commands
 
@@ -282,10 +283,10 @@ description: Close the current stage: checks, reviewers in parallel, fixes, reco
 argument-hint: "[stage number]"
 ---
 
-Only run this if the user already validated stage $ARGUMENTS in the browser in this conversation.
+Only run this if the user already validated stage $ARGUMENTS (browser, device or CLI) in this conversation.
 If not, stop and ask for validation.
 
-1. Checks: lint, typecheck, test, build; e2e if the app is up.
+1. Checks: lint, typecheck, test, build; e2e (UI only) with the app up.
 2. Reviewers: launch NOW, in parallel (in one message) ...
 ```
 

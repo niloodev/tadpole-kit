@@ -48,7 +48,7 @@ The main agent stays in charge. Reviewers report; the main agent decides, fixes 
 | One context window fills with every doc. | Each reads only the docs for its lens. |
 | Findings mixed together. | Findings grouped by domain, each with its own verdict. |
 
-Rule of thumb: 3 to 4 lenses per project. More than 5 and triage becomes the bottleneck.
+Rule of thumb: 3 to 4 lenses for a size M project. Size L runs all that apply; past 5, triage becomes the bottleneck, so keep reports short and re-review only the lenses with findings ([12](#12-cost-control)).
 
 ## 3. The lens catalog
 
@@ -57,14 +57,23 @@ Pick the lenses the project needs. Each row maps to a template in [`../templates
 | Lens | What it checks | Tools | Include when | Origin |
 |---|---|---|---|---|
 | **Security** | Authorization on every entry point (role read from the DB, not from the token), fail-closed defaults, input validation with limits, injection (SQL, shell, XSS, CSV formulas), secrets and env (new var in schema + example + deploy doc), session and cookie flags, rate limits, error messages that leak, dependency audit when the manifest changed, unsafe/FFI isolation, processes started without a shell | Read, Grep, Glob, Bash | Sizes M and L always; size S only if the project touches secrets, network or untrusted input ([sizing](02-bootstrap-playbook.md#sizing-minimal-vs-full-harness)) | All five projects |
-| **Performance** | Work in render/update paths, N+1 queries, missing indexes, unbounded caches and channels, I/O on the UI thread, polling, subscriptions alive while hidden, memory and GPU resource cleanup, bundle size and lazy loading. Measures against a **reference scale** (the realistic worst case). | Read, Grep, Glob, Bash | Apps with UI, realtime, large data or a resource budget | frog-devland, magista-rpg |
+| **Performance** | Work in render/update paths, N+1 queries, missing indexes, unbounded caches and channels, I/O on the UI thread, polling, subscriptions alive while hidden, memory and GPU resource cleanup, bundle size and lazy loading. Measures against a **reference scale** (the realistic worst case). | Read, Grep, Glob, Bash | Projects with budgets or a reference scale (UI, realtime, large data) | frog-devland, magista-rpg |
 | **Quality / tests** | Runs lint, typecheck and tests. Layering and dependency rule, folder-per-unit anatomy, dead code, comments that lie, missing tests ("say exactly what is missing"), races, business rules leaking into clients | Read, Grep, Glob, Bash | Always (can merge with performance in small projects) | magista-rpg, a gym-management monorepo |
 | **Accessibility / UX** | WCAG 2.2 AA: landmarks, one h1, keyboard and focus, accessible names, contrast (4.5:1 text, 3:1 graphics), 200% text, 320 px width, reduced motion, tap targets, empty/loading/error/offline states, never color alone, status announcements, robust data (long text, zero, negatives, empty lists) | Read, Grep, Glob, Bash | Any user-facing UI | a public-transparency portal, a gym-management monorepo |
-| **Docs** | Every touched module's summary is current and within its size cap, architecture/module index/roadmap status updated, doc comments present on public items, verbose prose, stale docs, duplication between docs | Read, Grep, Glob, Bash | Always when docs are agent context (see [04](04-context-engineering.md)) | frog-devland |
+| **Docs** | Every touched module's summary is current and within its size cap, architecture/module index/roadmap status updated, doc comments present on public items, verbose prose, stale docs, duplication between docs | Read, Grep, Glob, Bash | Doc-heavy projects, where docs are agent context (see [04](04-context-engineering.md)) | frog-devland |
 | **Visual (static)** | Tokens only, no hardcoded colors or sizes, type ramp, radii, spacing grid, light and dark contrast, DPI scaling, consistent motion curves. **Never captures screenshots.** Must end by asking the human to validate visually with a short checklist. | Read, Grep, Glob (**no Bash**) | Projects with a design system | frog-devland |
 | **Domain / business rules** | The diff against the domain rules doc: state machine transitions, value invariants, per-role permissions, wording, cache invalidation after writes. **Checks numbers shown in the UI against the database** with read-only queries. | Read, Grep, Glob, Bash | Projects with real domain rules (finance, legal, health, games) | a public-transparency portal |
 
-Lenses deliberately **not** automated in some projects: visual fidelity (the human checks it in the browser) and design taste. Say so in the root agent file so nobody expects it.
+Lenses deliberately **not** automated as reviewers: visual fidelity (the human checks it in the browser) and design taste. Say so in the root agent file so nobody expects it. Taste stays the human's call, but in UI projects a design-critic **skill** can make a first pass before the human looks (see below).
+
+### Passes that are skills, not reviewer subagents
+
+Two passes sit next to the lenses but do not follow the reviewer shape (read-only, no servers, report only). The main agent runs them as skills.
+
+| Pass | When | Why it is not a reviewer subagent |
+|---|---|---|
+| **Design critique** (optional, UI only) | After checks, before human validation | It renders the UI, may start a local server, writes its own files and runs its own sub-agents. Rules in [12](12-design-system.md#10-visual-review-agents-vs-humans) |
+| **Pre-PR pass** | After the commit, before each push that opens or updates a PR | It is not a lens on one risk but a last pass on the PR as a whole, and it fixes what the human approves. Rule in [09](09-development-workflow.md#7-pull-requests) |
 
 ## 4. Anatomy of a reviewer file
 
@@ -184,6 +193,7 @@ Required fields:
  implement the change
  run checks (lint, typecheck, test, build)
    all green? no -> fix, rerun
+ [UI change, optional] design critique skill, fix clear findings
  [UI change] ask the human to validate
    human ok? no -> adjust, repeat
  write ONE brief per reviewer
@@ -201,6 +211,7 @@ Required fields:
  [optional] relaunch only the lenses that had findings
  record verdicts (roadmap history, summary to the user)
  ask for approval -> commit
+ pr-review on the whole branch -> human picks fixes -> push / PR when asked
 ```
 
 Key points:
@@ -244,12 +255,13 @@ Follow your report contract. End with the VERDICT line.
 
 | Situation | Review? | Why |
 |---|---|---|
-| Code change with UI, not yet validated by the human | **Not yet.** Ask the human to validate first. | Review tokens spent on a UI that will still change are wasted. |
+| Code change with UI, not yet validated by the human | **Not yet.** Optional design critique skill first, then ask the human to validate. | Review tokens spent on a UI that will still change are wasted. |
 | Code change, human validated (or no UI) | Yes, all relevant lenses | This is the normal gate. |
 | Docs-only change | May skip, **must say so** ("skipped review: docs only") | Cheap, but the skip is explicit and visible. |
 | Config or dependency bump | Security (audit) + quality (checks) | Supply chain and build breakage are the real risks. |
 | Large stage (many features) | Yes, at stage close | Cheaper than per-commit, and reviewers see the whole flow. |
 | Hotfix | Security + quality minimum | Speed matters, but auth and tests still do. |
+| Before the push that opens or updates a PR | `pr-review` on the whole branch ([09](09-development-workflow.md#7-pull-requests)) | Not a lens; a last pass on the PR as a whole. |
 
 > Origin: "I validate, then the agents review" was chosen explicitly in a public-transparency portal, so review cost is not spent on versions that will change.
 
@@ -260,7 +272,7 @@ How sure do you want to be that review happens? Three levels, each building on t
 | Level | Mechanism | Strength | Cost | Origin |
 |---|---|---|---|---|
 | **1. Rule** | A "Mandatory workflow per feature" section in the root agent file: checks green, then the N reviewers in parallel, then fix | Weak. The agent may forget in long sessions or when the user rushes it. | Zero setup | frog-devland |
-| **2. Command / skill** | A slash command (`/close-stage`) or a skill chain (`new-feature -> verify -> review-change`) that contains the whole sequence | Medium. Runs reliably once invoked, but someone must invoke it. | One file | a public-transparency portal, a gym-management monorepo |
+| **2. Command / skill** | A slash command (`/close-stage`) or a skill chain (`new-feature -> verify -> review-change`, then `pr-review` before a PR) that contains the whole sequence | Medium. Runs reliably once invoked, but someone must invoke it. | One file | a public-transparency portal, a gym-management monorepo |
 | **3. Stop hook gate** | A `Stop` hook fingerprints the diff. If code changed since the last review, it **blocks the first attempt to end the turn** and returns the review instructions as the reason. | Strong nudge, not a hard lock: Claude Code sets `stop_hook_active` on the retry, so the gate fires once per turn (and again on the next turn while the diff stays unreviewed). | A script plus settings | magista-rpg |
 
 ### The Stop hook gate in short
@@ -360,10 +372,11 @@ Also:
 
 - [04. Context engineering](04-context-engineering.md): why reviewers read only touched docs
 - [06. Agent harness](06-agent-harness.md): subagents, hooks and settings in general
-- [08. Skills](08-skills.md): the `review-change` skill and skill chains
-- [09. Development workflow](09-development-workflow.md): where review sits in the stage loop
+- [08. Skills](08-skills.md): the `review-change` and `pr-review` skills, skill chains, third-party skills
+- [09. Development workflow](09-development-workflow.md): where review sits in the stage loop, the pre-PR pass
 - [10. Quality and testing](10-quality-and-testing.md): checks the quality reviewer runs
 - [11. Security baseline](11-security-baseline.md): what the security lens enforces
+- [12. Design system](12-design-system.md): the design critique and the visual review split
 - Templates: [security](../templates/claude/agents/security-reviewer.md), [performance](../templates/claude/agents/performance-reviewer.md), [quality](../templates/claude/agents/quality-reviewer.md), [a11y](../templates/claude/agents/a11y-reviewer.md), [docs](../templates/claude/agents/docs-reviewer.md), [visual](../templates/claude/agents/visual-reviewer.md), [domain](../templates/claude/agents/domain-reviewer.md)
-- [`close-stage` command](../templates/claude/commands/close-stage.md), [`review-change` skill](../templates/claude/skills/review-change/SKILL.md), [review gate hook](../templates/claude/hooks/review-gate.sh)
+- [`close-stage` command](../templates/claude/commands/close-stage.md), [`review-change` skill](../templates/claude/skills/review-change/SKILL.md), [`pr-review` skill](../templates/claude/skills/pr-review/SKILL.md), [review gate hook](../templates/claude/hooks/review-gate.sh)
 - Checklist: [stage close](../checklists/stage-close.md)

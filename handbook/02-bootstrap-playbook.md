@@ -61,7 +61,7 @@ Not every project needs everything. Pick a size in Phase 0 and record it as a de
 | PostToolUse format hook | Optional | Yes | Yes |
 | Stop review gate hook | No | Optional: add it when agents run long autonomous sessions | Yes |
 | Reviewer agents | `quality`; add `security` only if the project touches secrets, network or untrusted input | `security` + `quality` always; `a11y`/`visual` if UI; `performance` if budgets; `domain` if business rules; `docs` if docs-heavy | Same as M, usually all that apply |
-| Skills and commands | None (the verify checklist may be a section in AGENTS.md) | `new-feature`, `verify`, `review-change` + `close-stage` command | Same as M plus domain skills |
+| Skills and commands | None (the verify checklist may be a section in AGENTS.md; a pre-PR rule line if the project uses PRs) | `new-feature`, `verify`, `review-change`, `pr-review` + `close-stage` command | Same as M plus domain skills |
 | CI | Lint + test (+ build) | Lint, format, typecheck, test, build, drift check if generated code | Same as M plus e2e |
 | Docker | Only if there is a DB or service | If there is a DB or service | Yes, with profiles |
 
@@ -94,7 +94,7 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
 | 8 | Accessibility | Target level (WCAG 2.2 AA is the default)? Specific audiences (older users, low vision)? | Sets a11y tests and the a11y reviewer |
 | 9 | Deploy target | Where does it run? (VPS + Docker, serverless, app stores, desktop installer) | Shapes DEPLOY.md, Docker and release workflow |
 | 10 | Visibility and license | Public or private repo? License? | LICENSE file, README author block, CI permissions |
-| 11 | Design source | Figma, a prototype, a written brief, or "agent designs"? | Decides whether a design-first phase is needed ([12](12-design-system.md)) |
+| 11 | Design source | Figma, a prototype, a written brief, or "agent designs"? With UI: use a design critic skill (e.g. Impeccable) before human validation? | Decides whether a design-first phase is needed and whether the stage loop has a design critique step ([12](12-design-system.md)) |
 | 12 | Integrations | External APIs, official data sources, auth providers? | Becomes `docs/integrations/` and env vars |
 | 13 | Out of scope | What should explicitly NOT be built now? | Seeds the out-of-scope list |
 | 14 | Review process | Who approves changes? Should the agent ask for approval before each commit? | Shapes the stage loop and the `review-change` skill |
@@ -206,9 +206,10 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
    - PostToolUse format hook from [format.sh](../templates/claude/hooks/format.sh): sizes M and L; optional for S. Never blocks.
    - Stop review gate from [review-gate.sh](../templates/claude/hooks/review-gate.sh): size L always; size M when agents run long autonomous sessions; never for S. Without the gate, also remove the `review-gate.sh --mark` entry from the allowlist.
 5. Add reviewer agents for the lenses the [sizing table](#sizing-minimal-vs-full-harness) gives this size, starting from [security-reviewer.md](../templates/claude/agents/security-reviewer.md) and its siblings. Fill each one's "mandatory context" with this project's docs.
-6. Size M and L: add the skills `new-feature`, `verify` and `review-change` (start from [new-feature](../templates/claude/skills/new-feature/SKILL.md)) and the stage-closing command from [close-stage.md](../templates/claude/commands/close-stage.md). Size S: skip skills; put a short "Verify" checklist section in AGENTS.md instead.
-7. Size L: add path-scoped concept docs (Phase 6) and CI e2e.
-8. Write nested `CLAUDE.md` files (3-6 bullets) in each app folder of a monorepo.
+6. Size M and L: add the skills `new-feature`, `verify`, `review-change` and `pr-review` (start from [new-feature](../templates/claude/skills/new-feature/SKILL.md) and [pr-review](../templates/claude/skills/pr-review/SKILL.md)) and the stage-closing command from [close-stage.md](../templates/claude/commands/close-stage.md). Size S: skip skills; put a short "Verify" checklist section in AGENTS.md instead (plus the pre-PR rule line if the project uses PRs).
+7. UI projects, if the user chose a design critic in phase 0: ask before installing it (e.g. Impeccable, project scope, pinned version), record the choice in `docs/DECISIONS.md`, fill `{{DESIGN_CRITIC}}` (e.g. `impeccable`) in the `AGENTS.md` workflow and keep the critic line of the gitignore snippet. Without a critic, delete both. See [08](08-skills.md#15-third-party-skills).
+8. Size L: add path-scoped concept docs (Phase 6) and CI e2e.
+9. Write nested `CLAUDE.md` files (3-6 bullets) in each app folder of a monorepo.
 
 **Outputs:** `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/*`, `.claude/agents/*`, `.claude/skills/*`, `.claude/commands/*`.
 
@@ -243,7 +244,7 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
 1. Copy [ROADMAP.md](../templates/docs/ROADMAP.md) (sizes M and L; optional for S, which may skip this phase).
 2. Milestone 0 is always **Bootstrap**: git, docs, harness, CI green. It is done at the end of this playbook.
 3. Split the scope into milestones that each deliver something a human can try. Each row has: number, delivery, acceptance criterion, status.
-4. Add the closing rule at the top: "Each milestone ends with checks green, human validation, review, docs updated and a commit."
+4. Add the closing rule at the top: "Each milestone ends with checks green, design critique (UI, optional), human validation, review, docs updated and a commit."
 5. Leave room for inserted milestones (7.5, 7.6) for audits and fixes found later.
 
 **Outputs:** `docs/ROADMAP.md`.

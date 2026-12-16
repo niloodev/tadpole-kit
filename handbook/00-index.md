@@ -37,11 +37,11 @@ To point an agent at this repo, say something like: "Read `AGENTS.md` in this re
 | 05 | [Documentation system](05-documentation-system.md) | Which documents exist, what each holds, and size caps |
 | 06 | [Agent harness](06-agent-harness.md) | Agent files, settings, hooks, subagents, skills, commands and memory |
 | 07 | [Review agents](07-review-agents.md) | Read-only specialist reviewers that run in parallel |
-| 08 | [Skills](08-skills.md) | Writing, chaining and testing skills |
-| 09 | [Development workflow](09-development-workflow.md) | The stage loop, branches, commits, CI and releases |
+| 08 | [Skills](08-skills.md) | Writing, chaining and testing skills; adopting third-party ones |
+| 09 | [Development workflow](09-development-workflow.md) | The stage loop, branches, commits, the pre-PR pass, CI and releases |
 | 10 | [Quality and testing](10-quality-and-testing.md) | Tests by layer, a11y, budgets, enforced boundaries |
 | 11 | [Security baseline](11-security-baseline.md) | Auth, validation, secrets, supply chain, agent safety |
-| 12 | [Design system](12-design-system.md) | Design first, token layers, skeletons, visual review |
+| 12 | [Design system](12-design-system.md) | Design first, token layers, skeletons, design critique, visual review |
 | 13 | [Writing and presentation](13-writing-and-presentation.md) | Language policy, writing rules, README and repo description |
 | 14 | [Case studies](14-case-studies.md) | How these practices evolved, and mistakes worth avoiding |
 
@@ -104,8 +104,10 @@ checklists/                 bootstrap, definition-of-done, stage-close, new-modu
 | **Module summary** | `SUMMARY.md` next to a package or module: public API, state, invariants. 40 lines or fewer. |
 | **Reviewer lens** | One review perspective (security, performance, quality, a11y, docs, visual, domain). Each lens is its own read-only subagent. |
 | **Verdict line** | The fixed last line of a reviewer report, e.g. `VERDICT: approved` or `VERDICT: fix before finishing`. Easy to grep and easy for the orchestrator to act on. |
-| **Stage** | One unit of delivery: a milestone in the roadmap with acceptance criteria. Each stage ends with checks, human validation, review, a record and a commit. |
+| **Stage** | One unit of delivery: a milestone in the roadmap with acceptance criteria. Each stage ends with checks, an optional design critique (UI), human validation, review, a record and a commit; a pre-PR pass runs before each PR push. |
 | **Decision log** | An append-only, numbered record of product and architecture decisions with date and reason. Decisions are never edited; a new entry supersedes an old one. |
+| **Pre-PR pass** | The `pr-review` skill run on the whole branch against the base before every push that opens or updates a PR. Catches what reviewers and CI skip; fixes only what the human approves. |
+| **Design critique** | An optional critic skill (such as Impeccable) run on UI after checks and before human validation. A first pass on taste; the human still decides. |
 | **Validate queue** | `VALIDATE.md`: dated checklists of what a human must try in the running app, collected while agents work on their own. |
 | **Envelope** | The uniform result shape returned by controllers, e.g. `{ message, payload } \| { error }`. |
 | **Error catalog** | A per-entity constant map of user-facing error messages. Controllers return keys from it, never ad hoc strings. |

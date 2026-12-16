@@ -41,7 +41,9 @@ Items are tagged by harness size: **S** solo tool, script, library or CLI; **M**
 - [ ] **M+** (S optional): format hook (PostToolUse)
 - [ ] Reviewers: **S** `quality-reviewer` (+ `security-reviewer` only if secrets, network or untrusted input); **M+** `security-reviewer` + `quality-reviewer`, plus a11y/visual (UI), performance (budgets), domain (business rules), docs (doc-heavy)
 - [ ] **S:** verify checklist as a section in `AGENTS.md`, review rule in `AGENTS.md`
-- [ ] **M+:** skills `new-feature`, `verify`, `review-change` and the `/close-stage` command
+- [ ] **M+:** skills `new-feature`, `verify`, `review-change`, `pr-review` and the `/close-stage` command
+- [ ] **S** with PRs: pre-PR rule line in `AGENTS.md`
+- [ ] UI: design critic (e.g. Impeccable) offered; if chosen, installed after a yes, recorded in DECISIONS, step in the `AGENTS.md` workflow, only its per-machine config ignored (without a critic: step and ignore line deleted)
 - [ ] **L** (M optional, for long autonomous sessions): review gate Stop hook, tested ([06](../handbook/06-agent-harness.md#stop-the-review-gate))
 
 ## 6. Docs

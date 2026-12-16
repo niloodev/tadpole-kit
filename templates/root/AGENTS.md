@@ -1,4 +1,4 @@
-<!-- TEMPLATE: root agent instructions (source of truth for every coding agent). Target: /AGENTS.md. Fill every {{PLACEHOLDER}}, keep it within the router cap (handbook/04-context-engineering.md, context budget), delete this comment. Markers: (M+) = sizes M and L only; (S only); (if services); (UI only); (if contracts/generated code). Delete lines whose marker does not apply, then delete the markers. -->
+<!-- TEMPLATE: root agent instructions (source of truth for every coding agent). Target: /AGENTS.md. Fill every {{PLACEHOLDER}}, keep it within the router cap (handbook/04-context-engineering.md, context budget), delete this comment. Markers: (M+) = sizes M and L only; (S only); (if services); (UI only); (if contracts/generated code); (if the project uses PRs); (if a design critic). Delete lines whose marker does not apply, then delete the markers. -->
 # {{PROJECT_NAME}}
 
 {{ONE_LINE_PITCH}} Status: {{STATUS_LINE}}. (M+) Plan in `docs/ROADMAP.md`.
@@ -51,12 +51,16 @@ Before saying a change is done, run and report each step (never claim a step you
 ## Review rule (S only)
 
 After each change, run the `quality-reviewer` agent on the diff, plus `security-reviewer` if the change touches secrets, the network or untrusted input. Fix confirmed findings, re-run Verify, then report each verdict.
+(UI only, if a design critic) Before showing a UI change to the user, run `/{{DESIGN_CRITIC}} critique` and `audit`; fix clear findings.
+(if the project uses PRs) Before any push that opens or updates a PR, re-read the whole branch diff against `{{MAIN_BRANCH}}` as a strict reviewer would (names, casts, duplicated rules, untested branches), show the findings and fix only the approved ones. Docs-only PR: may skip, say so.
 
 ## Workflow per stage (M+)
 
 1. Implement the stage scope with lint, typecheck, tests and build green.
-2. Stop and ask the user to validate it (browser, device or CLI). Do not run reviewers before the ok.
-3. With the ok, run `/close-stage`: e2e (UI only) + reviewers in parallel, fixes, ROADMAP and DECISIONS updated, commit on the stage branch.
+2. (UI only, if a design critic) `/{{DESIGN_CRITIC}} critique` and `audit` on the changed screens; fix clear findings, list the rest. `docs/DESIGN.md` wins.
+3. Stop and ask the user to validate it (browser, device or CLI). Do not run reviewers before the ok.
+4. With the ok, run `/close-stage`: e2e (UI only) + reviewers in parallel, fixes, ROADMAP and DECISIONS updated, your approval, commit on the stage branch.
+5. Before every push that opens or updates a PR: `pr-review` on the whole branch, findings to the user, fix the approved ones (docs-only PR: may skip, say so). Push or open the PR only when asked.
 
 ## Project rules
 

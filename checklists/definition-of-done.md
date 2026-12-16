@@ -26,6 +26,7 @@ Generic version. Each project keeps its own copy in `docs/ARCH.md`. Rationale: [
 
 ## Review
 
+- [ ] (UI, if the project uses a design critic) Design critique run before validation; clear findings fixed
 - [ ] User validated the result (UI, CLI output or device)
 - [ ] Reviewers run in parallel; confirmed findings fixed; follow-ups recorded
 - [ ] Checks re-run after the fixes
@@ -33,4 +34,5 @@ Generic version. Each project keeps its own copy in `docs/ARCH.md`. Rationale: [
 ## Commit
 
 - [ ] Conventional Commit on a branch, body with a `Docs:` line
+- [ ] Before each push that opens or updates a PR: `pr-review` on the whole branch (S: the `AGENTS.md` pre-PR rule), approved findings fixed; docs-only PR may skip, said so
 - [ ] No push or merge without the user asking

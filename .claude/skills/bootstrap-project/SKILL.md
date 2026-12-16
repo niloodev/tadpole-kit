@@ -39,7 +39,7 @@ Ask in **one** message (use AskUserQuestion when available), offering a recommen
 2. Platform and stack (or "propose one"); monorepo or single app; does it run services (DB, queues, servers)?
 3. Languages: code/commits, docs, UI, agent replies.
 4. Budgets and reference scale (e.g. "idle under 200 MB", "150 items per screen, 10 users").
-5. Hosting / distribution, and whether there is a design source (Figma, prototype, brief).
+5. Hosting / distribution, whether there is a design source (Figma, prototype, brief) and, for UI, whether to use a design critic skill (recommend [Impeccable](https://impeccable.style); optional).
 6. Repo name, visibility, license, author handle and name (only confirm; never decide alone). Suggest MIT; for other licenses point the user to https://choosealicense.com.
 7. **Harness size** (S / M / L), with your recommendation from the sizing table in chapter 02.
 
@@ -91,11 +91,13 @@ Read `HANDBOOK/handbook/06-agent-harness.md`, `HANDBOOK/handbook/07-review-agent
 | `templates/claude/settings.json` | `.claude/settings.json` (adjust the allowlist to the real scripts; no absolute paths; without a gate, drop the Stop hook entry and the `review-gate.sh --mark` allowlist entry) | S, M, L |
 | `templates/claude/hooks/format.sh` | `.claude/hooks/format.sh` (fill the formatter branches; `chmod +x`) | M, L; optional for S |
 | `templates/claude/agents/*-reviewer.md` | `.claude/agents/` (only the lenses chosen below) | S, M, L |
-| `templates/claude/skills/{new-feature,verify,review-change}/` | `.claude/skills/` | M+ |
+| `templates/claude/skills/{new-feature,verify,review-change,pr-review}/` | `.claude/skills/` (`pr-review` keeps its `references/checklist.md`) | M+ |
 | `templates/claude/commands/close-stage.md` | `.claude/commands/close-stage.md` | M+ |
 | `templates/claude/hooks/review-gate.sh` | `.claude/hooks/review-gate.sh` (fill reviewers and checks; `chmod +x`) | L; M optional |
 
-**S** has no skills: put the verify checklist (checks to run before finishing) as a section in `AGENTS.md`.
+**S** has no skills: put the verify checklist (checks to run before finishing) as a section in `AGENTS.md`, plus the pre-PR rule line of the template if the project uses PRs.
+
+**Design critic (UI only, if chosen in phase 0):** ask before installing it (project scope, pinned version), record it in `docs/DECISIONS.md`, fill `{{DESIGN_CRITIC}}` (e.g. `impeccable`) in the `AGENTS.md` workflow and keep the critic line of the gitignore snippet (without a critic, delete both). `docs/DESIGN.md` stays the design source. See `HANDBOOK/handbook/08-skills.md`, section "Third-party skills".
 
 Choosing reviewers (see chapter 07):
 

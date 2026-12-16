@@ -173,11 +173,24 @@ Atomic levels in code mirror the design library (atoms, molecules, organisms, pa
 | Type ramp, radii, grid, motion curves | Visual reviewer (static) | Compares with DESIGN.md |
 | Contrast in light and dark | Visual reviewer + a11y e2e | Token table + axe |
 | DPI scaling, layout at sizes | Robustness e2e | 320/768/1280 px |
+| Hierarchy, spacing rhythm, UX heuristics, generic "template" look (first pass on taste) | Design critic skill (optional), e.g. [Impeccable](https://impeccable.style) `critique` + `audit` | Main agent runs it after checks, before the human; renders the page and scores it |
 | Does it look right, feel right, match the design | **Human** | Runs the app; checklist in `docs/VALIDATE.md` |
 
 The visual reviewer **must end by asking the human to validate visually**, with a short checklist. During autonomous work, those requests accumulate in `docs/VALIDATE.md` (dated sections, `- [ ]` items, superseded items struck through). Template: [`../templates/docs/VALIDATE.md`](../templates/docs/VALIDATE.md).
 
 Why humans: agents cannot reliably judge visual quality from code, and screenshot loops are expensive. Agents check rules; humans check taste.
+
+Where a design critic fits (step 4 of the [stage loop](09-development-workflow.md#1-the-stage-loop)):
+
+| Rule | Why |
+|---|---|
+| Run it after checks are green, before asking the human | The human's round goes to taste and fit, not to obvious hierarchy or state problems |
+| Fix only clear findings; list the debatable ones for the human | The critic proposes, the human decides |
+| Its verdict never replaces human validation | A score is not an "ok" |
+| `docs/DESIGN.md` wins over the critic's taste | The brief and tokens were decided; a critic suggesting a new palette is a question, not a fix |
+| Do not let it rewrite `docs/DESIGN.md` (or create a competing one) without a recorded decision | Impeccable keeps its own `DESIGN.md` and `PRODUCT.md`; one design source per project |
+| Commit the critic's shared settings (for Impeccable: `.impeccable/config.json`, `.impeccable/critique/ignore.md`); ignore only the per-machine file (`.impeccable/config.local.json`, in the [snippet](../templates/root/gitignore.snippet)). No blanket ignore of the folder | Everyone's critique uses the same config and ignore list; Impeccable's runtime folders ignore themselves |
+| Stop any local server it started before reporting | Same rule as for reviewers: no leftover processes |
 
 ## 11. The DESIGN doc
 
@@ -211,6 +224,7 @@ The principle stays: raw values in one place, semantic names in components, a st
 
 - [03. Architecture](03-architecture.md): Atomic levels and unit anatomy
 - [07. Review agents](07-review-agents.md): the visual and a11y lenses
-- [08. Skills](08-skills.md): prototype packaged as a skill
+- [08. Skills](08-skills.md): prototype packaged as a skill, third-party skills (design critic)
+- [09. Development workflow](09-development-workflow.md): where the design critique sits in the stage loop
 - [10. Quality and testing](10-quality-and-testing.md): accessibility and robustness checks
 - Templates: [DESIGN.md](../templates/docs/DESIGN.md), [VALIDATE.md](../templates/docs/VALIDATE.md), [visual reviewer](../templates/claude/agents/visual-reviewer.md), [a11y reviewer](../templates/claude/agents/a11y-reviewer.md)

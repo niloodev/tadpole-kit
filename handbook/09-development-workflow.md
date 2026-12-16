@@ -46,26 +46,40 @@ Work is cut into **stages** (also called milestones or steps). Each stage has a 
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 4. HUMAN VALIDATION (UI changes): stop, ask the user to     |
+  | 4. DESIGN CRITIQUE (UI changes, optional): critic skill     |
+  |    (e.g. impeccable critique + audit), fix what is clear    |
+  +------------------------------+------------------------------+
+                                 v
+  +-------------------------------------------------------------+
+  | 5. HUMAN VALIDATION (UI changes): stop, ask the user to     |
   |    try it. Do not validate visuals alone. Adjust until ok.  |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 5. review: N read-only reviewers in parallel (chapter 07)   |
+  | 6. review: N read-only reviewers in parallel (chapter 07)   |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 6. fix confirmed findings, log follow-ups, rerun checks     |
+  | 7. fix confirmed findings, log follow-ups, rerun checks     |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 7. record: ROADMAP status + history row with verdicts,      |
+  | 8. record: ROADMAP status + history row with verdicts,      |
   |    decision log entries, CHANGELOG [Unreleased], memory     |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 8. commit (Conventional Commits). No push/merge unless asked|
-  |    open PR -> merge -> next stage                           |
+  | 9. commit (Conventional Commits) on the stage branch        |
+  +------------------------------+------------------------------+
+                                 v
+  +-------------------------------------------------------------+
+  | 10. PRE-PR PASS: pr-review on the whole branch vs the base, |
+  |     findings to the user, fix the approved ones             |
+  +------------------------------+------------------------------+
+                                 v
+  +-------------------------------------------------------------+
+  | 11. push / open PR only when asked; merge is the human's    |
+  |     every push that updates the PR repeats step 10          |
   +-------------------------------------------------------------+
 ```
 
@@ -74,13 +88,18 @@ Work is cut into **stages** (also called milestones or steps). Each stage has a 
 | 1 Plan | Agent, human confirms if a decision is needed | Layers and docs to touch are listed |
 | 2 Implement | Agent | Every layer has passing tests |
 | 3 Checks | Agent | All commands green, outputs read (not assumed) |
-| 4 Validate | **Human** | Explicit "ok" in this conversation |
-| 5 Review | Reviewer subagents | All verdicts collected |
-| 6 Fix | Agent | Confirmed findings fixed, checks green again |
-| 7 Record | Agent | Roadmap, decisions, changelog updated in the same change |
-| 8 Commit | Agent, after approval | One logical commit (or a few) on the stage branch |
+| 4 Design critique | Agent with a critic skill (UI only, optional) | Clear findings fixed, the rest listed for the human |
+| 5 Validate | **Human** | Explicit "ok" in this conversation |
+| 6 Review | Reviewer subagents | All verdicts collected |
+| 7 Fix | Agent | Confirmed findings fixed, checks green again |
+| 8 Record | Agent | Roadmap, decisions, changelog updated in the same change |
+| 9 Commit | Agent, after approval | One logical commit (or a few) on the stage branch |
+| 10 Pre-PR pass | Agent (`pr-review` skill), human picks the fixes | Findings shown, approved ones fixed, "Pre-empt the reviewer" lines ready for the PR |
+| 11 PR | Agent opens it when asked; **human merges** | PR open with the template filled |
 
-The whole sequence can be packed into a command: [`../templates/claude/commands/close-stage.md`](../templates/claude/commands/close-stage.md). Its first line is a gate: "Only run this if the user already validated the stage in the browser in this conversation; otherwise stop and ask for validation."
+Step 4 runs before the human on purpose, and the human keeps the final word on how it looks. Rules in [12](12-design-system.md#10-visual-review-agents-vs-humans).
+
+A re-run of the checks (with e2e for UI), steps 6 to 9 and an approval before the commit can be packed into a command: [`../templates/claude/commands/close-stage.md`](../templates/claude/commands/close-stage.md). Step 10 is the [`pr-review`](../templates/claude/skills/pr-review/SKILL.md) skill. The command opens with a gate: only run it if the user already validated the stage (browser, device or CLI) in this conversation; otherwise stop and ask for validation.
 
 > Origin: a public-transparency portal (stage loop and `/close-stage`), a gym-management monorepo (skill chain), frog-devland ("every milestone ends with the 4-agent workflow").
 
@@ -90,7 +109,7 @@ The whole sequence can be packed into a command: [`../templates/claude/commands/
 
 ```markdown
 ## How a stage closes
-Checks green, human validated, reviewers run, findings fixed, docs updated, commit.
+Checks green, design critique (UI, optional), human validated, reviewers run, findings fixed, docs updated, commit.
 
 | # | Delivery | Acceptance criterion | Status |
 |---|---|---|---|
@@ -221,7 +240,20 @@ at release:    [Unreleased] -> [X.Y.Z] - YYYY-MM-DD, bump version files,
 
 Template: [`../templates/github/pull_request_template.md`](../templates/github/pull_request_template.md).
 
-A PR description contains: goal in user terms, stage number, how to test, checks run (with results), reviewer verdicts, docs touched, follow-ups. The agent may open the PR; **merging is the human's call**.
+A PR description contains: goal in user terms, stage number, how to test, checks run (with results), reviewer verdicts, docs touched, intentional decisions, follow-ups. The agent may open the PR when asked; **merging is the human's call**.
+
+**Pre-PR pass (rule).** Before the push that opens a PR and before **every** push that updates it, run the [`pr-review`](../templates/claude/skills/pr-review/SKILL.md) skill on the whole branch against the PR base, not only on the last commit.
+
+| Rule | Why |
+|---|---|
+| Whole branch vs base | An update push can make an earlier commit wrong (a renamed helper, a test that no longer covers the branch) |
+| Runs after the reviewer lenses and checks, never instead of them | It looks only at what those skip: misleading names, unexplained casts, duplicated rules, untested branches, fail-open fallbacks, missing limits |
+| Findings go to the human first; fix only the approved ones | The human owns the scope of the PR |
+| A finding that changes a product rule is a question | Permissions and limits are decisions, recorded in `docs/DECISIONS.md` |
+| "Pre-empt the reviewer" lines go into the PR description | An intentional decision written down is a comment the reviewer does not need to make |
+| Docs-only PR: may skip, **must say so** | Same rule as the review lenses ([07](07-review-agents.md#8-timing-when-to-review)) |
+
+Sizes: M+ copies the skill (bootstrap phase 5). S projects that use PRs keep the rule as one line in `AGENTS.md`.
 
 ## 8. The single entry script
 
@@ -364,6 +396,7 @@ For apps distributed through stores, a separate manual pipeline (for example a m
 |---|---|
 | GPG signing times out in an agent session (no pinentry) | Leave changes staged, stop, and give the human the exact commit command to run |
 | Agent wants to push or merge | Not without an explicit request. Write it in the root agent file and in commands |
+| PR updated without a new pre-PR pass | The rule says "every push that updates it"; the pass always diffs the whole branch against the base |
 | Dependency added on host but container still old | A `docker:deps` (or `rebuild-deps`) command and a note in memory |
 | Framework version newer than the agent's training | The "this is NOT the framework you know, read the installed docs" block (see [04](04-context-engineering.md)) |
 | Settings with absolute paths | Use `$CLAUDE_PROJECT_DIR` or relative paths. See [14](14-case-studies.md) |
@@ -377,8 +410,9 @@ For apps distributed through stores, a separate manual pipeline (for example a m
 
 - [02. Bootstrap playbook](02-bootstrap-playbook.md): milestone 0
 - [05. Documentation system](05-documentation-system.md): ROADMAP, DECISIONS, CHANGELOG
-- [07. Review agents](07-review-agents.md): step 5 of the loop
-- [08. Skills](08-skills.md): the skill chain that implements the loop
+- [07. Review agents](07-review-agents.md): step 6 of the loop
+- [08. Skills](08-skills.md): the skill chain that implements the loop, and third-party skills (design critic)
 - [10. Quality and testing](10-quality-and-testing.md): what the checks run
-- Templates: [ROADMAP](../templates/docs/ROADMAP.md), [DECISIONS](../templates/docs/DECISIONS.md), [CHANGELOG](../templates/docs/CHANGELOG.md), [ci.yml](../templates/github/workflows/ci.yml), [release.yml](../templates/github/workflows/release.yml), [PR template](../templates/github/pull_request_template.md), [close-stage](../templates/claude/commands/close-stage.md)
+- [12. Design system](12-design-system.md): step 4 and the visual review split
+- Templates: [ROADMAP](../templates/docs/ROADMAP.md), [DECISIONS](../templates/docs/DECISIONS.md), [CHANGELOG](../templates/docs/CHANGELOG.md), [ci.yml](../templates/github/workflows/ci.yml), [release.yml](../templates/github/workflows/release.yml), [PR template](../templates/github/pull_request_template.md), [close-stage](../templates/claude/commands/close-stage.md), [pr-review](../templates/claude/skills/pr-review/SKILL.md)
 - Checklists: [stage close](../checklists/stage-close.md), [definition of done](../checklists/definition-of-done.md)
