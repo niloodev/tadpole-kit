@@ -1,4 +1,4 @@
-<h1 align="center">🐸 bootstrap-architecture-atomic</h1>
+<h1 align="center">🐸 tadpole-kit</h1>
 
 <h4 align="center">A technology-agnostic handbook to bootstrap any project with AI coding agents: architecture, context-efficient docs, parallel review agents, skills, hooks and a development workflow, distilled from real projects. Point your agent at it and start building, with <a href="https://claude.com/claude-code" target="_blank">Claude Code</a> or any agent that reads <a href="https://agents.md/" target="_blank">AGENTS.md</a>.</h4>
 

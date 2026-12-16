@@ -1,6 +1,6 @@
 ---
 name: bootstrap-project
-description: Bootstrap a new project (or retrofit an existing repo) with the architecture, context-efficient docs, agent harness (reviewers, skills, hooks), workflow and CI from the bootstrap-architecture-atomic handbook. Use when the user says "bootstrap a project", "start a new project", "set up the agent harness", "retrofit this repo", "apply the bootstrap handbook", or points the agent at this repository to learn how to start a project. Do NOT use for adding a single feature to an already bootstrapped project (use its new-feature skill).
+description: Bootstrap a new project (or retrofit an existing repo) with the architecture, context-efficient docs, agent harness (reviewers, skills, hooks), workflow and CI from the tadpole-kit handbook. Use when the user says "bootstrap a project", "start a new project", "set up the agent harness", "retrofit this repo", "apply the bootstrap handbook", or points the agent at this repository to learn how to start a project. Do NOT use for adding a single feature to an already bootstrapped project (use its new-feature skill).
 user-invocable: true
 ---
 # Bootstrap a project
@@ -14,7 +14,7 @@ All paths below are relative to the handbook repository root, called `HANDBOOK`:
 | How the skill runs | HANDBOOK is |
 |---|---|
 | This repo is the working directory | `.` (this file is `.claude/skills/bootstrap-project/SKILL.md`, so `HANDBOOK` = `../../..` from here) |
-| Skill copied to `~/.claude/skills/bootstrap-project/` | Ask the user for a local path, or shallow-clone `https://github.com/niloodev/bootstrap-architecture-atomic` into a temp dir and read it from there (read-only) |
+| Skill copied to `~/.claude/skills/bootstrap-project/` | Ask the user for a local path, or shallow-clone `https://github.com/niloodev/tadpole-kit` into a temp dir and read it from there (read-only) |
 | The user gave a path or URL to the handbook (agent opened in the target folder) | That path. For a URL, shallow-clone it read-only into a temp dir and read it from there |
 
 The **target** is the project being bootstrapped. Never write into `HANDBOOK`. If the target directory is unclear, ask.
