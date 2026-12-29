@@ -1,6 +1,8 @@
-# TEMPLATE: append to /.gitignore (keep the stack's own ignores too); delete this comment.
+# TEMPLATE: append to /.gitignore and keep the stack's own ignores. If the generator wrote none, add the
+# stack's build output yourself (target/, node_modules/, dist/, __pycache__/). Delete the blocks whose
+# marker does not apply, then the markers and this comment.
 
-# Secrets and local env (commit only .env.example)
+# (if env vars) Secrets and local env (commit only .env.example)
 .env
 .env.*
 !.env.example
@@ -21,7 +23,7 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
-# Test and build output
+# (if the stack writes them) Test and build output
 coverage/
 test-results/
 playwright-report/

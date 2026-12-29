@@ -49,6 +49,19 @@ N="$WORK/nogit"; mkdir -p "$N/.claude/hooks"; cp "$P/.claude/hooks/review-gate.s
 if [ -z "$(cd "$N" && printf '{}' | CLAUDE_PROJECT_DIR="$N" bash .claude/hooks/review-gate.sh 2>&1)" ]; then ok "outside a git repository it stays silent"; else no "outside a git repository it stays silent"; fi
 repo; chmod a-x "$P/.claude/hooks/"*.sh; echo x >> "$P/src/a.txt"; check "it runs without the executable bit" blocks
 
+repo; echo "new" > "$P/src/added.txt"; mark --mark; ( cd "$P" && G add -A && G commit -q -m add ) >/dev/null 2>&1
+check "marking and then committing a new file stays marked" silent
+repo; echo "tracked by mistake" > "$P/.claude/.review-state"; ( cd "$P" && G add -f .claude/.review-state && G commit -q -m oops ) >/dev/null 2>&1
+echo x >> "$P/src/a.txt"; mark --mark; check "a state file committed by mistake does not block forever" silent
+repo; ( cd "$P" && git checkout -q -b feature && echo two >> src/a.txt && G commit -q -am work && git update-ref refs/remotes/origin/main refs/heads/main && git branch -q -D main ) >/dev/null 2>&1
+check "with only origin/main, committed work still blocks" blocks
+repo; sed -i.bak "s|^CHECKS=.*|CHECKS='go test \$(touch pwned) ./... \&\& pytest -k \"a and b\" 100%'|" "$P/.claude/hooks/review-gate.sh"; echo x >> "$P/src/a.txt"
+out="$(gate)"
+if [ ! -e "$P/pwned" ] && printf '%s' "$out" | grep -q '"decision":"block"'; then ok "a check command with \$( ) and quotes is never run and still blocks"; else no "a check command with \$( ) and quotes is never run and still blocks"; fi
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import json' >/dev/null 2>&1; then
+  if printf '%s' "$out" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if "a and b" in d["reason"] and "100%" in d["reason"] else 1)'; then ok "quotes and percent signs survive in the JSON reason"; else no "quotes and percent signs survive in the JSON reason"; fi
+fi
+
 # format.sh: fill the Python branch with a marker command so a run is visible.
 fmt_repo() {
   repo
@@ -71,6 +84,12 @@ if [ ! -f "$P/.formatted" ]; then ok "vendored code is skipped"; else no "vendor
 fmt_repo; out="$(fmt 'not json at all')"; if [ "$out" = "rc=0" ] && [ ! -f "$P/.formatted" ]; then ok "bad input never blocks the edit"; else no "bad input never blocks the edit ($out)"; fi
 fmt_repo; B="$(printf '%s' "$P/src/app.py" | sed 's|/|\\\\|g')"; fmt "{\"tool_input\":{\"file_path\":\"$B\"}}" "$(printf '%s' "$P" | tr '/' '\\')" >/dev/null
 if ran "src/app.py"; then ok "a path written with backslashes is understood"; else no "a path written with backslashes is understood"; fi
+
+fmt_repo; sed -i.bak 's|printf "%s\\n" "$REL" >> .formatted|no-such-formatter "$REL"|' "$P/.claude/hooks/format.sh"
+out="$(fmt "{\"tool_input\":{\"file_path\":\"$P/src/app.py\"}}")"
+if [ "$out" = "rc=0" ]; then ok "a formatter that fails never blocks the edit"; else no "a formatter that fails never blocks the edit ($out)"; fi
+fmt_repo; fmt "{\"tool_input\":{\"file_path\":\"$P/src/../../escape.py\"}}" >/dev/null
+if [ ! -f "$P/.formatted" ]; then ok "a path that climbs out of the project is skipped"; else no "a path that climbs out of the project is skipped"; fi
 
 if [ "$failed" -eq 0 ]; then echo "hooks.test: OK"; fi
 exit "$failed"

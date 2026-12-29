@@ -95,7 +95,7 @@ else
 fi
 
 # 3. Leftover size and stack markers: delete the line, or keep it and delete the marker.
-hits="$(scan '\((M\+[,)]|S only\)|UI only\)|L, or )')"
+hits="$(scan '\((M\+[,)]|S only\)|UI only\)|L, (or|when) )')"
 if [ -n "$hits" ]; then
   row "Markers" "FAIL" "$(printf '%s\n' "$hits" | first_hits)"
 else

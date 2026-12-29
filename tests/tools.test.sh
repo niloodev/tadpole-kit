@@ -44,6 +44,9 @@ bash "$MS" --format-hook --gate > "$WORK/hooks.json"
 t "format hook runs through bash" grep -qF 'bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\"' "$WORK/hooks.json"
 t "gate runs through bash" grep -qF 'bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/review-gate.sh\"' "$WORK/hooks.json"
 t "gate mark is allowed with the gate" grep -qF 'review-gate.sh --mark' "$WORK/hooks.json"
+t "the gate takes its baseline at session start" grep -qF 'review-gate.sh\" --baseline' "$WORK/hooks.json"
+t "and only on startup, not on resume or compaction" sh -c "grep -A2 '\"SessionStart\"' '$WORK/hooks.json' | grep -qF '\"matcher\": \"startup\"'"
+tn "no session hook without the gate" grep -q 'SessionStart' "$WORK/plain.json"
 for danger in "./scripts/dev.sh deploy" "./scripts/dev.sh Deploy" "npm publish" "npm run release" "./scripts/dev.sh migrate" \
   "make reset" "./scripts/dev.sh prod:up" "npm run db:drop" "git push" "git commit" "rm -rf build" "sudo make" "bash run.sh" \
   "terraform apply" "kubectl delete pod" "--gate"; do
@@ -64,7 +67,7 @@ P="$WORK/p"
 project() {
   rm -rf "$P"; mkdir -p "$P/docs" "$P/my docs"
   printf '# Demo\n' > "$P/AGENTS.md"; printf '# Rules\n' > "$P/docs/RULES.md"; printf '# Notes\n' > "$P/my docs/NOTES.md"
-  printf 'schema 1\nsize M\nwhen ui\nwhen docs-heavy\nset MAIN_BRANCH main\nset ENTRY_POINT npm run\nfile root/AGENTS.md - AGENTS.md\nfile docs/RULES.md - docs/RULES.md\nfile docs/concept.md - my docs/NOTES.md\n' > "$P/.tadpole-kit.stamp"
+  printf 'schema 1\nsize M\nwhen ui\nwhen docs-heavy\nset MAIN_BRANCH main\nset ENTRY_POINT npm run\nfile root/AGENTS.template.md - AGENTS.md\nfile docs/RULES.md - docs/RULES.md\nfile docs/concept.md - my docs/NOTES.md\n' > "$P/.tadpole-kit.stamp"
 }
 project
 t "seal completes a draft" bash "$ST" seal "$P"
@@ -91,7 +94,7 @@ project; echo "file root/README.md - $WORK/outside.md" >> "$P/.tadpole-kit.stamp
 project; printf '# v\n' > "$P/docs/v1..2.md"; echo "file docs/API.md - docs/v1..2.md" >> "$P/.tadpole-kit.stamp"; t "two dots inside a file name are fine" bash "$ST" seal "$P"
 project; echo "schema 1" >> "$P/.tadpole-kit.stamp"; tn "schema twice is rejected" bash "$ST" seal "$P"
 project; echo "size L" >> "$P/.tadpole-kit.stamp"; tn "size twice is rejected" bash "$ST" seal "$P"
-project; echo "file root/AGENTS.md - AGENTS.md" >> "$P/.tadpole-kit.stamp"; tn "a target listed twice is rejected" bash "$ST" seal "$P"
+project; echo "file root/AGENTS.template.md - AGENTS.md" >> "$P/.tadpole-kit.stamp"; tn "a target listed twice is rejected" bash "$ST" seal "$P"
 project; echo "schema 2" > "$P/.tadpole-kit.stamp"; tn "unknown schema is rejected" bash "$ST" seal "$P"
 project; echo "when Not-Lower" >> "$P/.tadpole-kit.stamp"; tn "bad condition is rejected" bash "$ST" seal "$P"
 project; echo "set lower value" >> "$P/.tadpole-kit.stamp"; tn "bad placeholder name is rejected" bash "$ST" seal "$P"

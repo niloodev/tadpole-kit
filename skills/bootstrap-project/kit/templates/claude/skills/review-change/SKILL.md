@@ -9,8 +9,8 @@ Skip only for docs-only changes, and say that you skipped it.
 
 ## 0. Gate: owner validation first (UI changes)
 
-If the change touches UI and the owner has not validated it in this conversation, do not launch reviewers yet. Bring up the environment (`{{ENV_UP_CMD}}`), ask the owner to try it, adjust until they say ok.
-(if a design critic) Run the critique before asking the owner. Review tokens spent on a UI that will still change are wasted.
+If the change touches UI and the owner has not validated it in this conversation, do not launch reviewers yet. Bring up the environment (`{{ENV_UP_CMD}}`), ask the owner to try it, adjust until they say ok. Review tokens spent on a UI that will still change are wasted.
+(if a design critic) Run the critique before asking the owner.
 
 ## 1. Scope
 

@@ -272,14 +272,14 @@ How sure do you want to be that review happens? Three levels, each building on t
 | Level | Mechanism | Strength | Cost | Origin |
 |---|---|---|---|---|
 | **1. Rule** | A "Mandatory workflow per feature" section in the root agent file: checks green, then the N reviewers in parallel, then fix | Weak. The agent may forget in long sessions or when the user rushes it. | Zero setup | frog-devland |
-| **2. Command / skill** | A slash command (`/close-stage`) or a skill chain (`new-feature -> verify -> review-change`, then `pr-review` before a PR) that contains the whole sequence | Medium. Runs reliably once invoked, but someone must invoke it. | One file | a public-transparency portal, a gym-management monorepo |
+| **2. Skill** | A user-only skill (`/close-stage`) or a skill chain (`new-feature -> verify -> review-change`, then `pr-review` before a PR) that contains the whole sequence | Medium. Runs reliably once invoked, but someone must invoke it. | One file | a public-transparency portal, a gym-management monorepo |
 | **3. Stop hook gate** | A `Stop` hook fingerprints the diff. If code changed since the last review, it **blocks the first attempt to end the turn** and returns the review instructions as the reason. | Strong nudge, not a hard lock: Claude Code sets `stop_hook_active` on the retry, so the gate fires once per turn (and again on the next turn while the diff stays unreviewed). | A script plus settings | magista-rpg |
 
 ### The Stop hook gate in short
 
 Template: [`../templates/claude/hooks/review-gate.sh`](../templates/claude/hooks/review-gate.sh), wired in [make-settings.sh](../tools/make-settings.sh).
 
-- On `Stop`, the hook fingerprints the working tree diff and compares it with `.claude/.review-state`.
+- On `Stop`, the hook fingerprints everything that differs from the branch's base (committed or not, plus new files) and compares it with `.claude/.review-state`.
 - Unreviewed changes: it returns `{"decision":"block","reason":"..."}`, and the reason is the review instruction (reviewers in parallel, fix, re-run checks, `review-gate.sh --mark`, verdicts in the summary).
 - `--mark` records the reviewed fingerprint; `stop_hook_active` lets the retry through, so it never loops.
 - Test: see [06](06-agent-harness.md#stop-the-review-gate).

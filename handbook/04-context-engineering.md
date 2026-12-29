@@ -76,7 +76,7 @@ Read the document for a topic before changing anything in it.
 
 Origin: a gym-management monorepo (~60 lines), frog-devland (16 lines).
 
-Template: [templates/root/AGENTS.md](../templates/root/AGENTS.md).
+Template: [templates/root/AGENTS.template.md](../templates/root/AGENTS.template.md).
 
 ## Always-loaded core vs on-demand docs
 
@@ -335,7 +335,7 @@ Origin: vee. The same architecture later shipped in a public-transparency portal
 - [05. Documentation system](05-documentation-system.md)
 - [06. Agent harness](06-agent-harness.md)
 - [07. Review agents](07-review-agents.md)
-- [templates/root/AGENTS.md](../templates/root/AGENTS.md)
-- [templates/root/CLAUDE.md](../templates/root/CLAUDE.md)
+- [templates/root/AGENTS.template.md](../templates/root/AGENTS.template.md)
+- [templates/root/CLAUDE.template.md](../templates/root/CLAUDE.template.md)
 - [templates/docs/concept.md](../templates/docs/concept.md)
 - [templates/docs/module-SUMMARY.md](../templates/docs/module-SUMMARY.md)

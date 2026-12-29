@@ -2,20 +2,21 @@
 # TEMPLATE: Stop hook review gate. Target: .claude/hooks/review-gate.sh.
 # Blocks the first Stop of a turn when the branch has changes that were not reviewed: everything that
 # differs from the main branch, committed or not, plus new files. Claude Code sets stop_hook_active on
-# the retry, so this is a strong nudge, not a hard lock. Needs only git and a POSIX shell: no jq, no python.
+# the retry, so this is a strong nudge, not a hard lock. Needs only git and bash: no jq, no python.
 # Usage:
 #   (as Stop hook)   reads the hook JSON on stdin; prints {"decision":"block",...} when review is pending
 #   --mark           records the current changes as reviewed
-#   --baseline       (as SessionStart hook) records what was already there when the session began, so a
-#                    tree someone else left dirty does not block a turn that changed nothing
+#   --baseline       (as SessionStart hook, on startup only) records what was already there when the
+#                    session began, so a tree someone else left dirty does not block a turn that changed nothing
 # Test: with a change on the branch, `echo '{}' | bash .claude/hooks/review-gate.sh` prints "decision":"block";
 # after `bash .claude/hooks/review-gate.sh --mark` it prints nothing.
-# Fill REVIEWERS, CHECKS and MAIN_BRANCH below; delete this header block (keep the shebang).
+# Fill REVIEWERS, CHECKS and MAIN_BRANCH below, keeping the single quotes (they stop the shell from running
+# anything in a value; write a single quote inside a value as '\''). Delete this header block (keep the shebang).
 set -u
 
-REVIEWERS="{{REVIEWERS}}"   # the reviewer agents this project installed, comma separated
-CHECKS="{{LINT_CMD}} && {{TEST_CMD}}"   # the project's checks, as one shell command
-MAIN_BRANCH="{{MAIN_BRANCH}}"
+REVIEWERS='{{REVIEWERS}}'   # the reviewer agents this project installed, comma separated
+CHECKS='{{LINT_CMD}} && {{TEST_CMD}}'   # the project's checks, as one shell command
+MAIN_BRANCH='{{MAIN_BRANCH}}'
 
 ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || true)}"
 [ -n "$ROOT" ] || exit 0
@@ -25,41 +26,37 @@ git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 STATE_FILE=".claude/.review-state"
 BASELINE_FILE=".claude/.review-baseline"
 
-# What the branch is compared with: where it left the main branch. On the main branch itself, or when
-# there is no such branch, the last commit.
+# What the branch is compared with: where it left the main branch (the local one, or the remote one in a
+# fresh clone). On the main branch itself, or when there is no such branch, the last commit.
 base() {
-  b="$(git merge-base HEAD "$MAIN_BRANCH" 2>/dev/null || true)"
+  b="$(git merge-base HEAD "$MAIN_BRANCH" 2>/dev/null || git merge-base HEAD "origin/$MAIN_BRANCH" 2>/dev/null || true)"
   [ -n "$b" ] || b="$(git rev-parse --verify -q HEAD 2>/dev/null || true)"
   printf '%s' "$b"
 }
 
-untracked() { # NUL-separated, so any file name works
-  git -c core.quotePath=false ls-files -z --others --exclude-standard 2>/dev/null
-}
-
-fingerprint() {
+# Every path that differs from the base, tracked or new, with the hash of its current content. The list
+# is the same before and after a commit of the same content, so marking and then committing stays marked.
+changes() {
   b="$(base)"
   {
-    if [ -n "$b" ]; then git diff "$b" 2>/dev/null; else git diff 2>/dev/null; fi
-    untracked | while IFS= read -r -d '' f; do
+    if [ -n "$b" ]; then git -c core.quotePath=false diff --name-only -z "$b" 2>/dev/null
+    else git -c core.quotePath=false diff --name-only -z 2>/dev/null; fi
+    git -c core.quotePath=false ls-files -z --others --exclude-standard 2>/dev/null
+  } | LC_ALL=C sort -zu | {
+    n=0
+    while IFS= read -r -d '' f; do
       case "$f" in "$STATE_FILE"|"$BASELINE_FILE") continue ;; esac
-      [ -f "$f" ] && printf '%s %s\n' "$f" "$(git hash-object -- "$f" 2>/dev/null)"
+      n=$((n + 1))
+      # Past 2000 paths (an unignored dependency folder), names alone keep the hook fast.
+      if [ "$n" -gt 2000 ]; then printf '%s\n' "$f"
+      elif [ -f "$f" ]; then printf '%s %s\n' "$f" "$(git hash-object -- "$f" 2>/dev/null)"
+      else printf '%s gone\n' "$f"; fi
     done
-  } | git hash-object --stdin 2>/dev/null
+  }
 }
 
-has_changes() {
-  b="$(base)"
-  if [ -n "$b" ]; then
-    git diff --quiet "$b" 2>/dev/null || return 0
-  else
-    git diff --quiet 2>/dev/null || return 0
-  fi
-  untracked | while IFS= read -r -d '' f; do
-    case "$f" in "$STATE_FILE"|"$BASELINE_FILE") continue ;; esac
-    echo yes; break
-  done | grep -q yes
-}
+fingerprint() { changes | git hash-object --stdin 2>/dev/null; }
+has_changes() { [ -n "$(changes | head -1)" ]; }
 
 case "${1:-}" in
   --mark)

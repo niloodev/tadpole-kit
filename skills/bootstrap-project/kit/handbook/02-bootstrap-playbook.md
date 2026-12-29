@@ -181,7 +181,7 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
 
 **Outputs:** the skeleton, configs, CI workflow, entry point script, `.env.example` (if env vars).
 
-**Templates:** [root/](../templates/root/AGENTS.md) (editorconfig, gitattributes, gitignore snippet, env.example), [ci.yml](../templates/github/workflows/ci.yml).
+**Templates:** [root/](../templates/root/AGENTS.template.md) (editorconfig, gitattributes, gitignore snippet, env.example), [ci.yml](../templates/github/workflows/ci.yml).
 
 **Read:** [09](09-development-workflow.md), [10](10-quality-and-testing.md), [11](11-security-baseline.md).
 
@@ -193,7 +193,7 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
 
 **Steps:**
 
-1. Write `AGENTS.md` from [the template](../templates/root/AGENTS.md): pitch, status, "Where things are" table, layout, commands, workflow, hard rules, out-of-scope. Keep it a router.
+1. Write `AGENTS.md` from [the template](../templates/root/AGENTS.template.md): pitch, status, "Where things are" table, layout, commands, workflow, hard rules, out-of-scope. Keep it a router.
 2. Write `CLAUDE.md` as `@AGENTS.md` plus `@` imports of the always-loaded core (ARCH, RULES, and DESIGN if there is UI). See [04](04-context-engineering.md).
 3. Generate `.claude/settings.json` with [`tools/make-settings.sh`](../tools/make-settings.sh): one `--allow` per safe verb of the entry point, read-only git always, `--services`, `--format-hook` and `--gate` only when they apply. Never allow a verb that deletes data, migrates, deploys or publishes.
 4. Add hooks:

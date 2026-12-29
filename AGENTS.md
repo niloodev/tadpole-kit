@@ -17,7 +17,7 @@ You were pointed at this repository to **bootstrap a project** (new or existing)
 | Writing CLAUDE.md / AGENTS.md / docs for agents | `handbook/04-context-engineering.md`, `handbook/05-documentation-system.md` |
 | Setting up settings, hooks, subagents, memory | `handbook/06-agent-harness.md` |
 | Setting up review agents | `handbook/07-review-agents.md` |
-| Writing skills or slash commands | `handbook/08-skills.md` |
+| Writing skills | `handbook/08-skills.md` |
 | Defining branches, commits, CI, releases | `handbook/09-development-workflow.md` |
 | Defining tests, a11y, budgets | `handbook/10-quality-and-testing.md` |
 | Auth, secrets, env, agent safety | `handbook/11-security-baseline.md` |

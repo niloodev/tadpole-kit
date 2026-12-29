@@ -38,7 +38,7 @@ Which documents a project has, what each one holds, who reads it, and how big it
 | Doc | Purpose | Main reader | Template |
 |---|---|---|---|
 | `README.md` | What it is, setup, production, tools, author | Humans | [README.md](../templates/root/README.md) |
-| `AGENTS.md` / `CLAUDE.md` | Router: pointers, commands, hard rules | Agents | [AGENTS.md](../templates/root/AGENTS.md) |
+| `AGENTS.md` / `CLAUDE.md` | Router: pointers, commands, hard rules | Agents | [AGENTS.md](../templates/root/AGENTS.template.md) |
 | `docs/ARCH.md` | Layers, dependency rule, unit anatomy, DoD, anti-patterns, slots | Both | [ARCH.md](../templates/docs/ARCH.md) |
 | `docs/RULES.md` | Terse code and writing rules | Agents | [RULES.md](../templates/docs/RULES.md) |
 | `docs/DESIGN.md` | Tokens, recipes, a11y, skeletons, design file map | Both | [DESIGN.md](../templates/docs/DESIGN.md) |

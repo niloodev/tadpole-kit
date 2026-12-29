@@ -25,17 +25,17 @@ In each prompt describe: the stage goal, the changed files (`git diff {{MAIN_BRA
 - Fix every **confirmed** in-scope finding.
 - Record out-of-scope or pre-existing findings as follow-ups (ROADMAP history row).
 - Re-run the checks from step 1.
-- (if the review gate is installed) Run `bash .claude/hooks/review-gate.sh --mark`, so the gate does not ask for the review that just ran.
 
-## 4. Approval
-
-Show the user the verdicts, what the fixes changed (`git diff --stat`) and the follow-ups, then ask approve / adjust. The earlier validation covered the stage, not the reviewer fixes. **Record and commit only after an explicit approve.**
-
-## 5. Record
+## 4. Record
 
 - `docs/ROADMAP.md`: mark the stage done; add a history row with the date, each reviewer verdict and what is pending.
 - `docs/DECISIONS.md`: any decision taken during the stage.
 - `CHANGELOG.md` `[Unreleased]`: user-visible changes.
+- (if the review gate is installed) Then run `bash .claude/hooks/review-gate.sh --mark`, so the gate does not ask for the review that just ran.
+
+## 5. Approval
+
+Show the user the verdicts, what the fixes changed (`git diff --stat`), the record and the follow-ups, then ask approve / adjust. The earlier validation covered the stage, not the reviewer fixes. **Commit only after an explicit approve.**
 
 ## 6. Commit
 

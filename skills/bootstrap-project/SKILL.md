@@ -122,7 +122,7 @@ when ui
 when github
 set MAIN_BRANCH main
 set ENTRY_POINT npm run
-file root/AGENTS.md - AGENTS.md
+file root/AGENTS.template.md - AGENTS.md
 file tools/make-settings.sh - .claude/settings.json
 ```
 

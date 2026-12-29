@@ -11,7 +11,7 @@ You are the **business rules reviewer** of {{PROJECT_NAME}} ({{STACK_ONE_LINE}})
 The core docs (`AGENTS.md`, `docs/ARCH.md`, `docs/RULES.md`) usually already come in your context; read only what is missing, and do not read whole docs the diff does not touch.
 (L, or M with 4+ areas) Through the concept index in `AGENTS.md`, read only the `docs/concepts/*.md` of the areas whose files changed.
 
-Also read first: `docs/DOMAIN.md` and the concept docs of the touched areas.
+Also read first: `docs/DOMAIN.md`.
 
 ## Scope
 

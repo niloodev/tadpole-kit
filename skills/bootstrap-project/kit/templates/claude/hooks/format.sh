@@ -10,7 +10,7 @@ INPUT="$(cat 2>/dev/null || true)"
 
 # The edited path, read from the hook JSON. Backslashes become slashes, so Windows paths work.
 FILE="$(printf '%s' "$INPUT" | tr -d '\n' \
-  | sed -n 's/.*"file_path"[[:space:]]*:[[:space:]]*"\(\([^"\\]\|\\.\)*\)".*/\1/p' \
+  | sed -En 's/.*"file_path"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)".*/\1/p' \
   | sed 's/\\\\/\//g; s/\\"/"/g; s/\\\//\//g' | tr '\\' '/')"
 [ -n "$FILE" ] || exit 0
 
@@ -20,8 +20,11 @@ ROOT="${ROOT%/}"
 cd "$ROOT" 2>/dev/null || exit 0
 
 # Only files inside the project.
+REAL="$(pwd -P 2>/dev/null || pwd)"
 case "$FILE" in
+  *"/../"*) exit 0 ;;
   "$ROOT"/*) REL="${FILE#"$ROOT"/}" ;;
+  "$REAL"/*) REL="${FILE#"$REAL"/}" ;;
   /*|?:/*) exit 0 ;;
   *) REL="$FILE" ;;
 esac

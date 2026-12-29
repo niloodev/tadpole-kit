@@ -14,7 +14,7 @@
 #                              and record a baseline when a session starts
 # A command is refused when one of its words says it deploys, publishes, pushes, commits, migrates or
 # deletes, or when it starts with a shell. Those stay behind a question.
-# Read-only git commands are always allowed. Hooks are called through bash, so they work in a checkout
+# Read-only git commands are always allowed (note: `git diff --output=<file>` can still write a file). Hooks are called through bash, so they work in a checkout
 # that lost the executable bit. For an existing settings.json, merge this output by hand.
 set -u
 
@@ -73,7 +73,9 @@ printf '%s\n' "$allow"
 echo '    ],'
 echo '    "deny": ['
 echo '      "Read(./.env)",'
-echo '      "Read(./.env.local)"'
+echo '      "Read(./.env.local)",'
+echo '      "Read(./.env.development)",'
+echo '      "Read(./.env.production)"'
 echo '    ]'
 if [ "$format" -eq 0 ] && [ "$gate" -eq 0 ]; then
   echo '  }'
@@ -99,6 +101,7 @@ fi
 if [ "$gate" -eq 1 ]; then
   echo '    "SessionStart": ['
   echo '      {'
+  echo '        "matcher": "startup",'
   echo '        "hooks": ['
   echo '          {'
   echo '            "type": "command",'

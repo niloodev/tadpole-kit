@@ -37,4 +37,4 @@ Do not fix things silently inside this skill; report them so the caller decides.
 
 ## Next
 
-The `review-change` skill for a single change, or `/close-stage` when a roadmap stage is done.
+The `review-change` skill for a single change. When a roadmap stage is done, the user runs `/close-stage N`.

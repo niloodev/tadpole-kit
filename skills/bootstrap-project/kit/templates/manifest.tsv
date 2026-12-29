@@ -27,8 +27,8 @@
 #   mit          the user chose the MIT license
 # Checked by scripts/check-manifest.sh.
 template	target	S	M	L	note
-root/AGENTS.md	AGENTS.md	yes	yes	yes	The router. 60 lines or fewer
-root/CLAUDE.md	CLAUDE.md	yes	yes	yes	Imports AGENTS.md and the always-loaded docs
+root/AGENTS.template.md	AGENTS.md	yes	yes	yes	The router. 60 lines or fewer. The template has another name so no agent loads it as instructions
+root/CLAUDE.template.md	CLAUDE.md	yes	yes	yes	Imports AGENTS.md and the always-loaded docs
 root/README.md	README.md	yes	yes	yes	Written last, in phase 8
 root/LICENSE-MIT	LICENSE	mit	mit	mit	Another license: the text the user chose, no template
 root/.editorconfig	.editorconfig	yes	yes	yes	

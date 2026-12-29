@@ -55,8 +55,8 @@ DETAIL_1	local	root/README.md
 DETAIL_2	local	root/README.md
 DETAIL_3	local	root/README.md
 DEV_URL	decision	Local URL of the running project; the same host and port as HEALTH_URL
-DIR_1	local	root/AGENTS.md
-DIR_2	local	root/AGENTS.md
+DIR_1	local	root/AGENTS.template.md
+DIR_2	local	root/AGENTS.template.md
 DOCS_LANGUAGE	answer	Language of docs
 DOMAIN_DIR	decision	Folder of domain code in docs/ARCH.md
 E2E_CMD	command	Full end-to-end test command (UI only); none: delete the mention

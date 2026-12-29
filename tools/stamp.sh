@@ -11,7 +11,7 @@
 #   size M                            S, M or L, once
 #   when ui                           one line per condition of templates/manifest.tsv that holds
 #   set MAIN_BRANCH main              a placeholder value worth keeping; the value is the rest of the line
-#   file root/AGENTS.md - AGENTS.md   template, hash ("-" in the draft), then the target path to the end
+#   file root/AGENTS.template.md - AGENTS.md   template, hash ("-" in the draft), then the target path to the end
 # One line each; a value never spans lines. Hashes are git blob hashes (git hash-object): inside a
 # repository whose attributes normalise line endings they are the same on every platform.
 set -u

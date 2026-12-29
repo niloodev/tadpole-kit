@@ -39,7 +39,7 @@ jobs:
       #     go-version-file: go.mod
       # - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
       #   with:
-      #     toolchain: 1.xx.0
+      #     toolchain: 1.xx.0          # the same version as rust-toolchain.toml
       # - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       #   with:
       #     python-version-file: .python-version

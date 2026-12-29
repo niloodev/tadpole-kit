@@ -1,6 +1,6 @@
 ---
 name: quality-reviewer
-description: Code quality and tests reviewer. Use when finishing any change that touched code to run the checks and review architecture, correctness and test coverage. Read-only, does not edit files.
+description: Code quality and tests reviewer. Use when finishing any change that touched code to review architecture, correctness and test coverage against the check results. Read-only, does not edit files.
 tools: Read, Grep, Glob, Bash
 ---
 <!-- TEMPLATE: review subagent. Target: .claude/agents/quality-reviewer.md. Fill placeholders, trim checklist items that do not apply to the stack, delete this comment. See handbook/07-review-agents.md. -->

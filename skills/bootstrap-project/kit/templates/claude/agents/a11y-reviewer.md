@@ -33,7 +33,7 @@ Run `{{A11Y_E2E_CMD}}` (e.g. axe specs in default, high-contrast and enlarged-fo
 4. **Contrast**: 4.5:1 text, 3:1 graphics and focus, checked against the token file in every theme.
 5. **Never color alone**; charts have a table alternative; tooltips are not the only access.
 6. **Preferences**: 200% zoom / text scale, 320 px width, reduced motion.
-7. **Touch**: targets at least the size `docs/DESIGN.md` sets (WCAG 2.2 AA asks for 24 by 24 CSS px; this kit's default is larger).
+7. **Touch**: targets at least the size `docs/DESIGN.md` sets (WCAG 2.2 AA asks for at least 24 by 24 CSS px).
 8. **States**: empty, loading (skeleton, `aria-hidden`), error, offline, slow server; status changes announced.
 9. **Robust data**: long text, zero, negatives, extremes, empty lists (see the lab fixtures).
 10. **Copy**: clear, in {{UI_LANGUAGE}}, consistent terms with `docs/DOMAIN.md`.
