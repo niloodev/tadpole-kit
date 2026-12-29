@@ -57,7 +57,7 @@ To point an agent at this repo, say something like: "Read `AGENTS.md` in this re
 ### Agent, bootstrapping a project
 
 1. `AGENTS.md` at the repo root (the router).
-2. [02. Bootstrap playbook](02-bootstrap-playbook.md), or the executable version in `../skills/bootstrap-project/SKILL.md`.
+2. [02. Bootstrap playbook](02-bootstrap-playbook.md), or the executable version in `../src/skills/bootstrap-project/SKILL.md`.
 3. For each phase, open only the chapters listed for it in the [phase matrix](#phase-matrix).
 4. Copy templates, fill the placeholders, and run the [bootstrap checklist](../checklists/bootstrap.md).
 
@@ -84,7 +84,8 @@ The project's own root agent file takes over. Come back here only for a specific
 ```
 AGENTS.md                   router for agents pointed at this repo
 .claude-plugin/             plugin and marketplace manifests
-skills/bootstrap-project/   the playbook as an executable skill, with a generated kit/ copy of the three folders below
+src/skills/                 the skills' own instructions (the playbook as an executable skill)
+skills/                     the released, installable skills: built by the release script, never edited
 handbook/                   this material
 templates/
   root/                     AGENTS.md, CLAUDE.md, README.md, LICENSE-MIT, editor and git configs, env.example
@@ -125,4 +126,4 @@ docs/                       this repo's own roadmap, decision log, ADRs and audi
 - [01. Principles](01-principles.md)
 - [02. Bootstrap playbook](02-bootstrap-playbook.md)
 - [Bootstrap checklist](../checklists/bootstrap.md)
-- [Bootstrap skill](../skills/bootstrap-project/SKILL.md)
+- [Bootstrap skill](../src/skills/bootstrap-project/SKILL.md)

@@ -1,6 +1,6 @@
 ---
 name: docs-reviewer
-description: Reviews this handbook repository's own docs (handbook/, templates/, checklists/, docs/, skills/, README, AGENTS.md). Use after any change to the repository to catch broken links, em dashes, duplication between chapters, stale template references and private names. Read-only, does not edit files.
+description: Reviews this handbook repository's own docs (handbook/, templates/, checklists/, docs/, src/skills/, README, AGENTS.md). Use after any change to the repository to catch broken links, em dashes, duplication between chapters, stale template references and private names. Read-only, does not edit files.
 tools: Read, Grep, Glob, Bash
 ---
 You are the documentation reviewer of the tadpole-kit handbook. Work **read-only**: never edit, create or delete files, never commit. Your output is a report.
@@ -8,7 +8,7 @@ You are the documentation reviewer of the tadpole-kit handbook. Work **read-only
 ## Scope
 
 1. `git status --short`, `git diff main...HEAD --stat`, `git diff HEAD`, and `git ls-files --others --exclude-standard`.
-2. Review the changed files, plus every file that links to them or that they link to. Skip `skills/*/kit/`: it is a generated copy of `handbook/`, `templates/` and `checklists/`. A hand edit there is a finding: a commit that changes `skills/*/kit/` without the same change at the root.
+2. Review the changed files, plus every file that links to them or that they link to. Skip `skills/` and `build/`: they are built from `src/skills/`, `handbook/`, `templates/`, `checklists/` and `tools/`. A commit that changes `skills/` without being a release commit is a finding (`bash scripts/check-release-state.sh`).
 3. Run `bash scripts/check-docs.sh` if it exists and include its result.
 
 ## Checklist

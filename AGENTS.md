@@ -4,7 +4,7 @@ You were pointed at this repository to **bootstrap a project** (new or existing)
 
 ## What to do
 
-1. **Bootstrapping or retrofitting a project?** Run the `bootstrap-project` skill (`skills/bootstrap-project/SKILL.md`). If skills are not available in your tool, read that file and follow it step by step.
+1. **Bootstrapping or retrofitting a project?** Run the `bootstrap-project` skill (`skills/bootstrap-project/SKILL.md`, the last released build). If skills are not available in your tool, read that file and follow it step by step.
 2. **Need one practice only?** Open `handbook/00-index.md`, find the chapter, and read only that chapter.
 3. **Copying files?** Everything copy-ready lives in `templates/`. Replace every `{{PLACEHOLDER}}` and delete the `TEMPLATE:` header comment.
 
@@ -34,6 +34,6 @@ You were pointed at this repository to **bootstrap a project** (new or existing)
 
 ## Editing this repo itself
 
-Keep chapters terse (tables over prose), link with relative paths, and run `bash scripts/check-docs.sh` before committing. Edit `handbook/`, `templates/` and `checklists/` at the root only: `skills/*/kit/` is a generated copy, refreshed with `scripts/sync-skills.sh` at a stage close or a release, never per commit. Claude Code reads this file directly from 2.1.277 on; there is no root `CLAUDE.md` here. The `docs-reviewer` agent in `.claude/agents/` reviews changes here.
+Keep chapters terse (tables over prose), link with relative paths, and run `bash scripts/check-docs.sh` before committing. Edit `src/skills/`, `handbook/`, `templates/`, `checklists/` and `tools/` only: `skills/` is the released build, written by `scripts/release.sh` and by nothing else. To try unreleased work, `bash scripts/sync-skills.sh --dev` builds `build/plugin/` (run `claude --plugin-dir build/plugin`). Claude Code reads this file directly from 2.1.277 on; there is no root `CLAUDE.md` here.
 
-Work on the kit follows `docs/ROADMAP.md` (stages and status) and `docs/DECISIONS.md` (choices made). Open `docs/AUDIT.md` only for the finding a stage names. Tests: `bash scripts/check-manifest.sh`, `bash tests/verify.test.sh`, `bash tests/tools.test.sh` and `bash tests/hooks.test.sh` (free), `claude plugin eval . --ablation none --no-publish` (trigger cases, model calls), `bash tests/build/run.sh` (full bootstraps, model calls; a person starts it).
+Work on the kit follows `docs/ROADMAP.md` (stages and status) and `docs/DECISIONS.md` (choices made). Open `docs/AUDIT.md` only for the finding a stage names. Tests: `bash scripts/check-manifest.sh`, `bash tests/verify.test.sh`, `bash tests/tools.test.sh` and `bash tests/hooks.test.sh` (free), `claude plugin eval build/plugin --ablation none --no-publish` after a `--dev` build (trigger cases, model calls), `bash tests/build/run.sh` (full bootstraps, model calls; a person starts it).

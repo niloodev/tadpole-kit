@@ -4,7 +4,7 @@
 # Each case is tests/build/cases/<name>/ with request.md (what the user types), an optional seed.sh
 # (prepares an existing repo; runs in the workspace) and expect.sh (assertions; runs in the workspace,
 # prints one line per failure, exit 1 on any).
-# A run is a headless Claude Code session with this repository loaded as a plugin and only project
+# A run is a headless Claude Code session with the development build (build/plugin) loaded as a plugin and only project
 # settings (no user instructions, skills or MCP servers). It makes real model calls on your account.
 # The session runs with edits accepted and Bash allowed in the workspace, without your user settings:
 # start it yourself, do not let an agent start it for you. To grade a workspace produced some other way,
@@ -28,8 +28,7 @@ done
 command -v claude >/dev/null 2>&1 || { echo "claude not found"; exit 2; }
 command -v python3 >/dev/null 2>&1 || { echo "python3 not found"; exit 2; }
 
-bash "$ROOT/scripts/sync-skills.sh" --check >/dev/null 2>&1 || {
-  echo "skills/*/kit is out of sync with the source: run scripts/sync-skills.sh first"; exit 2; }
+bash "$ROOT/scripts/sync-skills.sh" --dev >/dev/null || { echo "could not build build/plugin"; exit 2; }
 
 OUT="$ROOT/tests/build/results/$(date -u +%Y-%m-%dT%H-%M-%SZ)"
 mkdir -p "$OUT"
@@ -56,7 +55,7 @@ for dir in "$CASES"/*/; do
     fi
     start="$(date +%s)"
     ( cd "$work" && GIT_CONFIG_GLOBAL="$GITCFG" GIT_CONFIG_NOSYSTEM=1 timeout 3000 claude -p "$(cat "$dir/request.md")" \
-        --plugin-dir "$ROOT" --setting-sources project \
+        --plugin-dir "$ROOT/build/plugin" --setting-sources project \
         --permission-mode acceptEdits \
         --allowedTools Bash Read Write Edit Glob Grep Skill Agent TodoWrite \
         --disallowedTools "Bash(git push:*)" "Bash(git config --global:*)" "Bash(gh:*)" WebFetch WebSearch \

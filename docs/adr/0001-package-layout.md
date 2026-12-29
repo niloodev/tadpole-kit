@@ -5,8 +5,8 @@ Status: **accepted** · 2026-12-29
 ## Decision
 
 - The repository root is the plugin and its own marketplace (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` with `source: "./"`).
-- Skills live in `skills/<name>/`. Each carries `kit/` (a generated copy of `handbook/`, `templates/` and `checklists/`), `LICENSE` and `VERSION`. A skill addresses its files by paths relative to its own `SKILL.md`.
-- `handbook/`, `templates/` and `checklists/` at the root stay the source. `scripts/sync-skills.sh` writes the copies; the release script runs it, so after `v1.0.0` a copy changes only with a version (until then it is also refreshed at each stage close).
+- A skill's instructions live in `src/skills/<name>/SKILL.md`. A built skill folder carries `SKILL.md`, `kit/` (a copy of `handbook/`, `templates/`, `checklists/` and `tools/`), `LICENSE` and `VERSION`, and addresses its files by paths relative to its own `SKILL.md`.
+- `skills/` at the root is the released build: `scripts/release.sh` writes it whole, and it changes in release commits only (decision #33, which replaced the first plan of holding back only the `kit/` copy). `scripts/sync-skills.sh --dev` builds the same thing into `build/plugin/` for tests.
 - The root `CLAUDE.md` is removed; `AGENTS.md` is read directly.
 - Releases are prepared locally with `commit-and-tag-version`, with commit and tag creation skipped so the owner commits and signs.
 
@@ -46,7 +46,7 @@ Measured on throwaway clones in a temp folder, with an isolated Claude configura
 
 | Risk | Mitigation |
 |---|---|
-| Three copies of about 0.5 MB each in the repository | Marked `linguist-generated`; never edited by hand; a check fails when a copy does not match the source at a release |
-| Before the first release the copies must be current for the eval suite | The sync also runs at each stage close until `v1.0.0` |
+| Three copies of about 0.5 MB each in the repository | Marked `linguist-generated`; never edited by hand; CI fails when `skills/` changes outside a release commit or does not match the sources at a release |
+| Tests need the current skill, not the released one | `scripts/sync-skills.sh --dev` builds `build/plugin/`, which is gitignored |
 | Another agent may resolve relative paths differently | The open Agent Skills spec defines file references as relative to the skill root; not testable here, no other agent CLI is installed |
 | Claude Code older than 2.1.277 does not read `AGENTS.md` without a `CLAUDE.md` (per the Claude Code memory docs; not measured here). It only matters when working in a clone of this repository, not for an installed skill | Stated in `AGENTS.md` |

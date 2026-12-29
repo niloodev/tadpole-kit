@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Links, em dash and private terms
         env:
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
@@ -36,4 +37,8 @@ jobs:
         run: |
           # Pinned so the validator does not change under us; bump on purpose.
           npm install --global @anthropic-ai/claude-code@2.1.358
+          bash scripts/sync-skills.sh --dev
+          claude plugin validate build/plugin --strict
           claude plugin validate . --strict
+      - name: The released skills changed only in a release commit
+        run: bash scripts/check-release-state.sh

@@ -1,0 +1,18 @@
+{
+  "header": "# Changelog\n\nWhat changed for people who install tadpole-kit, newest first. Versions follow the policy in [CONTRIBUTING.md](CONTRIBUTING.md#versions). Written by `scripts/release.sh` from the commit titles; do not edit by hand.\n",
+  "packageFiles": [{ "filename": ".claude-plugin/plugin.json", "type": "json" }],
+  "bumpFiles": [{ "filename": ".claude-plugin/plugin.json", "type": "json" }],
+  "types": [
+    { "type": "feat", "section": "Added" },
+    { "type": "fix", "section": "Fixed" },
+    { "type": "perf", "section": "Changed" },
+    { "type": "revert", "section": "Changed" },
+    { "type": "docs", "hidden": true },
+    { "type": "test", "hidden": true },
+    { "type": "chore", "hidden": true },
+    { "type": "ci", "hidden": true },
+    { "type": "refactor", "hidden": true },
+    { "type": "style", "hidden": true }
+  ],
+  "skip": { "commit": true, "tag": true }
+}

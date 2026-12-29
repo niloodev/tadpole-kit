@@ -1,0 +1,30 @@
+name: commits
+
+# Versions and the changelog are derived from commit titles, so a title outside the convention is a bug.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  titles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Pull request title and commit titles follow Conventional Commits
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          {
+            printf '%s\n' "$TITLE"
+            git log --format=%s "$BASE..$HEAD"
+          } | bash scripts/check-commits.sh

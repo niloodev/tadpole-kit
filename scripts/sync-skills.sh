@@ -1,48 +1,59 @@
 #!/usr/bin/env bash
-# Fills skills/<name>/kit/ with a copy of handbook/, templates/, checklists/ and tools/, plus LICENSE and
-# VERSION (read from .claude-plugin/plugin.json, the one place a version is written by the release tool).
-# The root folders are the source; the copies are never edited by hand.
-#   scripts/sync-skills.sh           write the copies
-#   scripts/sync-skills.sh --check   exit 1 if a copy differs from the source (writes nothing)
-set -euo pipefail
+# Builds the installable skills from their sources. A built skill folder is self-contained:
+#   SKILL.md   from src/skills/<name>/SKILL.md
+#   kit/       a copy of handbook/, templates/, checklists/ and tools/
+#   LICENSE    a copy of the root LICENSE
+#   VERSION    the version in .claude-plugin/plugin.json
+# Modes:
+#   --dev       build into build/plugin/ (gitignored), with the manifests and evals beside it, for tests
+#               and local use: claude --plugin-dir build/plugin. VERSION ends in "+dev".
+#   --release   build into skills/ at the repository root. Only scripts/release.sh runs this: skills/
+#               changes in release commits and nowhere else, so every install gets a released state.
+#   --check     exit 1 unless skills/ is exactly what --release would write (run at a release).
+set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 PARTS="handbook templates checklists tools"
-mode="${1:-write}"
-fail=0
+mode="${1:-}"
 version="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' .claude-plugin/plugin.json | head -1)"
-[ -n "$version" ] || { echo "no version in .claude-plugin/plugin.json"; exit 1; }
+[ -n "$version" ] || { echo "sync-skills: no version in .claude-plugin/plugin.json"; exit 1; }
 
-for skill in skills/*/; do
-  skill="${skill%/}"
-  [ -f "$skill/SKILL.md" ] || continue
-  if [ "$mode" = "--check" ]; then
-    for part in $PARTS; do
-      if ! diff -rq "$part" "$skill/kit/$part" >/dev/null 2>&1; then
-        echo "OUT OF SYNC  $skill/kit/$part"
-        fail=1
-      fi
-    done
-    if ! cmp -s LICENSE "$skill/LICENSE"; then
-      echo "OUT OF SYNC  $skill/LICENSE"
-      fail=1
-    fi
-    if [ "$(cat "$skill/VERSION" 2>/dev/null)" != "$version" ]; then
-      echo "OUT OF SYNC  $skill/VERSION (plugin.json says $version)"
-      fail=1
-    fi
-  else
-    rm -rf "$skill/kit"
-    mkdir -p "$skill/kit"
-    for part in $PARTS; do
-      cp -R "$part" "$skill/kit/$part"
-    done
-    cp LICENSE "$skill/LICENSE"
-    printf '%s\n' "$version" > "$skill/VERSION"
-    echo "synced  $skill"
-  fi
-done
+build() { # out-dir version-string
+  rm -rf "$1"
+  for src in src/skills/*/; do
+    name="$(basename "$src")"
+    [ -f "$src/SKILL.md" ] || continue
+    mkdir -p "$1/$name/kit"
+    cp "$src/SKILL.md" "$1/$name/SKILL.md"
+    for part in $PARTS; do cp -R "$part" "$1/$name/kit/$part"; done
+    cp LICENSE "$1/$name/LICENSE"
+    printf '%s\n' "$2" > "$1/$name/VERSION"
+    echo "built  $1/$name"
+  done
+}
 
-if [ "$mode" = "--check" ] && [ "$fail" -eq 0 ]; then echo "sync-skills: OK"; fi
-exit "$fail"
+case "$mode" in
+  --dev)
+    rm -rf build/plugin
+    mkdir -p build/plugin/.claude-plugin
+    cp .claude-plugin/plugin.json .claude-plugin/marketplace.json build/plugin/.claude-plugin/
+    build build/plugin/skills "$version+dev"
+    [ -d evals ] && cp -R evals build/plugin/evals && rm -rf build/plugin/evals/results
+    ;;
+  --release)
+    build skills "$version"
+    ;;
+  --check)
+    tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+    build "$tmp/skills" "$version" >/dev/null
+    if [ -d skills ] && diff -r "$tmp/skills" skills >/dev/null 2>&1; then
+      echo "sync-skills: OK (skills/ matches the sources at $version)"
+    else
+      echo "sync-skills: skills/ is not what the sources build at $version:"
+      diff -rq "$tmp/skills" skills 2>&1 | sed 's|'"$tmp"'/||' | head -20
+      exit 1
+    fi
+    ;;
+  *) echo "usage: sync-skills.sh --dev | --release | --check"; exit 2 ;;
+esac

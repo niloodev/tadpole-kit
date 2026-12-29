@@ -24,7 +24,7 @@ This is the step-by-step procedure an agent (or a person) follows to start a pro
 - **Stop and ask** when the brief is ambiguous. Phase 0 is the only phase with a long conversation, and the rest should need few questions.
 - Every phase produces **files**, not just decisions in chat. A decision that lives only in a conversation is lost.
 - When a phase points to a template, copy it, replace every `{{PLACEHOLDER}}`, and delete sections that do not apply. An empty section is worse than a missing one.
-- The executable version of this playbook is the skill at [`skills/bootstrap-project/SKILL.md`](../skills/bootstrap-project/SKILL.md). The [bootstrap checklist](../checklists/bootstrap.md) is the one-page gate.
+- The executable version of this playbook is the skill at [`src/skills/bootstrap-project/SKILL.md`](../src/skills/bootstrap-project/SKILL.md). The [bootstrap checklist](../checklists/bootstrap.md) is the one-page gate.
 
 ```
 0 Brief -> 1 Scope -> 2 Decisions -> 3 Architecture -> 4 Skeleton -> 5 Harness -> 6 Docs -> 7 Roadmap -> 8 Commit
@@ -308,4 +308,4 @@ Rules for retrofit:
 - [06. Agent harness](06-agent-harness.md)
 - [09. Development workflow](09-development-workflow.md)
 - [Bootstrap checklist](../checklists/bootstrap.md)
-- [Bootstrap skill](../skills/bootstrap-project/SKILL.md)
+- [Bootstrap skill](../src/skills/bootstrap-project/SKILL.md)

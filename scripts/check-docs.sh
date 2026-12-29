@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks the docs of this repo:
 #   1. relative Markdown links resolve (templates/ is skipped: its links are relative to the target project;
-#      skills/*/kit/ is skipped: it is a generated copy of folders checked at the root)
+#      skills/ and build/ are skipped: they are built copies of folders checked at the root)
 #   2. no em dash character anywhere (eval result folders are skipped: they are run output, not committed)
 #   3. no private terms leak (optional: terms come from $PRIVATE_TERMS or a gitignored .private-terms file, one per line)
 set -uo pipefail
@@ -29,7 +29,7 @@ while IFS= read -r file; do
           echo x >> "$ROOT/.check-docs-fail"
         fi
       done
-done < <(find . -name '*.md' -not -path './.git/*' -not -path './templates/*' -not -path './skills/*/kit/*' | sort)
+done < <(find . -name '*.md' -not -path './.git/*' -not -path './templates/*' -not -path './skills/*' -not -path './build/*' | sort)
 
 if [ -f .check-docs-fail ]; then fail=1; rm -f .check-docs-fail; fi
 
@@ -43,7 +43,7 @@ def nofence(t):
     return re.sub(r'^\s*```.*?^\s*```', '', t, flags=re.S | re.M)
 def strip(t):
     return re.sub(r'`[^`\n]*`', '', nofence(t))
-files = [os.path.normpath(f) for f in glob.glob('**/*.md', recursive=True) if not f.startswith('templates/') and not re.match(r'skills/[^/]+/kit/', f)]
+files = [os.path.normpath(f) for f in glob.glob('**/*.md', recursive=True) if not f.startswith(('templates/', 'skills/', 'build/'))]
 heads = {f: {slug(h) for h in re.findall(r'^#+\s+(.*)$', nofence(open(f).read()), flags=re.M)} for f in files}
 bad = 0
 for f in files:
@@ -61,7 +61,7 @@ fi
 
 # 2. Em dash (U+2014)
 EM=$'\xe2\x80\x94'
-if grep -rnI --exclude-dir=.git -- "$EM" . | grep -vE '^\./(evals|tests/build)/results/' ; then
+if grep -rnI --exclude-dir=.git -- "$EM" . | grep -vE '^\./((evals|tests/build)/results|build)/' ; then
   echo "EM DASH found (rule: never use it in generated text)"
   fail=1
 fi
@@ -72,7 +72,7 @@ terms="${PRIVATE_TERMS:-}"
 if [ -n "$terms" ]; then
   while IFS= read -r term; do
     [ -z "$term" ] && continue
-    if grep -rnIi --exclude-dir=.git --exclude=.private-terms -- "$term" . | grep -vE '^\./(evals|tests/build)/results/' ; then
+    if grep -rnIi --exclude-dir=.git --exclude=.private-terms -- "$term" . | grep -vE '^\./((evals|tests/build)/results|build)/' ; then
       echo "PRIVATE TERM leaked: $term"
       fail=1
     fi

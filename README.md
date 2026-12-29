@@ -15,7 +15,7 @@
 ## About
 
 - A **playbook, not a framework**. It describes how to start a project so that people and agents can work on it from the first commit: what to ask, which docs to write, how to shape the code, how changes are reviewed and shipped.
-- **Agent-first.** [`AGENTS.md`](./AGENTS.md) tells an agent what to do when pointed here, and the [`bootstrap-project`](./skills/bootstrap-project/SKILL.md) skill runs the whole bootstrap as an interview → adapt → generate → verify loop.
+- **Agent-first.** [`AGENTS.md`](./AGENTS.md) tells an agent what to do when pointed here, and the [`bootstrap-project`](./src/skills/bootstrap-project/SKILL.md) skill runs the whole bootstrap as an interview → adapt → generate → verify loop.
 - **Technology-agnostic.** Principles come first and technology fills slots. The same practices are shown for web, backend, mobile, desktop (Rust) and CLI projects.
 - **Built on real projects.** Every practice records where it came from (for example [frog-devland](https://github.com/niloodev/frog-devland), [magista-rpg](https://github.com/niloodev/magista-rpg), [vee](https://github.com/niloodev/vee) and two private products). Chapter [14](./handbook/14-case-studies.md) shows how the practices evolved and which mistakes to avoid.
 - **Copy-ready.** [`templates/`](./templates) holds the actual files: `AGENTS.md`, `CLAUDE.md`, docs, reviewer subagents, skills, hooks, CI and release workflows, plus a manifest of which file each project size gets. Fill the `{{PLACEHOLDERS}}` and go.
@@ -67,7 +67,8 @@ One-page checklists live in [`checklists/`](./checklists): bootstrap, definition
 ```
 AGENTS.md                 entry point for agents
 .claude-plugin/           plugin and marketplace manifests
-skills/                   the installable skills, each with a generated kit/ copy
+src/skills/               the skills' own instructions
+skills/                   the released, installable skills (built by scripts/release.sh; do not edit)
 handbook/                 the material (00 to 14)
 templates/
   root/                   AGENTS.md, CLAUDE.md, README, LICENSE, editor and git config, env example
@@ -80,7 +81,7 @@ docs/                     this repo's own roadmap, decision log, ADRs and audit
 .claude/                  this repo's own docs reviewer
 tools/                    scripts the skills run in a project: verify.sh, make-settings.sh, stamp.sh
 evals/ tests/             trigger cases, full bootstrap cases, and tests of the tools
-scripts/                  check-docs.sh, check-manifest.sh (both in CI), sync-skills.sh (writes the kit/ copies)
+scripts/                  checks run in CI, sync-skills.sh (builds the skills), release.sh (prepares a release)
 ```
 
 ## Tools
