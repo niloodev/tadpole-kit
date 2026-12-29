@@ -27,7 +27,14 @@ for opts in "" "--format-hook" "--gate" "--services" "--format-hook --gate" "--f
   t "settings are valid JSON with [$opts]" valid_json "$WORK/s$i.json"
 done
 bash "$MS" --allow "cargo test" > "$WORK/plain.json"
-t "allowed command is in the list" grep -qF '"Bash(cargo test:*)"' "$WORK/plain.json"
+t "an allowed command is an exact rule" grep -qF '"Bash(cargo test)"' "$WORK/plain.json"
+tn "an allowed command takes no free arguments" grep -qF '"Bash(cargo test:*)"' "$WORK/plain.json"
+bash "$MS" --allow-args "cargo test" > "$WORK/args.json"
+t "allow-args makes a prefix rule" grep -qF '"Bash(cargo test:*)"' "$WORK/args.json"
+bash "$MS" --services > "$WORK/services.json"
+t "services allow read-only docker" grep -qF '"Bash(docker compose logs:*)"' "$WORK/services.json"
+bash "$MS" --gate > "$WORK/gateonly.json"
+tn "the gate alone does not wire the format hook" grep -q 'format.sh' "$WORK/gateonly.json"
 t "read-only git is always allowed" grep -qF '"Bash(git diff:*)"' "$WORK/plain.json"
 tn "no hooks unless asked" grep -q '"hooks"' "$WORK/plain.json"
 tn "no docker unless asked" grep -q 'docker' "$WORK/plain.json"
@@ -37,9 +44,19 @@ bash "$MS" --format-hook --gate > "$WORK/hooks.json"
 t "format hook runs through bash" grep -qF 'bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\"' "$WORK/hooks.json"
 t "gate runs through bash" grep -qF 'bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/review-gate.sh\"' "$WORK/hooks.json"
 t "gate mark is allowed with the gate" grep -qF 'review-gate.sh --mark' "$WORK/hooks.json"
-for danger in "./scripts/dev.sh deploy" "npm publish" "./scripts/dev.sh migrate" "make reset" "./scripts/dev.sh prod:up" "git push"; do
+for danger in "./scripts/dev.sh deploy" "./scripts/dev.sh Deploy" "npm publish" "npm run release" "./scripts/dev.sh migrate" \
+  "make reset" "./scripts/dev.sh prod:up" "npm run db:drop" "git push" "git commit" "rm -rf build" "sudo make" "bash run.sh" \
+  "terraform apply" "kubectl delete pod" "--gate"; do
   tn "refuses to allow: $danger" bash "$MS" --allow "$danger"
 done
+for fine in "./scripts/dev.sh lint" "./scripts/dev.sh preset" "npm run reproduce" "pnpm product-test" "cargo test --release" "make lint"; do
+  t "accepts: $fine" bash "$MS" --allow "$fine"
+done
+for loose in "make test" "just test" "npm run test" "./scripts/dev.sh test"; do
+  tn "refuses free arguments for: $loose" bash "$MS" --allow-args "$loose"
+done
+tn "allow with no command is an error" bash "$MS" --allow
+tn "a control character in a command is refused" bash "$MS" --allow "$(printf 'make\tlint')"
 tn "unknown option is an error" bash "$MS" --everything
 
 ST="$ROOT/tools/stamp.sh"
@@ -69,7 +86,34 @@ project; echo "file docs/API.md - docs/API.md" >> "$P/.tadpole-kit.stamp"
 tn "seal fails when a listed file does not exist" bash "$ST" seal "$P"
 project; echo "size XL" >> "$P/.tadpole-kit.stamp"; tn "bad size is rejected" bash "$ST" seal "$P"
 project; echo "anything else" >> "$P/.tadpole-kit.stamp"; tn "unknown line is rejected" bash "$ST" seal "$P"
-project; echo "file root/README.md - ../outside.md" >> "$P/.tadpole-kit.stamp"; tn "target outside the project is rejected" bash "$ST" seal "$P"
+project; echo "outside" > "$WORK/outside.md"; echo "file root/README.md - ../outside.md" >> "$P/.tadpole-kit.stamp"; tn "target outside the project is rejected" bash "$ST" seal "$P"
+project; echo "file root/README.md - $WORK/outside.md" >> "$P/.tadpole-kit.stamp"; tn "absolute target is rejected" bash "$ST" seal "$P"
+project; printf '# v\n' > "$P/docs/v1..2.md"; echo "file docs/API.md - docs/v1..2.md" >> "$P/.tadpole-kit.stamp"; t "two dots inside a file name are fine" bash "$ST" seal "$P"
+project; echo "schema 1" >> "$P/.tadpole-kit.stamp"; tn "schema twice is rejected" bash "$ST" seal "$P"
+project; echo "size L" >> "$P/.tadpole-kit.stamp"; tn "size twice is rejected" bash "$ST" seal "$P"
+project; echo "file root/AGENTS.md - AGENTS.md" >> "$P/.tadpole-kit.stamp"; tn "a target listed twice is rejected" bash "$ST" seal "$P"
+project; echo "schema 2" > "$P/.tadpole-kit.stamp"; tn "unknown schema is rejected" bash "$ST" seal "$P"
+project; echo "when Not-Lower" >> "$P/.tadpole-kit.stamp"; tn "bad condition is rejected" bash "$ST" seal "$P"
+project; echo "set lower value" >> "$P/.tadpole-kit.stamp"; tn "bad placeholder name is rejected" bash "$ST" seal "$P"
+project; echo "set EMPTY" >> "$P/.tadpole-kit.stamp"; tn "set without a value is rejected" bash "$ST" seal "$P"
+project; printf 'schema 1\nsize S\n' > "$P/.tadpole-kit.stamp"; tn "a stamp with no file line is rejected" bash "$ST" seal "$P"
+project; bash "$ST" seal "$P" >/dev/null; sed -i.bak 's/^\(file [^ ]* \)[0-9a-f]*/\1abc/' "$P/.tadpole-kit.stamp"; tn "a short hash is not a seal" bash "$ST" check "$P"
+project; sed -i.bak 's/$/\r/' "$P/.tadpole-kit.stamp"; t "a draft with Windows line endings seals" bash "$ST" seal "$P"
+t "and then checks" bash "$ST" check "$P"
+project; printf 'file docs/RULES.md - docs/RULES.md' > "$WORK/tail"; grep -v 'docs/RULES.md' "$P/.tadpole-kit.stamp" > "$WORK/head"; cat "$WORK/head" "$WORK/tail" > "$P/.tadpole-kit.stamp"; bash "$ST" seal "$P" >/dev/null
+printf '%s' "$(cat "$P/.tadpole-kit.stamp")" > "$P/.tadpole-kit.stamp"; out="$(bash "$ST" check "$P")"
+t "a last line without a newline is still reported" sh -c "printf '%s' \"\$1\" | grep -q '^same     docs/RULES.md'" _ "$out"
+project; bash "$ST" seal "$P" >/dev/null
+t "the kit version comes from this kit, not from a stray file" sh -c "grep -qx \"kit \$(sed -n 's/.*\"version\": *\"\([^\"]*\)\".*/\1/p' '$ROOT/.claude-plugin/plugin.json')\" '$P/.tadpole-kit.stamp'"
+if [ "$(id -u)" != "0" ]; then
+  project; chmod a-w "$P"; chmod a-w "$P/.tadpole-kit.stamp"
+  if ( : > "$P/probe" ) 2>/dev/null; then
+    rm -f "$P/probe"; echo "skip  unwritable stamp (this system does not enforce the permission)"
+  else
+    tn "a stamp that cannot be written is an error" bash "$ST" seal "$P"
+  fi
+  chmod u+w "$P" "$P/.tadpole-kit.stamp"
+fi
 project; sed -i.bak '/^size /d' "$P/.tadpole-kit.stamp"; tn "missing size is rejected" bash "$ST" seal "$P"
 rm -rf "$P"; mkdir -p "$P"; tn "no stamp is an error" bash "$ST" check "$P"
 
@@ -80,7 +124,17 @@ t "check passes on a copy" bash "$COPY/scripts/check-manifest.sh"
 echo "x" > "$COPY/templates/docs/EXTRA.md"; tn "a template outside the manifest fails" bash "$COPY/scripts/check-manifest.sh"; rm "$COPY/templates/docs/EXTRA.md"
 echo "{{BRAND_NEW_NAME}}" >> "$COPY/templates/docs/API.md"; tn "a placeholder outside the map fails" bash "$COPY/scripts/check-manifest.sh"
 cp "$ROOT/templates/docs/API.md" "$COPY/templates/docs/API.md"
-rm "$COPY/templates/docs/VALIDATE.md"; tn "a manifest row without its file fails" bash "$COPY/scripts/check-manifest.sh"
+fresh() { rm -rf "$COPY/templates"; cp -R "$ROOT/templates" "$COPY/templates"; }
+fresh; rm "$COPY/templates/docs/VALIDATE.md"; grep -v '^WHAT_CHANGED\|^BACKUP_PATH\|^WHAT_TO_CHECK\|^WHERE\|^OLD_ITEM' "$COPY/templates/placeholders.tsv" > "$WORK/pl" && cp "$WORK/pl" "$COPY/templates/placeholders.tsv"
+tn "a manifest row without its file fails" bash "$COPY/scripts/check-manifest.sh"
+fresh; sed -i.bak 's/^docs\/API.md\(.*\)interface\tinterface\tinterface/docs\/API.md\1interface\tmaybe\tinterface/' "$COPY/templates/manifest.tsv"; rm -f "$COPY/templates/manifest.tsv.bak"
+tn "an undeclared condition fails" bash "$COPY/scripts/check-manifest.sh"
+fresh; dup="$(grep '^docs/API.md' "$COPY/templates/manifest.tsv")"; printf '%s\n' "$dup" >> "$COPY/templates/manifest.tsv"
+tn "a duplicate manifest row fails" bash "$COPY/scripts/check-manifest.sh"
+fresh; printf 'NEVER_USED\tlocal\tnowhere\n' >> "$COPY/templates/placeholders.tsv"
+tn "a map row that no template uses fails" bash "$COPY/scripts/check-manifest.sh"
+fresh; sed -i.bak 's/^YEAR\tderived/YEAR\tguess/' "$COPY/templates/placeholders.tsv"; rm -f "$COPY/templates/placeholders.tsv.bak"
+tn "an unknown kind in the map fails" bash "$COPY/scripts/check-manifest.sh"
 
 if [ "$failed" -eq 0 ]; then echo "tools.test: OK"; fi
 exit "$failed"

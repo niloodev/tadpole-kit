@@ -1,14 +1,16 @@
 # Which file each harness size gets. The single source for per-file sizing; tab separated.
 # template: path under templates/ (or a tool under tools/). target: path in the project.
 # S, M, L: yes, no, optional (ask, default no), or a condition; a+b means both must hold.
-# Conditions, each settled in the interview (phase 0) and written to the stamp as "when <condition>":
+# Conditions: most are settled in the interview (phase 0), areas in phase 1 and measured in phase 2.
+# Each one that holds is written to the stamp as "when <condition>":
 #   ui           the project has a user interface
 #   services     it runs a database or another service locally
 #   env          it reads environment variables
-#   sensitive    it touches secrets, the network, or input from people or systems it does not control
-#   deployed     it is deployed, or distributed to other people
-#   interface    it exposes an interface others consume: HTTP, RPC, events, a public library API,
-#                or a CLI with more than about 5 commands. At M and L: any interface
+#   sensitive    it holds secrets, talks to the network, stores personal data, or takes input from people
+#                other than the one running it. A local tool reading its own user's files does not count
+#   deployed     it runs somewhere other than the developer's machine, or other people install it
+#   interface    it exposes an interface other programs or people call: HTTP, RPC, events, a public library
+#                API, or a CLI with more than about 5 commands. A user interface alone does not count
 #   budgets      there are budgets or a reference scale
 #   rules        there are domain rules beyond plain data handling: laws, contracts, money, state machines,
 #                or permissions that depend on roles or ownership
@@ -19,7 +21,7 @@
 #   workspace    several packages, crates or apps in one repository
 #   measured     a decision needs a measurement or a risk table
 #   procedure    the project has a procedure of its own worth a skill
-#   github       the repository is hosted on GitHub
+#   github       the repository is, or will be, hosted on GitHub (the default when the user does not say)
 #   prs          changes land through pull requests
 #   binaries     it ships binaries or installers
 #   mit          the user chose the MIT license
@@ -46,7 +48,7 @@ docs/API.md	docs/API.md	interface	interface	interface	S: only an interface other
 docs/VALIDATE.md	docs/VALIDATE.md	no	autonomous	yes	
 docs/adr.md	docs/adr/NNNN-slug.md	measured	measured	measured	One file per decision that needs a measurement or a risk table
 docs/concept.md	docs/concepts/AREA_SLUG.md	no	areas	yes	Plus the link .claude/rules/AREA_SLUG.md and one line in the concept index of AGENTS.md
-docs/module-SUMMARY.md	PACKAGE/SUMMARY.md	no	workspace	workspace	One per package or crate; optional at M
+docs/module-SUMMARY.md	PACKAGE/SUMMARY.md	no	optional	workspace	One per package or crate, only in a workspace
 tools/make-settings.sh	.claude/settings.json	yes	yes	yes	Not a template: the tool prints the file. See its header for the options
 claude/hooks/format.sh	.claude/hooks/format.sh	optional	yes	yes	With it: pass --format-hook to make-settings.sh
 claude/hooks/review-gate.sh	.claude/hooks/review-gate.sh	no	gate	yes	With it: pass --gate to make-settings.sh

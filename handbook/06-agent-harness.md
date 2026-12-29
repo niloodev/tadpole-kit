@@ -104,29 +104,33 @@ Commit an allowlist of safe commands so agents run checks without asking, and so
 
 ```json
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "allow": [
-      "Bash(./scripts/dev.sh:*)",
+      "Bash(./scripts/dev.sh lint)",
+      "Bash(./scripts/dev.sh test)",
+      "Bash(cargo test:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git ls-files:*)",
       "Bash(docker compose ps:*)",
       "Bash(docker compose logs:*)",
-      "Bash(.claude/hooks/review-gate.sh --mark)"
-    ]
+      "Bash(bash .claude/hooks/review-gate.sh --mark)"
+    ],
+    "deny": ["Read(./.env)", "Read(./.env.local)"]
   },
   "hooks": { "PostToolUse": ["..."], "Stop": ["..."] }
 }
 ```
 
-Replace `./scripts/dev.sh:*` with the project's single entry point (`npm run lint:*`, `make:*`, `just:*`). The `hooks` block is shown in full in [Hooks](#hooks); the template has both in one file.
+One rule per safe command, written exactly as it is run. A rule that ends in `:*` accepts any arguments, so keep it for commands whose arguments cannot start another program (`cargo test`, `pytest`): `make test SHELL=...` or `make run ARGS=...` would run anything. The `hooks` block is shown in full in [Hooks](#hooks).
 
 Rules:
 
 | Rule | Why |
 |---|---|
-| Allow only the project's entry point and read-only git/docker | Safe checks are free; push, rm, deploy still ask |
+| Allow the safe verbs of the entry point one by one, plus read-only git/docker | Safe checks are free; push, rm, deploy still ask |
 | No absolute paths | They break on every other machine (seen: a hard-coded `/home/<user>/old-path/...` and Windows `//c/c/...` paths) |
 | Use `$CLAUDE_PROJECT_DIR` in hook commands | Works from any cwd |
 | Gitignore `.claude/settings.local.json` | Per-machine permissions are not project policy |
@@ -143,9 +147,9 @@ Hooks are commands the harness runs on events. The harness runs them, not the mo
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "Edit|Write",
         "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh" }
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\"", "timeout": 60 }
         ]
       }
     ],
@@ -154,8 +158,9 @@ Hooks are commands the harness runs on events. The harness runs them, not the mo
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/review-gate.sh",
-            "statusMessage": "Checking whether this change needs review..."
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/review-gate.sh\"",
+            "statusMessage": "Checking whether this change needs review...",
+            "timeout": 60
           }
         ]
       }
@@ -215,7 +220,7 @@ Algorithm:
 
 6. `review-gate.sh --mark` writes the current fingerprint to the state file. The next Stop passes.
 
-Test it: with uncommitted changes, `echo '{}' | .claude/hooks/review-gate.sh` prints JSON containing `"decision":"block"`; after `.claude/hooks/review-gate.sh --mark` the same command prints nothing.
+Test it: with uncommitted changes, `echo '{}' | bash .claude/hooks/review-gate.sh` prints JSON containing `"decision":"block"`; after `bash .claude/hooks/review-gate.sh --mark` the same command prints nothing.
 
 Properties:
 
@@ -356,7 +361,7 @@ Tool support changes often; check each tool's current docs. What carries over ev
 ## Harness checklist
 
 - [ ] `AGENTS.md` is a router of 60 lines or less; `CLAUDE.md` imports it plus the core.
-- [ ] `.claude/settings.json` allows only the entry point and read-only git/docker; no absolute paths.
+- [ ] `.claude/settings.json` allows safe commands one by one and read-only git/docker; no absolute paths.
 - [ ] `.claude/settings.local.json` and `.claude/.review-state` are gitignored.
 - [ ] Format hook exits 0 on every path.
 - [ ] Review gate: blocks on a dirty tree, passes after `--mark`, exits 0 when `stop_hook_active`.

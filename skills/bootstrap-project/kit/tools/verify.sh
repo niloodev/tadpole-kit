@@ -222,12 +222,21 @@ fi
 
 # 9. The stamp that lets a later kit version upgrade this project.
 if [ -f .tadpole-kit.stamp ]; then
-  if grep -q '^schema 1$' .tadpole-kit.stamp && grep -q '^kit ' .tadpole-kit.stamp \
-    && grep -qE '^size [SML]$' .tadpole-kit.stamp && grep -q '^file ' .tadpole-kit.stamp \
-    && ! grep -qE '^file [^ ]+ - ' .tadpole-kit.stamp; then
-    row "Stamp" "PASS" "sealed, $(grep -c '^file ' .tadpole-kit.stamp) file(s), kit $(sed -n 's/^kit //p' .tadpole-kit.stamp)"
+  if [ -f "$SELF/stamp.sh" ]; then
+    sout="$(bash "$SELF/stamp.sh" check . 2>&1)"; src=$?
   else
-    row "Stamp" "FAIL" ".tadpole-kit.stamp is incomplete or not sealed: run tools/stamp.sh seal"
+    sout=""; src=0
+    grep -q '^schema 1' .tadpole-kit.stamp && grep -q '^kit ' .tadpole-kit.stamp || src=1
+  fi
+  if [ "$src" -eq 0 ]; then
+    changed="$(printf '%s\n' "$sout" | grep -cE '^(edited|missing) ')"
+    if [ "$changed" -gt 0 ]; then
+      row "Stamp" "WARN" "$changed listed file(s) changed since sealing: seal again if this is still the bootstrap"
+    else
+      row "Stamp" "PASS" "sealed, $(grep -c '^file ' .tadpole-kit.stamp) file(s), kit $(sed -n 's/^kit //p' .tadpole-kit.stamp | tr -d '\r')"
+    fi
+  else
+    row "Stamp" "FAIL" "$(printf '%s\n' "$sout" | head -2 | tr '\n' ' ')"
   fi
 else
   row "Stamp" "WARN" "no .tadpole-kit.stamp: this project cannot be upgraded by the kit later"

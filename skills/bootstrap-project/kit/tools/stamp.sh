@@ -6,13 +6,14 @@
 #
 # The file is plain lines, written by the agent as a draft and completed by "seal":
 #   schema 1
-#   kit 1.2.0                         (seal writes it, from the VERSION beside this kit)
+#   kit 1.2.0                         (seal writes it, from the version of the kit this script belongs to)
 #   date 2027-01-31                   (seal writes it)
-#   size M                            S, M or L
+#   size M                            S, M or L, once
 #   when ui                           one line per condition of templates/manifest.tsv that holds
-#   set MAIN_BRANCH main              one line per placeholder value worth keeping; the value is the rest
+#   set MAIN_BRANCH main              a placeholder value worth keeping; the value is the rest of the line
 #   file root/AGENTS.md - AGENTS.md   template, hash ("-" in the draft), then the target path to the end
-# Hashes are git blob hashes (git hash-object), so the same on every platform with LF checkouts.
+# One line each; a value never spans lines. Hashes are git blob hashes (git hash-object): inside a
+# repository whose attributes normalise line endings they are the same on every platform.
 set -u
 
 cmd="${1:-}"; target="${2:-.}"
@@ -21,20 +22,34 @@ CDPATH= cd -- "$target" 2>/dev/null || { echo "stamp: cannot open $target"; exit
 STAMP=".tadpole-kit.stamp"
 [ -f "$STAMP" ] || { echo "stamp: no $STAMP in $(pwd)"; exit 2; }
 command -v git >/dev/null 2>&1 || { echo "stamp: git is needed for hashes"; exit 2; }
+CR="$(printf '\r')"
+
+kit_version() { # the version of the kit this script was shipped in
+  v=""
+  if [ -f "$SELF/../../SKILL.md" ] && [ -f "$SELF/../../VERSION" ]; then
+    v="$(tr -d '[:space:]' < "$SELF/../../VERSION")"
+  elif [ -f "$SELF/../.claude-plugin/plugin.json" ]; then
+    v="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$SELF/../.claude-plugin/plugin.json" | head -1)"
+  fi
+  [ -n "$v" ] || v="unknown"
+  printf '%s' "$v"
+}
 
 errors=0
 err() { echo "stamp: line $n: $1"; errors=$((errors + 1)); }
 
-validate() { # reads the stamp; sets has_schema has_size files; reports grammar errors
-  n=0; has_schema=0; has_size=0; files=0
+validate() { # mode: draft or sealed. Reports grammar errors.
+  n=0; schemas=0; sizes=0; files=0; seen=""
   while IFS= read -r line || [ -n "$line" ]; do
     n=$((n + 1))
+    line="${line%"$CR"}"
     case "$line" in
       ""|"#"*) ;;
-      "schema 1") has_schema=1 ;;
+      *" ") err "trailing space" ;;
+      "schema 1") schemas=$((schemas + 1)) ;;
       "schema "*) err "unknown schema: ${line#schema }" ;;
       "kit "?*|"date "?*) ;;
-      "size S"|"size M"|"size L") has_size=1 ;;
+      "size S"|"size M"|"size L") sizes=$((sizes + 1)) ;;
       "size "*) err "size must be S, M or L" ;;
       "when "?*) case "${line#when }" in *[!a-z0-9-]*) err "condition must be one lowercase word" ;; esac ;;
       "set "?*)
@@ -47,25 +62,36 @@ validate() { # reads the stamp; sets has_schema has_size files; reports grammar 
           err "file needs: template, hash and target"
         else
           files=$((files + 1))
-          case "$path" in /*|*..*) err "target must be a path inside the project" ;; esac
-          [ "$1" = "sealed" ] && case "$hash" in -|*[!0-9a-f]*) err "file is not sealed (no hash)" ;; esac
+          case "$path" in /*|../*|*/../*|*/..|..) err "target must be a path inside the project" ;; esac
+          case "
+$seen
+" in *"
+$path
+"*) err "target listed twice: $path" ;; esac
+          seen="$seen
+$path"
+          if [ "$1" = "sealed" ]; then
+            case "$hash" in *[!0-9a-f]*) err "file is not sealed (no hash)" ;; esac
+            [ "${#hash}" -eq 40 ] || err "file is not sealed (hash is not 40 hex characters)"
+          fi
         fi ;;
       *) err "not a stamp line" ;;
     esac
   done < "$STAMP"
-  [ "$has_schema" -eq 1 ] || { n=0; err "missing: schema 1"; }
-  [ "$has_size" -eq 1 ] || { n=0; err "missing: size"; }
-  [ "$files" -gt 0 ] || { n=0; err "no file lines"; }
+  n=0
+  [ "$schemas" -eq 1 ] || err "needs exactly one line: schema 1"
+  [ "$sizes" -eq 1 ] || err "needs exactly one size line"
+  [ "$files" -gt 0 ] || err "no file lines"
 }
 
 case "$cmd" in
   seal)
     validate draft
     [ "$errors" -eq 0 ] || exit 1
-    version="$(cat "$SELF/../../VERSION" 2>/dev/null | tr -d '[:space:]')"
-    [ -n "$version" ] || version="unknown"
+    version="$(kit_version)"
     out=""; missing=0
     while IFS= read -r line || [ -n "$line" ]; do
+      line="${line%"$CR"}"
       case "$line" in
         "kit "*|"date "*) continue ;;
         "schema 1") out="${out}schema 1
@@ -78,20 +104,25 @@ date $(date -u +%Y-%m-%d)
             out="${out}file $tpl $(git hash-object -- "$path") $path
 "
           else
-            echo "stamp: listed but missing: $path"; missing=1
+            echo "stamp: listed but missing: [$path]"; missing=1
           fi ;;
         *) out="${out}${line}
 " ;;
       esac
     done < "$STAMP"
     [ "$missing" -eq 0 ] || exit 1
-    printf '%s' "$out" > "$STAMP"
-    echo "stamp: sealed $(grep -c '^file ' "$STAMP") file(s) at kit $version" ;;
+    if printf '%s' "$out" > "$STAMP.tmp" 2>/dev/null && mv "$STAMP.tmp" "$STAMP" 2>/dev/null; then
+      echo "stamp: sealed $(grep -c '^file ' "$STAMP") file(s) at kit $version"
+    else
+      rm -f "$STAMP.tmp" 2>/dev/null
+      echo "stamp: cannot write $STAMP"; exit 1
+    fi ;;
   check)
     validate sealed
     [ "$errors" -eq 0 ] || exit 1
     grep -q '^kit ' "$STAMP" || { echo "stamp: not sealed (no kit line)"; exit 1; }
-    while IFS= read -r line; do
+    while IFS= read -r line || [ -n "$line" ]; do
+      line="${line%"$CR"}"
       case "$line" in
         "file "*)
           rest="${line#file }"; rest="${rest#* }"; hash="${rest%% *}"; path="${rest#* }"
@@ -100,6 +131,6 @@ date $(date -u +%Y-%m-%d)
           else echo "edited   $path"; fi ;;
       esac
     done < "$STAMP"
-    echo "stamp: OK ($(sed -n 's/^kit //p' "$STAMP"), size $(sed -n 's/^size //p' "$STAMP"))" ;;
+    echo "stamp: OK (kit $(sed -n 's/^kit //p' "$STAMP" | tr -d '\r'), size $(sed -n 's/^size //p' "$STAMP" | tr -d '\r'))" ;;
   *) echo "usage: stamp.sh seal|check <target>"; exit 2 ;;
 esac

@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
 # Prints the .claude/settings.json for a project. Deterministic, needs no jq.
-#   bash make-settings.sh [--allow "<command>"]... [--services] [--format-hook] [--gate] > .claude/settings.json
-#   --allow "<command>"   a command agents may run without asking, with any arguments. Pass one per safe
-#                         verb of the entry point ("./scripts/dev.sh lint", "cargo test", "npm run build").
-#                         Never pass a verb that deletes data, migrates, deploys or publishes.
-#   --services            the project runs services with Docker: allow read-only "docker compose ps|logs"
-#   --format-hook         .claude/hooks/format.sh is installed: run it after every edit
-#   --gate                .claude/hooks/review-gate.sh is installed: run it when the agent stops
+#   bash make-settings.sh [--allow "<command>"]... [--allow-args "<command>"]... [--services]
+#                         [--format-hook] [--gate] > .claude/settings.json
+#   --allow "<command>"        a command agents may run without asking, exactly as written. Pass one per
+#                              safe verb of the entry point ("./scripts/dev.sh lint", "make test").
+#   --allow-args "<command>"   the same, followed by any arguments. Only for commands whose arguments
+#                              cannot start another program. Not for make, just or npm scripts that
+#                              forward arguments: `make test SHELL=...` or `make run ARGS=...` runs
+#                              anything. Fine for `cargo test`, `go test`, `pytest`.
+#   --services                 the project runs services with Docker: allow read-only "docker compose ps|logs"
+#   --format-hook              .claude/hooks/format.sh is installed: run it after every edit
+#   --gate                     .claude/hooks/review-gate.sh is installed: run it when the agent stops
+# A command is refused when one of its words says it deploys, publishes, pushes, commits, migrates or
+# deletes, or when it starts with a shell. Those stay behind a question.
 # Read-only git commands are always allowed. Hooks are called through bash, so they work in a checkout
 # that lost the executable bit. For an existing settings.json, merge this output by hand.
 set -u
@@ -14,18 +20,38 @@ set -u
 allow=""
 services=0; format=0; gate=0
 esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
-add() { allow="${allow}      \"Bash($(esc "$1"):*)\",
-"; }
+add() { # rule text, already complete
+  allow="${allow}      \"$(esc "$1")\",
+"
+}
+refuse() { echo "make-settings: refusing to allow \"$1\" without asking ($2)" >&2; exit 2; }
+check() { # command
+  [ -n "$1" ] || { echo "make-settings: an allow option needs a command" >&2; exit 2; }
+  case "$1" in --*) echo "make-settings: an allow option needs a command, got $1" >&2; exit 2 ;; esac
+  if printf '%s' "$1" | LC_ALL=C grep -q '[[:cntrl:]]'; then refuse "$1" "control character"; fi
+  lower="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  case "${lower%% *}" in
+    sh|bash|zsh|sudo|eval|env|xargs|curl|wget) refuse "$1" "it starts with \"${lower%% *}\"" ;;
+  esac
+  # Words are split on spaces, ":" and "/", so "db:drop" is caught and "--release" or "dev.sh" are not.
+  for word in $(printf '%s' "$lower" | tr ':/' '  '); do
+    case "$word" in
+      deploy|publish|release|migrate|migration|reset|drop|destroy|wipe|delete|prod|production|push|commit|rm|sudo|apply)
+        refuse "$1" "the word \"$word\"" ;;
+    esac
+  done
+}
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --allow)
-      [ $# -ge 2 ] && [ -n "$2" ] || { echo "make-settings: --allow needs a command" >&2; exit 2; }
+    --allow) check "${2:-}"; add "Bash($2)"; shift 2 ;;
+    --allow-args)
+      check "${2:-}"
       case "$2" in
-        *deploy*|*publish*|*migrate*|*reset*|*prod*|*"rm "*|*" push"*)
-          echo "make-settings: refusing to allow \"$2\" without asking (deploys, publishes, migrates or deletes)" >&2; exit 2 ;;
+        make|make\ *|just|just\ *|npm\ run*|pnpm\ *|yarn\ *|./*|sh\ *)
+          refuse "$2 <any arguments>" "its arguments can start another program; use --allow" ;;
       esac
-      add "$2"; shift 2 ;;
+      add "Bash($2:*)"; shift 2 ;;
     --services) services=1; shift ;;
     --format-hook) format=1; shift ;;
     --gate) gate=1; shift ;;
@@ -33,12 +59,9 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-add "git status"; add "git diff"; add "git log"; add "git ls-files"
-if [ "$services" -eq 1 ]; then add "docker compose ps"; add "docker compose logs"; fi
-if [ "$gate" -eq 1 ]; then
-  allow="${allow}      \"Bash(bash .claude/hooks/review-gate.sh --mark)\",
-"
-fi
+add "Bash(git status:*)"; add "Bash(git diff:*)"; add "Bash(git log:*)"; add "Bash(git ls-files:*)"
+if [ "$services" -eq 1 ]; then add "Bash(docker compose ps:*)"; add "Bash(docker compose logs:*)"; fi
+if [ "$gate" -eq 1 ]; then add "Bash(bash .claude/hooks/review-gate.sh --mark)"; fi
 allow="$(printf '%s' "$allow" | sed '$ s/,$//')"
 
 echo '{'

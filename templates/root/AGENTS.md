@@ -42,7 +42,7 @@ Read the document for a topic before changing anything in it.
 
 Everything goes through `{{ENTRY_POINT}}`: `{{BUILD_CMD}}` · `{{TEST_CMD}}` · `{{LINT_CMD}}` · `{{FORMAT_CMD}}` · `{{RUN_CMD}}` · `{{HELP_CMD}}`.
 (if services) Also `{{SERVICES_UP_CMD}}` and `{{SERVICES_DOWN_CMD}}`.
-Before finishing any task: {{LINT_CMD}}, {{TYPECHECK_CMD}} (if typed) and {{TEST_CMD}} green. (UI only) If a user flow changed, also {{E2E_CMD}}.
+Before finishing any task: {{LINT_CMD}}, (if a separate type check) {{TYPECHECK_CMD}}, and {{TEST_CMD}} green. (UI only) If a user flow changed, also {{E2E_CMD}}.
 
 ## Verify (S only)
 

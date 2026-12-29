@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# TEMPLATE: Stop hook review gate. Target: .claude/hooks/review-gate.sh (chmod +x).
+# TEMPLATE: Stop hook review gate. Target: .claude/hooks/review-gate.sh.
 # Blocks the first Stop of a turn whose working tree has changes that were not reviewed. Claude Code sets
 # stop_hook_active on the retry, so this is a strong nudge, not a hard lock.
-# Test: with uncommitted changes, `echo '{}' | .claude/hooks/review-gate.sh` prints "decision":"block"; after --mark it prints nothing.
+# Test: with uncommitted changes, `echo '{}' | bash .claude/hooks/review-gate.sh` prints "decision":"block"; after --mark it prints nothing.
 # Usage:
 #   (as Stop hook)  reads the hook JSON on stdin; prints {"decision":"block",...} when review is pending
 #   --mark          records the current diff fingerprint as reviewed
@@ -72,9 +72,9 @@ REASON="Unreviewed changes in the working tree. Before finishing: \
 (1) Launch the reviewers ${REVIEWERS} IN PARALLEL, in ONE message. They start without the context of this conversation: brief each one with the goal of the change, the changed files (git status --short, git diff HEAD --stat), the flows and roles involved, and what deserves attention. \
 (2) Fix every CONFIRMED in-scope finding; record out-of-scope or pre-existing ones as follow-ups. \
 (3) Re-run the checks: ${CHECKS}. \
-(4) Run .claude/hooks/review-gate.sh --mark. \
+(4) Run: bash .claude/hooks/review-gate.sh --mark \
 (5) In your final summary, include each reviewer verdict, what was fixed and what is pending. \
-If this change is not code (docs only, notes, config with no behavior), say so in one line and run .claude/hooks/review-gate.sh --mark without reviewers."
+If this change is not code (docs only, notes, config with no behavior), say so in one line and run: bash .claude/hooks/review-gate.sh --mark (no reviewers needed)."
 
 if command -v jq >/dev/null 2>&1; then
   jq -cn --arg r "$REASON" '{decision:"block",reason:$r}'

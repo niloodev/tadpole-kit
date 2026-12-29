@@ -176,7 +176,7 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
 4. Create **one entry point** for every command: root package scripts, a `Makefile`, `justfile` or `scripts/dev.sh`. Agents and humans use the same commands.
 5. If there is a database or service, add `docker-compose.yml` with services bound to `127.0.0.1`, non-default host ports, and profiles for test/e2e.
 6. If the project reads env vars, add `.env.example` with every variable commented, including how to generate secrets, and a fail-fast env schema in the code.
-7. Add CI from [ci.yml](../templates/github/workflows/ci.yml) with the jobs the [sizing table](#sizing-minimal-vs-full-harness) gives this size (S: lint + test + build; M: plus format, typecheck, drift check if generated code; L: plus e2e).
+7. If the repository is hosted on GitHub, add CI from [ci.yml](../templates/github/workflows/ci.yml) with the jobs the [sizing table](#sizing-minimal-vs-full-harness) gives this size, and the other `github/` rows of the manifest that hold.
 8. Add one trivial test per layer so the runners are proven to work.
 
 **Outputs:** the skeleton, configs, CI workflow, entry point script, `.env.example` (if env vars).
@@ -199,7 +199,7 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
 4. Add hooks:
    - PostToolUse format hook from [format.sh](../templates/claude/hooks/format.sh): sizes M and L; optional for S. Never blocks.
    - Stop review gate from [review-gate.sh](../templates/claude/hooks/review-gate.sh): size L always; size M when agents run long autonomous sessions; never for S. The settings tool wires only the hooks you pass to it.
-5. Add reviewer agents for the lenses the [sizing table](#sizing-minimal-vs-full-harness) gives this size, starting from [security-reviewer.md](../templates/claude/agents/security-reviewer.md) and its siblings. Fill each one's "mandatory context" with this project's docs.
+5. Add the reviewer agents the [manifest](../templates/manifest.tsv) gives this size and these conditions, starting from [security-reviewer.md](../templates/claude/agents/security-reviewer.md) and its siblings. Fill each one's "mandatory context" with this project's docs.
 6. Size M and L: add the skills `new-feature`, `verify`, `review-change` and `pr-review` (start from [new-feature](../templates/claude/skills/new-feature/SKILL.md) and [pr-review](../templates/claude/skills/pr-review/SKILL.md)) and the stage-closing command from [close-stage.md](../templates/claude/commands/close-stage.md). Size S: skip skills; put a short "Verify" checklist section in AGENTS.md instead (plus the pre-PR rule line if the project uses PRs).
 7. UI projects, if the user chose a design critic in phase 0: ask before installing it (e.g. Impeccable, project scope, pinned version), record the choice in `docs/DECISIONS.md`, fill `{{DESIGN_CRITIC}}` (e.g. `impeccable`) in the `AGENTS.md` workflow and keep the critic line of the gitignore snippet. Without a critic, delete both. See [08](08-skills.md#15-third-party-skills).
 8. Size L: add path-scoped concept docs (Phase 6) and CI e2e.
@@ -218,7 +218,7 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
 **Steps:**
 
 1. Choose docs from the [catalog in 05](05-documentation-system.md#the-catalog) based on the size.
-2. Copy and fill the docs the [sizing table](#sizing-minimal-vs-full-harness) gives this size: SECURITY (controls plus change checklist), DEPLOY (dev, prod, env table, backup), API (interface, minimum role, purpose), DESIGN, CHANGELOG with an `[Unreleased]` section.
+2. Copy and fill every `docs/` row of [`templates/manifest.tsv`](../templates/manifest.tsv) that holds for this size and these conditions.
 3. For products with several feature areas, create the concept index and the first concept docs with `paths:` frontmatter and `.claude/rules/` symlinks ([04](04-context-engineering.md#path-scoped-concept-docs)).
 4. For workspaces, add a `SUMMARY.md` per package from [module-SUMMARY.md](../templates/docs/module-SUMMARY.md).
 5. Fill the "Where things are" table in AGENTS.md so every doc is reachable.
@@ -252,8 +252,8 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
 **Steps:**
 
 1. Run every check. Report as a pass/fail table. Do not claim a step you did not run.
-2. Run the [bootstrap checklist](../checklists/bootstrap.md).
-3. Write the README from [the template](../templates/root/README.md) and the LICENSE.
+2. Write the README from [the template](../templates/root/README.md) and the LICENSE.
+3. Run [`tools/verify.sh`](../tools/verify.sh) on the project and fix every FAIL, then the [bootstrap checklist](../checklists/bootstrap.md). Last, write `.tadpole-kit.stamp` and seal it with [`tools/stamp.sh`](../tools/stamp.sh).
 4. Commit with Conventional Commits, e.g. `chore: bootstrap repository` with a body listing what was created. Add the agent co-author trailer if your policy uses one.
 5. **Ask before publishing.** Creating a remote repo and pushing is outward-facing. When approved:
    ```bash
@@ -274,7 +274,7 @@ Apply the playbook to an existing repo without a rewrite. Order matters: start w
 | 2 | Write a router `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) with commands and a "Where things are" table pointing to existing docs. | Low | Immediate token savings |
 | 3 | Add `.claude/settings.json` allowlist; gitignore `settings.local.json`; remove any committed local settings with absolute paths. | Low | Fewer prompts, safer |
 | 4 | Create `docs/DECISIONS.md` and backfill the 5-10 decisions everyone already relies on. | Low | Stops re-arguing |
-| 5 | Add the reviewer agents the [sizing table](#sizing-minimal-vs-full-harness) gives this size, plus a `verify` skill (M and L; S: a Verify section in AGENTS.md). Run them once on the whole repo as an audit; record findings as a roadmap milestone ("N.5 Audit and fixes"). | Medium | Finds existing issues |
+| 5 | Add the reviewer agents the [manifest](../templates/manifest.tsv) gives this size, plus a `verify` skill (M and L; S: a Verify section in AGENTS.md). Run them once on the whole repo as an audit; record findings as a roadmap milestone ("N.5 Audit and fixes"). | Medium | Finds existing issues |
 | 6 | Write `ARCH.md` describing the architecture **as it is**, with a "Target" section for where it should go. Do not move files yet. | Medium | Agents stop adding inconsistency |
 | 7 | Enforce one boundary in the linter (the most violated one). Fix violations in a dedicated commit. | Medium | The rule holds from now on |
 | 8 | Split a large always-loaded doc into concept docs loaded on demand. Measure before and after. | Medium | Large token savings |

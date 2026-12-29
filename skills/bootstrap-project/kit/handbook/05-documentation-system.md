@@ -57,7 +57,7 @@ Which documents a project has, what each one holds, who reads it, and how big it
 
 ## Choosing the set by project size
 
-Which docs exist depends on the harness size (S, M or L). The [sizing table in 02](02-bootstrap-playbook.md#sizing-minimal-vs-full-harness) is the single source for which docs each size gets; caps are in the [context budget table in 04](04-context-engineering.md#context-budget).
+Which docs exist depends on the harness size (S, M or L). [`templates/manifest.tsv`](../templates/manifest.tsv) is the single source for which docs each size gets ([sizing in 02](02-bootstrap-playbook.md#sizing-minimal-vs-full-harness) covers the rest); caps are in the [context budget table in 04](04-context-engineering.md#context-budget).
 
 ## ARCH and ARCHITECTURE
 

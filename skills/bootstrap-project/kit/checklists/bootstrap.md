@@ -22,7 +22,7 @@ Items are tagged by harness size: **S** solo tool, script, library or CLI; **M**
 
 ## 3. Architecture
 
-- [ ] `docs/ARCH.md` and `docs/RULES.md` adapted: layers, dependency rule, unit anatomy, technology slots; non-applicable sections deleted (S: may be sections inside `AGENTS.md`)
+- [ ] `docs/ARCH.md` and `docs/RULES.md` adapted: layers, dependency rule, unit anatomy, technology slots; non-applicable sections deleted (S: both kept short)
 - [ ] Boundary enforcement chosen (lint rule, compiler flag, import checker)
 
 ## 4. Skeleton and tooling
@@ -32,26 +32,22 @@ Items are tagged by harness size: **S** solo tool, script, library or CLI; **M**
 - [ ] Single entry point (`./scripts/dev.sh`, Makefile, task runner or root scripts) with `help`; verbs fit the stack
 - [ ] `.env.example` commented and env validated at boot (only if the project reads env vars)
 - [ ] Docker for infra with non-default ports (only if the project runs services)
-- [ ] CI workflow with the jobs for the size (**S** lint + test + build; **M** + format, typecheck, drift step only with generated code; **L** + e2e)
+- [ ] If hosted on GitHub: CI workflow with the jobs for the size (**S** lint, test, build; **M** plus format check, typecheck, drift step only with generated code; **L** plus e2e when there are user flows)
 
 ## 5. Agent harness
 
 - [ ] `AGENTS.md` (router, under ~60 lines) + `CLAUDE.md` importing the core
 - [ ] `.claude/settings.json` generated with `tools/make-settings.sh` (only safe verbs allowed, only installed hooks wired)
-- [ ] **M+** (S optional): format hook (PostToolUse)
-- [ ] Reviewers: **S** `quality-reviewer` (+ `security-reviewer` only if secrets, network or untrusted input); **M+** `security-reviewer` + `quality-reviewer`, plus a11y/visual (UI), performance (budgets), domain (business rules), docs (doc-heavy)
-- [ ] **S:** verify checklist as a section in `AGENTS.md`, review rule in `AGENTS.md`
-- [ ] **M+:** skills `new-feature`, `verify`, `review-change`, `pr-review` and the `/close-stage` command
-- [ ] **S** with PRs: pre-PR rule line in `AGENTS.md`
+- [ ] Every `claude/` row of [`templates/manifest.tsv`](../templates/manifest.tsv) that holds for this size and these conditions is installed, and no other: hooks, reviewers, skills, command
+- [ ] **S:** verify checklist and review rule as sections in `AGENTS.md`; with pull requests, the pre-PR rule line
 - [ ] UI: design critic (e.g. Impeccable) offered; if chosen, installed after a yes, recorded in DECISIONS, step in the `AGENTS.md` workflow, only its per-machine config ignored (without a critic: step and ignore line deleted)
 - [ ] **L** (M optional, for long autonomous sessions): review gate Stop hook, tested ([06](../handbook/06-agent-harness.md#stop-the-review-gate))
 
 ## 6. Docs
 
-- [ ] **M+:** `CHANGELOG.md`, `docs/SECURITY.md`; `DEPLOY.md` if deployed or distributed; `DESIGN.md` if UI; `API.md` for every interface (HTTP, RPC, events, CLI)
-- [ ] **S:** `docs/SECURITY.md` only if secrets, network or untrusted input; `DEPLOY.md` if deployed or distributed; `API.md` only if it exposes an interface others consume (public library API, HTTP/RPC, CLI with more than ~5 commands), otherwise a Usage section in README
-- [ ] **L** (M optional with 4+ feature areas): concept docs with `paths:` + `.claude/rules/` symlinks per feature area
-- [ ] **L:** nested `CLAUDE.md` per app; `SUMMARY.md` per package; `VALIDATE.md` (M when agents work autonomously)
+- [ ] Every `docs/` row of [`templates/manifest.tsv`](../templates/manifest.tsv) that holds for this size and these conditions is written, and no other
+- [ ] Concept docs, if any: `paths:` frontmatter, a `.claude/rules/` link each, and a line in the concept index
+- [ ] **L:** nested agent file per app
 
 ## 7. Roadmap
 

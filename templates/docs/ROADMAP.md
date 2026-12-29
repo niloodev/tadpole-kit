@@ -14,7 +14,7 @@
 | # | Delivery | Acceptance criterion | Status |
 |---|---|---|---|
 | 0 | Bootstrap: repo, docs, harness, CI | `{{TEST_CMD}}` green on a clean clone | ✅ |
-| 1 | {{DELIVERY}} | {{MEASURABLE_CRITERION}} | ◐ |
+| 1 | {{DELIVERY}} | {{MEASURABLE_CRITERION}} | |
 
 Inserted stages use decimals (e.g. 3.5 "Audit and fixes").
 
@@ -26,4 +26,4 @@ Inserted stages use decimals (e.g. 3.5 "Audit and fixes").
 
 | Date | Stage | Reviewer verdicts | Pending / follow-ups |
 |---|---|---|---|
-| {{DATE}} | 0 | security: approved · quality: fix -> fixed · docs: approved | {{FOLLOW_UP}} |
+| {{DATE}} | 0 | bootstrap: checks and `verify.sh` green, no reviewers yet | {{FOLLOW_UP}} |

@@ -9,14 +9,14 @@ You turn a brief into a working repository skeleton that follows the handbook: a
 
 ## Where the kit is
 
-Everything this skill reads sits in the `kit/` folder next to this file: `kit/handbook/` (chapters), `kit/templates/` (files to copy), `kit/checklists/` and `kit/tools/verify.sh`. Every `kit/...` path below is relative to this file; every other path is in the target. Nothing is fetched at run time; if `kit/` is missing, the install is broken: say so and stop.
+Everything this skill reads sits in the `kit/` folder next to this file: `kit/handbook/` (chapters), `kit/templates/` (files to copy), `kit/checklists/` and `kit/tools/` (`verify.sh`, `make-settings.sh`, `stamp.sh`). Every `kit/...` path below is relative to this file; every other path is in the target. Nothing is fetched at run time; if `kit/` is missing, the install is broken: say so and stop.
 
 The **target** is the project being bootstrapped. Never write into this skill's folder. If the target directory is unclear, ask.
 
 ## Ground rules
 
 - Read the chapter named in each phase before acting on it. Do not load the whole handbook at once.
-- **`kit/templates/manifest.tsv` says which files this project gets**: one row per template with its target and, per size, `yes`, `no`, `optional` or a condition (the conditions are defined at the top of that file). Settle every condition in phase 0. Copy exactly the rows that hold, no more.
+- **`kit/templates/manifest.tsv` says which files this project gets**: one row per template with its target and, per size, `yes`, `no`, `optional` or a condition (the conditions are defined at the top of that file). Settle the conditions as early as you can (most in phase 0, `areas` in phase 1, `measured` in phase 2). Copy exactly the rows that hold, no more.
 - **`kit/templates/placeholders.tsv` says where each `{{PLACEHOLDER}}` value comes from.** A value used in several files is the same in all of them. Fill every one and delete the `TEMPLATE:` comment.
 - Templates carry markers such as `(M+)`, `(S only)`, `(UI only)`, `(if services)`. Delete the lines whose marker does not apply, then delete the markers themselves.
 - Write in the languages decided in phase 0. Never use the em dash character in generated text.
@@ -36,8 +36,8 @@ Ask in **one** message (use AskUserQuestion when available), offering a recommen
 3. Languages: code/commits, docs, UI, agent replies.
 4. Budgets and reference scale (e.g. "idle under 200 MB", "150 items per screen, 10 users").
 5. Hosting / distribution, whether there is a design source (Figma, prototype, brief) and, for UI, whether to use a design critic skill (recommend [Impeccable](https://impeccable.style); optional).
-6. Repo name, visibility, license, author handle and name (only confirm; never decide alone). Suggest MIT; for other licenses point the user to https://choosealicense.com.
-7. **Harness size** (S / M / L), with your recommendation from the sizing table in chapter 02.
+6. Repo name, host (GitHub is the default), whether changes land through pull requests, visibility, license, author handle, name and URL (only confirm; never decide alone). Suggest MIT; for other licenses point the user to https://choosealicense.com.
+7. **Harness size** (S / M / L), with your recommendation from the sizing table in chapter 02, and whether agents will work on their own for long stretches.
 
 If the user says "you decide", propose concrete answers and get one confirmation. The size becomes the first entry of the decision log in phase 2.
 
@@ -60,7 +60,7 @@ Read `kit/handbook/05-documentation-system.md` (decision log).
 Read `kit/handbook/03-architecture.md`, including the section "Adapting to other shapes" for backend-only, CLI, Rust workspace, mobile or monorepo projects.
 
 - Copy `kit/templates/docs/ARCH.md` to `docs/ARCH.md` and `kit/templates/docs/RULES.md` to `docs/RULES.md`. Fill layers, folder names, unit anatomy for the stack, boundary enforcement, Definition of Done, technology slots; delete the sections that do not apply (routes table without an HTTP API, composition levels without UI).
-- **S:** keep both short; they may instead be sections inside `AGENTS.md`.
+- **S:** keep both short.
 - Pick the boundary enforcement (lint rule, compiler flag, import checker) and plan its config for phase 4.
 
 ## Phase 4. Skeleton and tooling
@@ -73,8 +73,8 @@ Read `kit/handbook/09-development-workflow.md` and `kit/handbook/10-quality-and-
 4. Configure formatter, linter (with boundary rules), typecheck, unit tests, e2e (UI only) and a11y checks (UI only).
 5. Create the single entry point (`scripts/dev.sh`, a Makefile, a task runner or root scripts). Verbs follow the stack: a CLI or library needs `build`, `test`, `lint`, `format`, `run`, `help`; a project that runs services adds `up`, `down`, `logs`, `test all`. Make it agent-aware: no interactive prompts when there is no TTY.
 6. **If the project runs services:** Docker for infra only, non-default host ports, `${VAR:?}` guards for required vars. Otherwise skip.
-7. Add CI from `kit/templates/github/workflows/ci.yml` with the jobs the sizing table gives this size (S: lint + test + build; M: plus format, typecheck, drift check if generated code, otherwise delete the drift step; L: plus e2e). Add `kit/templates/github/workflows/release.yml` if it ships binaries. M+: also `kit/templates/github/pull_request_template.md` and `kit/templates/github/ISSUE_TEMPLATE/`.
-8. Run lint, typecheck, tests and build. They must be green on the empty skeleton before moving on.
+7. Add the `github/` rows of the manifest that hold. CI jobs by size: S lint, test and build; M plus format check, typecheck and, if there is generated code, the drift check; L plus e2e when there are user flows. Delete the jobs and steps this project does not run.
+8. Run lint, format check, typecheck, tests and build. They must be green on the empty skeleton before moving on.
 
 ## Phase 5. Agent harness
 
@@ -82,7 +82,7 @@ Read `kit/handbook/06-agent-harness.md`, `kit/handbook/07-review-agents.md`, `ki
 
 Copy the `root/` agent files and every `claude/` row of the manifest that holds for this size and these conditions.
 
-- **Settings are generated, not copied:** `bash <absolute path of this skill's folder>/kit/tools/make-settings.sh --allow "<safe command>" ... > .claude/settings.json`, with one `--allow` per safe verb of the entry point (lint, test, build, format, run, logs), `--services` if it runs services, `--format-hook` and `--gate` only for the hooks you installed. Never allow a command that deletes data, migrates, deploys or publishes. An existing `settings.json` is merged by hand.
+- **Settings are generated, not copied:** `bash <absolute path of this skill's folder>/kit/tools/make-settings.sh --allow "<safe command>" ... > .claude/settings.json`, with one `--allow` per safe command, written exactly as it is run (`make lint`, `./scripts/dev.sh test`), `--services` if it runs services, `--format-hook` and `--gate` only for the hooks you installed. A command that forwards free arguments to a shell (`make run ARGS=...`) is not safe to allow. The tool refuses commands that delete data, migrate, deploy, publish, push or commit; do not add them by hand. An existing `settings.json` is merged by hand.
 - Hooks: fill the formatter branches of `format.sh` and delete the branches of languages the project does not use; fill `REVIEWERS` and `CHECKS` in `review-gate.sh`.
 - Reviewers: fill each one's mandatory context with the docs this project really has; delete the lines that name a doc or command it does not have.
 - **S** has no skills: the template `AGENTS.md` carries a Verify section and a review rule for it, plus the pre-PR rule line if the project uses pull requests.
@@ -107,13 +107,13 @@ Write every `docs/` row of the manifest that holds for this size and these condi
 
 ## Phase 8. Verify and first commit
 
-Verify:
+Do these in order:
 
-- Run every check from the entry point; all green.
-- Run `verify.sh` on the target (`bash <absolute path of this skill's folder>/kit/tools/verify.sh <target>`) and fix every FAIL: leftover placeholders, `TEMPLATE:` headers and size or stack markers, em dashes, settings that are not valid JSON or name a missing hook, hooks that do not parse, broken rule links, files over their size cap. Report each WARN with your reason for leaving it. Run it again after the README and license below are written. In retrofit mode add the commit the work started from as a second argument, so only files you added are judged.
-- Walk `kit/checklists/bootstrap.md` and tick each item for the chosen size, or say why it does not apply.
-
-Stamp (after the README and license, before the commit): write `.tadpole-kit.stamp` in the target as a draft, then seal it with `bash <absolute path of this skill's folder>/kit/tools/stamp.sh seal <target>` (it adds the kit version, the date and a hash per file).
+1. Run every check from the entry point; all green.
+2. Write `README.md` from `kit/templates/root/README.md` (read `kit/handbook/13-writing-and-presentation.md`) and `LICENSE` from `kit/templates/root/LICENSE-MIT` only if the user chose MIT; otherwise the license text the user chose.
+3. Run `verify.sh` on the target (`bash <absolute path of this skill's folder>/kit/tools/verify.sh <target>`) and fix every FAIL: leftover placeholders, `TEMPLATE:` headers and size or stack markers, em dashes, settings that are not valid JSON or name a missing hook, hooks that do not parse, broken rule links, files over their size cap. Report each WARN with your reason for leaving it. In retrofit mode add the commit the work started from as a second argument, so only files you added are judged.
+4. Walk `kit/checklists/bootstrap.md` and tick each item for the chosen size, or say why it does not apply.
+5. Stamp, last: write `.tadpole-kit.stamp` in the target as a draft, then seal it with `bash <absolute path of this skill's folder>/kit/tools/stamp.sh seal <target>` (it adds the kit version, the date and a hash per file). If you change a listed file after sealing, seal again.
 
 ```
 schema 1
@@ -126,11 +126,7 @@ file root/AGENTS.md - AGENTS.md
 file tools/make-settings.sh - .claude/settings.json
 ```
 
-One `when` line per condition that holds, one `set` line per `answer`, `decision` or `command` placeholder you filled, one `file` line per manifest row you used (template, `-`, target). Commit the stamp with the rest.
-
-README and license:
-
-- `README.md` from `kit/templates/root/README.md` (read `kit/handbook/13-writing-and-presentation.md`). `LICENSE` from `kit/templates/root/LICENSE-MIT` only if the user chose MIT; otherwise the user's chosen license text.
+One `when` line per condition that holds; one `file` line per manifest row you used (template, `-`, target); one `set` line per `answer`, `decision` or `command` placeholder you filled with a single-line value (skip multi-line values, repeated table rows and placeholders you deleted). Commit the stamp with the rest.
 
 First commit:
 

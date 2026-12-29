@@ -7,14 +7,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Added
 
-- {{USER_VISIBLE_CHANGE}} (decision #{{N}}).
+- Project bootstrap: architecture, docs, agent harness, CI.
 
 ### Changed
 
 ### Fixed
-
-## [0.1.0] - {{DATE}}
-
-### Added
-
-- Project bootstrap: architecture, docs, agent harness, CI.

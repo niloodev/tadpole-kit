@@ -18,7 +18,8 @@ fixture() {
   printf '{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"bash \\"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\\""}]}]}}\n' > "$P/.claude/settings.json"
   printf '#!/usr/bin/env bash\nexit 0\n' > "$P/.claude/hooks/format.sh"
   printf 'on: push\nconcurrency:\n  group: ci-${{ github.ref }}\n' > "$P/.github/workflows/ci.yml"
-  printf 'schema 1\nkit 1.0.0\ndate 2027-01-01\nsize S\nfile root/AGENTS.md 0123456789abcdef0123456789abcdef01234567 AGENTS.md\n' > "$P/.tadpole-kit.stamp"
+  printf 'schema 1\nsize S\nfile docs/RULES.md - docs/RULES.md\n' > "$P/.tadpole-kit.stamp"
+  bash "$ROOT/tools/stamp.sh" seal "$P" >/dev/null 2>&1
 }
 
 gitify() { # turns the fixture into a repository with one commit
@@ -112,6 +113,10 @@ fixture; rm "$P/.tadpole-kit.stamp"
 expect_warn "no stamp is a warning" "Stamp"
 fixture; printf 'schema 1\nsize S\nfile root/AGENTS.md - AGENTS.md\n' > "$P/.tadpole-kit.stamp"
 expect_fail "stamp left as a draft" "Stamp"
+fixture; printf 'size XL\nbogus line\n' >> "$P/.tadpole-kit.stamp"
+expect_fail "stamp with lines outside its grammar" "Stamp"
+fixture; printf '\n4. One more rule.\n' >> "$P/docs/RULES.md"
+expect_warn "a listed file edited after sealing is a warning" "Stamp"
 
 # Things that are not the kit's to judge.
 fixture; mkdir -p "$P/src"; printf 'const a = <div style={{color: 1}} />; // {{NOT_OURS}}\n' > "$P/src/app.tsx"

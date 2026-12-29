@@ -5,7 +5,8 @@
 
 | Env | How it runs | URL |
 |---|---|---|
-| dev | `{{RUN_CMD}}` (if services: `{{SERVICES_UP_CMD}}` first, Docker for infra) | {{DEV_URL}} |
+| dev | `{{RUN_CMD}}` | {{DEV_URL}} |
+| (if services) dev services | `{{SERVICES_UP_CMD}}` (Docker for infra only) | |
 | prod | {{PROD_HOW}} | {{PROD_URL}} |
 
 ## First publication

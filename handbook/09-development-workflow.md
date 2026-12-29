@@ -257,7 +257,7 @@ Sizes: M+ copies the skill (bootstrap phase 5). S projects that use PRs keep the
 
 ## 8. The single entry script
 
-One command for everything: `./scripts/dev.sh <command>`, a `Makefile`, or root package scripts. Agents and humans use the same commands, and the allowlist in `settings.json` only needs one entry.
+One command for everything: `./scripts/dev.sh <command>`, a `Makefile`, or root package scripts. Agents and humans use the same commands, and the allowlist in `settings.json` names its safe verbs one by one.
 
 | Command | Does |
 |---|---|

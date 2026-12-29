@@ -7,7 +7,7 @@
 name	kind	source
 A11Y_E2E_CMD	command	Command that runs the accessibility checks (UI only)
 AGENT_LANGUAGE	answer	Language the agent replies and reports in
-API_DIR	local	docs/concept.md
+API_DIR	decision	Backend folder; the same folders docs/ARCH.md names
 APP_PORT	decision	Non-default host port of the app
 ARCH_RULE_1	local	root/README.md
 ARCH_RULE_2	local	root/README.md
@@ -17,12 +17,12 @@ AUDIT_CMD	command	Dependency audit command of the stack, e.g. npm audit --omit=d
 AUTHOR_HANDLE	answer	Author handle
 AUTHOR_NAME	answer	Author name
 AUTHOR_URL	answer	Author URL; default https://github.com/<handle>
-AUTH_GUARD_PATH	local	docs/SECURITY.md
+AUTH_GUARD_PATH	decision	Path of the single guard that checks sessions and roles
 BACKUP_CMD	local	docs/DEPLOY.md
 BACKUP_PATH	local	docs/VALIDATE.md
 BANNED_PATTERN	local	docs/adr.md
 BOUND	local	docs/adr.md
-BOUNDARY_ENFORCEMENT	local	docs/ARCH.md
+BOUNDARY_ENFORCEMENT	decision	How the dependency rule is enforced (lint rule, compiler flag, import checker), chosen in phase 3
 BUDGETS	answer	The budgets from the interview, as target values
 BUDGET_GOAL	answer	One budget from the interview, e.g. "idle memory"
 BUDGET_MEASURED	derived	The measured value and the stage it was measured at; "not measured yet" at bootstrap
@@ -50,31 +50,31 @@ DELIVERY	local	docs/ROADMAP.md
 DEMO_ACCOUNTS	decision	One demo account per role, or "none" when there are no roles
 DESIGN_CRITIC	answer	Slash name of the design critic skill, e.g. impeccable (if a design critic)
 DESIGN_CRITIC_LOCAL_CONFIG	decision	Per-machine config path of the design critic, e.g. .impeccable/config.local.json
-DESIGN_SOURCE	local	docs/DESIGN.md
+DESIGN_SOURCE	answer	The design source from the interview: Figma link, prototype, brief, or "designed by the agent"
 DETAIL_1	local	root/README.md
 DETAIL_2	local	root/README.md
 DETAIL_3	local	root/README.md
-DEV_URL	local	docs/DEPLOY.md
+DEV_URL	decision	Local URL of the running project; the same host and port as HEALTH_URL
 DIR_1	local	root/AGENTS.md
 DIR_2	local	root/AGENTS.md
 DOCS_LANGUAGE	answer	Language of docs
-DOMAIN_DIR	local	docs/ARCH.md
+DOMAIN_DIR	decision	Folder of domain code in docs/ARCH.md
 E2E_CMD	command	Full end-to-end test command (UI only); none: delete the mention
-E2E_DIR	local	docs/concept.md
+E2E_DIR	decision	Folder of end-to-end tests
 E2E_TOOL	local	docs/ARCH.md
 EDGE_CASES	local	docs/concept.md
 EFFECT	local	docs/API.md, docs/module-SUMMARY.md
 ENTITY	local	docs/DOMAIN.md
-ENTRY_DIR	local	docs/ARCH.md
+ENTRY_DIR	decision	Folder of thin entries (routes, commands, handlers) in docs/ARCH.md
 ENTRY_FILE	local	docs/concept.md
 ENTRY_POINT	command	The single entry point chosen in phase 4, e.g. ./scripts/dev.sh, make, just, cargo, npm run
-ENV_SCHEMA_PATH	local	docs/SECURITY.md
+ENV_SCHEMA_PATH	decision	Path of the env schema written in phase 4
 ENV_UP_CMD	command	Full command that brings the project up for the owner to try a change
 EVENT	local	docs/API.md, docs/concept.md
 EXT	local	github/workflows/release.yml
 EXTERNAL_SERVICE	local	root/env.example
-EXTRA_STANDARDS	answer	Accessibility requirements beyond WCAG 2.2 AA, or delete the mention
-FEATURES_DIR	local	docs/ARCH.md
+EXTRA_STANDARDS	answer	Accessibility requirements beyond WCAG 2.2 AA from the interview; none: delete the mention
+FEATURES_DIR	decision	Folder of feature modules in docs/ARCH.md
 FIELD	local	docs/module-SUMMARY.md
 FLAGS	local	docs/API.md
 FOLLOW_UP	local	docs/ROADMAP.md
@@ -151,8 +151,8 @@ PRECONDITION	local	claude/skills/_skill-template/SKILL.md
 PRODUCTION_STEPS	local	root/README.md
 PROD_HOW	local	docs/DEPLOY.md
 PROD_URL	local	docs/DEPLOY.md
-PROJECT_NAME	answer	Repository name
-PROJECT_SLUG	answer	Repository name in kebab case, for artifact names
+PROJECT_NAME	answer	Project name; for a new repository, the repository name
+PROJECT_SLUG	derived	Project name in kebab case, for artifact names
 PURPOSE	local	docs/API.md, docs/DEPLOY.md
 RATIO	local	docs/DESIGN.md
 REASON	local	docs/DECISIONS.md, docs/SECURITY.md, docs/adr.md
@@ -165,17 +165,17 @@ RESTORE_CMD	local	docs/DEPLOY.md
 REVIEWERS	decision	Names of the reviewer agents this project installed, comma separated
 RISK	local	docs/adr.md
 RISKY_ACTIONS	local	claude/skills/_skill-template/SKILL.md
-ROLE	local	docs/API.md, docs/ARCH.md, docs/DOMAIN.md
-ROLE_1	local	root/AGENTS.md
-ROLE_2	local	root/AGENTS.md
-ROLE_HIGH	local	docs/DOMAIN.md
-ROLE_LOW	local	docs/DOMAIN.md
-ROLE_MID	local	docs/DOMAIN.md
+ROLE	answer	A role name from the interview; the same names as docs/DOMAIN.md everywhere
+ROLE_1	decision	What the first top-level folder is for
+ROLE_2	decision	What the second top-level folder is for
+ROLE_HIGH	answer	Highest role of the hierarchy
+ROLE_LOW	answer	Lowest role of the hierarchy
+ROLE_MID	answer	Middle role of the hierarchy
 ROLE_OF_MODULE	local	docs/ARCH.md
 ROUTE	local	docs/ARCH.md
 RULE	local	docs/concept.md
-RULES_HOME	decision	The layer that owns business rules, with its path, e.g. "the service layer (src/services)"
-RULE_SOURCES	answer	The laws, contracts or policies the domain rules come from
+RULES_HOME	decision	The layer that owns business rules, with its path, e.g. "the service layer (src/services)"; decision: rules live in services
+RULE_SOURCES	answer	The laws, contracts or policies the domain rules come from; none named: delete the mention
 RUN_CMD	command	Full command that runs the project locally
 SAFE_ACTIONS	local	claude/skills/_skill-template/SKILL.md
 SCHEMA	local	docs/API.md
@@ -186,7 +186,7 @@ SERVICE	local	root/README.md
 SERVICES_DOWN_CMD	command	Full command that stops local services (if services)
 SERVICES_UP_CMD	command	Full command that starts local services (if services)
 SERVICE_PREFIX	local	root/env.example
-SESSION_PATH	local	docs/SECURITY.md
+SESSION_PATH	decision	Path of the session code
 SETUP_COMMANDS	command	The commands a new contributor runs once, one per line
 SHARED_DIR	decision	Folder of shared code and contracts named in docs/ARCH.md; the same value in every file
 SIGNATURE	local	docs/module-SUMMARY.md
@@ -228,12 +228,11 @@ TYPECHECK_CMD	command	Full type-check command; no separate type check in this st
 UI_FRAMEWORK	local	docs/ARCH.md
 UI_LANGUAGE	answer	Language of UI text (UI only)
 URL	local	root/README.md
-USAGE_EXAMPLE	answer	One or two real invocations or calls, for projects run by their users
-USER_VISIBLE_CHANGE	local	docs/CHANGELOG.md
+USAGE_EXAMPLE	derived	One or two real invocations or calls; nothing to run yet at bootstrap: say what is planned
 VALUE	local	docs/DESIGN.md, docs/adr.md
 VAR	local	docs/DEPLOY.md
 WAIT	local	docs/module-SUMMARY.md
-WEB_DIR	local	docs/concept.md
+WEB_DIR	decision	Web client folder; the same folders docs/ARCH.md names
 WHAT	local	docs/DOMAIN.md
 WHAT_CHANGED	local	docs/VALIDATE.md
 WHAT_TO_CHECK	local	docs/VALIDATE.md

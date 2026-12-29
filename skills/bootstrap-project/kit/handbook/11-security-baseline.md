@@ -136,7 +136,7 @@ Your coding agent has a shell. Treat its permissions like a CI token.
 
 | Rule | How |
 |---|---|
-| Allowlist safe commands only | `settings.json` allows the project's entry script, read-only git (`status`, `diff`, `log`) and read-only container commands. No `push`, no `rm -rf`, no deploy |
+| Allowlist safe commands only | `settings.json` allows the safe verbs of the project's entry script one by one, read-only git (`status`, `diff`, `log`) and read-only container commands. No `push`, no `rm -rf`, no deploy |
 | No absolute paths in shared settings | Use `$CLAUDE_PROJECT_DIR` or relative paths |
 | Personal settings stay local | `.claude/settings.local.json` is gitignored. The security reviewer checks it never enters git |
 | No push, merge or deploy without an explicit request | Written in the root agent file and in every command |

@@ -1,8 +1,7 @@
 <!-- TEMPLATE: public README for humans (English). Target: /README.md. Fill placeholders. Markers: (if a logo); (if it runs services); (if it is run by its users: CLI, library, app); (if deployed); (M+). Delete lines and sections whose marker does not apply, then delete the markers and this comment. See handbook/13-writing-and-presentation.md. -->
-<h1 align="center">
-  (if a logo) <img src="{{LOGO_PATH}}" alt="{{PROJECT_NAME}}" width="160" /><br />
-  {{PROJECT_NAME}}
-</h1>
+(if a logo) <p align="center"><img src="{{LOGO_PATH}}" alt="{{PROJECT_NAME}}" width="160" /></p>
+
+<h1 align="center">{{PROJECT_NAME}}</h1>
 
 <h4 align="center">{{ONE_LINE_PITCH}}, built with <a href="{{TECH_1_URL}}">{{TECH_1}}</a> and <a href="{{TECH_2_URL}}">{{TECH_2}}</a>.</h4>
 
