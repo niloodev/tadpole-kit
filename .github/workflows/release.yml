@@ -39,7 +39,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          grep -q "^## \[$VERSION\]" CHANGELOG.md || { echo "CHANGELOG.md has no section for $VERSION"; exit 1; }
+          grep -Eq "^## \[?$VERSION\]?[ (]" CHANGELOG.md || { echo "CHANGELOG.md has no section for $VERSION"; exit 1; }
           bash scripts/sync-skills.sh --check
           bash scripts/check-release-state.sh
           bash scripts/check-docs.sh
@@ -52,7 +52,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           awk -v v="$VERSION" '
-            /^## \[/ { if (on) exit; on = (index($0, "## [" v "]") == 1); next }
+            /^## / { if (on) exit; on = (index($0, "## [" v "]") == 1 || index($0, "## " v " ") == 1); next }
             on { print }
           ' CHANGELOG.md > notes.md
           test -s notes.md
