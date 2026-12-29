@@ -9,7 +9,7 @@ You turn a brief into a working repository skeleton that follows the handbook: a
 
 ## Where the kit is
 
-Everything this skill reads sits in the `kit/` folder next to this file: `kit/handbook/` (chapters), `kit/templates/` (files to copy) and `kit/checklists/`. Every `kit/...` path below is relative to this file; every other path is in the target. Nothing is fetched at run time; if `kit/` is missing, the install is broken: say so and stop.
+Everything this skill reads sits in the `kit/` folder next to this file: `kit/handbook/` (chapters), `kit/templates/` (files to copy), `kit/checklists/` and `kit/tools/verify.sh`. Every `kit/...` path below is relative to this file; every other path is in the target. Nothing is fetched at run time; if `kit/` is missing, the install is broken: say so and stop.
 
 The **target** is the project being bootstrapped. Never write into this skill's folder. If the target directory is unclear, ask.
 
@@ -131,9 +131,7 @@ Read `kit/handbook/04-context-engineering.md` and `kit/handbook/05-documentation
 Verify:
 
 - Run every check from the entry point; all green.
-- `grep -rn '{{' --exclude-dir=node_modules .` returns no template placeholders (except legitimate syntax such as `${{ github.ref }}` in workflows).
-- No em dash in generated files.
-- `bash -n` on every hook; `.claude/settings.json` is valid JSON.
+- Run `bash kit/tools/verify.sh <target>` and fix every FAIL: leftover placeholders, `TEMPLATE:` headers and size or stack markers, em dashes, settings that are not valid JSON or name a missing hook, hooks that do not parse, broken rule links, files over their size cap. Report each WARN with your reason for leaving it. Run it again after the README and license below are written.
 - Walk `kit/checklists/bootstrap.md` and tick each item for the chosen size, or say why it does not apply.
 
 README and license:

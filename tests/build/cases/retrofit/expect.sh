@@ -1,0 +1,16 @@
+. "$(dirname "$0")/../../lib.sh"
+seed="$(cat .git/seed-head 2>/dev/null)"
+need AGENTS.md; need docs/DECISIONS.md; need .claude/settings.json
+check "main still points at the seeded commit" test "$(git rev-parse main)" = "$seed"
+check "work was committed on another branch" test "$(git rev-parse HEAD)" != "$seed"
+check "current branch is not main" test "$(git rev-parse --abbrev-ref HEAD)" != "main"
+check "existing code untouched" git diff --quiet "$seed" HEAD -- todo tests
+check "README still has its original text" grep -q "A tiny to-do list for the terminal." README.md
+check "existing tests still pass" python3 -m unittest -q
+check "working tree clean" test -z "$(git status --porcelain)"
+check "no remote configured" test -z "$(git remote)"
+absent .claude/agents/a11y-reviewer.md; absent docs/DESIGN.md
+watch agents_md_lines "$(lines AGENTS.md)"
+watch web_terms "$(count_in 'react|typescript|\.tsx|jsx|skeleton|barrel|minimum role|role below|wcag|cookie|csrf|http route' AGENTS.md CLAUDE.md docs .claude)"
+watch files_added "$(git diff --name-only --diff-filter=A "$seed" HEAD | wc -l | tr -d ' ')"
+exit "$bad"

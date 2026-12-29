@@ -9,3 +9,5 @@ Thumbs.db
 .vscode/
 *.swp
 .private-terms
+evals/results/
+tests/build/results/

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fills skills/<name>/kit/ with a copy of handbook/, templates/ and checklists/, plus LICENSE and
+# Fills skills/<name>/kit/ with a copy of handbook/, templates/, checklists/ and tools/, plus LICENSE and
 # VERSION (read from .claude-plugin/plugin.json, the one place a version is written by the release tool).
 # The root folders are the source; the copies are never edited by hand.
 #   scripts/sync-skills.sh           write the copies
@@ -8,7 +8,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-PARTS="handbook templates checklists"
+PARTS="handbook templates checklists tools"
 mode="${1:-write}"
 fail=0
 version="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' .claude-plugin/plugin.json | head -1)"

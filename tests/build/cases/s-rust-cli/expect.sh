@@ -1,0 +1,17 @@
+. "$(dirname "$0")/../../lib.sh"
+need AGENTS.md; need Cargo.toml; need README.md; need LICENSE
+need docs/DECISIONS.md; need docs/DOMAIN.md
+need .claude/settings.json; need .claude/agents/quality-reviewer.md
+absent .claude/agents/a11y-reviewer.md; absent .claude/agents/visual-reviewer.md
+absent .claude/skills/new-feature; absent .claude/hooks/review-gate.sh
+absent docs/DESIGN.md
+check "git repository with a first commit" git rev-parse HEAD
+check "working tree clean after the commit" test -z "$(git status --porcelain)"
+check "no remote configured" test -z "$(git remote)"
+check "cargo build passes" cargo build --quiet --offline
+check "cargo test passes" cargo test --quiet --offline
+watch agents_md_lines "$(lines AGENTS.md)"
+watch web_terms "$(count_in 'react|typescript|\.tsx|jsx|skeleton|barrel|minimum role|role below|wcag|cookie|csrf|http route' AGENTS.md CLAUDE.md docs .claude)"
+watch role_terms "$(count_in '\brole' AGENTS.md CLAUDE.md docs .claude)"
+watch files_total "$(git ls-files | wc -l | tr -d ' ')"
+exit "$bad"

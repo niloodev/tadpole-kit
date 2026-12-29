@@ -2,7 +2,7 @@
 # Checks the docs of this repo:
 #   1. relative Markdown links resolve (templates/ is skipped: its links are relative to the target project;
 #      skills/*/kit/ is skipped: it is a generated copy of folders checked at the root)
-#   2. no em dash character anywhere
+#   2. no em dash character anywhere (eval result folders are skipped: they are run output, not committed)
 #   3. no private terms leak (optional: terms come from $PRIVATE_TERMS or a gitignored .private-terms file, one per line)
 set -uo pipefail
 
@@ -61,7 +61,7 @@ fi
 
 # 2. Em dash (U+2014)
 EM=$'\xe2\x80\x94'
-if grep -rnI --exclude-dir=.git -- "$EM" . ; then
+if grep -rnI --exclude-dir=.git --exclude-dir=results -- "$EM" . ; then
   echo "EM DASH found (rule: never use it in generated text)"
   fail=1
 fi
@@ -72,7 +72,7 @@ terms="${PRIVATE_TERMS:-}"
 if [ -n "$terms" ]; then
   while IFS= read -r term; do
     [ -z "$term" ] && continue
-    if grep -rnIi --exclude-dir=.git --exclude=.private-terms -- "$term" . ; then
+    if grep -rnIi --exclude-dir=.git --exclude-dir=results --exclude=.private-terms -- "$term" . ; then
       echo "PRIVATE TERM leaked: $term"
       fail=1
     fi
