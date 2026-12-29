@@ -11,4 +11,4 @@ Thumbs.db
 .private-terms
 evals/results/
 tests/build/results/
-build/
+/build/

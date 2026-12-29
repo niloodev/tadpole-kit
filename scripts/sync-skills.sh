@@ -39,7 +39,7 @@ case "$mode" in
     mkdir -p build/plugin/.claude-plugin
     cp .claude-plugin/plugin.json .claude-plugin/marketplace.json build/plugin/.claude-plugin/
     build build/plugin/skills "$version+dev"
-    [ -d evals ] && cp -R evals build/plugin/evals && rm -rf build/plugin/evals/results
+    if [ -d evals ]; then cp -R evals build/plugin/evals; rm -rf build/plugin/evals/results; fi
     ;;
   --release)
     build skills "$version"
@@ -51,7 +51,7 @@ case "$mode" in
       echo "sync-skills: OK (skills/ matches the sources at $version)"
     else
       echo "sync-skills: skills/ is not what the sources build at $version:"
-      diff -rq "$tmp/skills" skills 2>&1 | sed 's|'"$tmp"'/||' | head -20
+      diff -rq "$tmp/skills" skills 2>&1 | sed 's|'"$tmp"'/skills|built:|g' | head -20
       exit 1
     fi
     ;;

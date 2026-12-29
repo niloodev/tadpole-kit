@@ -23,9 +23,15 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      # The release commit is the last one that wrote the changelog. Checking it out means a later push,
+      # or a re-run, still publishes exactly that commit.
       - name: Is there a version without a tag?
         id: version
         run: |
+          commit="$(git log -1 --format=%H -- CHANGELOG.md)"
+          if [ -z "$commit" ]; then echo "release=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git checkout -q "$commit"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
           version="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' .claude-plugin/plugin.json | head -1)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [ "$version" = "0.0.0" ] || git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
@@ -55,11 +61,12 @@ jobs:
             /^## / { if (on) exit; on = (index($0, "## [" v "]") == 1 || index($0, "## " v " ") == 1); next }
             on { print }
           ' CHANGELOG.md > notes.md
-          test -s notes.md
+          grep -q '^\* ' notes.md
 
       - name: Tag and publish
         if: steps.version.outputs.release == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
-        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md
+          COMMIT: ${{ steps.version.outputs.commit }}
+        run: gh release create "v$VERSION" --target "$COMMIT" --title "v$VERSION" --notes-file notes.md

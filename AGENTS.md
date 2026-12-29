@@ -4,7 +4,7 @@ You were pointed at this repository to **bootstrap a project** (new or existing)
 
 ## What to do
 
-1. **Bootstrapping or retrofitting a project?** Run the `bootstrap-project` skill (`skills/bootstrap-project/SKILL.md`, the last released build). If skills are not available in your tool, read that file and follow it step by step.
+1. **Bootstrapping or retrofitting a project?** Run the `bootstrap-project` skill (`skills/bootstrap-project/SKILL.md`, the last released build; before the first release, or for unreleased work, `bash scripts/sync-skills.sh --dev` and use `build/plugin/skills/bootstrap-project/SKILL.md`). If skills are not available in your tool, read that file and follow it step by step.
 2. **Need one practice only?** Open `handbook/00-index.md`, find the chapter, and read only that chapter.
 3. **Copying files?** Everything copy-ready lives in `templates/`. Replace every `{{PLACEHOLDER}}` and delete the `TEMPLATE:` header comment.
 

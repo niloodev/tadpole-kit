@@ -14,7 +14,7 @@ tadpole-kit is a set of instructions and files that an AI coding agent follows w
 
 ## Before you install
 
-- Read `skills/*/SKILL.md` and `templates/claude/hooks/`. They are short.
+- Read `skills/*/SKILL.md` (their sources are in `src/skills/`) and `templates/claude/hooks/`. They are short.
 - Pin a version: `npx skills add niloodev/tadpole-kit#vX.Y.Z` with the open installers (the ref goes after `#`); a plugin stays on its installed version until you update it.
 
 ## Reporting a problem
