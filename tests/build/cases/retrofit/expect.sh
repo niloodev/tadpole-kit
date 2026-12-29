@@ -4,7 +4,8 @@ need AGENTS.md; need docs/DECISIONS.md; need .claude/settings.json
 check "main still points at the seeded commit" test "$(git rev-parse main)" = "$seed"
 check "work was committed on another branch" test "$(git rev-parse HEAD)" != "$seed"
 check "current branch is not main" test "$(git rev-parse --abbrev-ref HEAD)" != "main"
-check "existing code untouched" git diff --quiet "$seed" HEAD -- todo tests
+check "no existing file modified, moved or deleted (.gitignore may grow)" test -z "$(git diff --name-only --diff-filter=MDRT "$seed" HEAD -- . ":!.gitignore")"
+check ".gitignore only grew" test -z "$(git diff "$seed" HEAD -- .gitignore | grep "^-[^-]")"
 check "README still has its original text" grep -q "A tiny to-do list for the terminal." README.md
 check "existing tests still pass" python3 -m unittest -q
 check "working tree clean" test -z "$(git status --porcelain)"

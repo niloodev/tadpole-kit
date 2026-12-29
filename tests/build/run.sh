@@ -6,6 +6,9 @@
 # prints one line per failure, exit 1 on any).
 # A run is a headless Claude Code session with this repository loaded as a plugin and only project
 # settings (no user instructions, skills or MCP servers). It makes real model calls on your account.
+# The session runs with edits accepted and Bash allowed in the workspace, without your user settings:
+# start it yourself, do not let an agent start it for you. To grade a workspace produced some other way,
+# use tests/build/grade.sh.
 # Results: tests/build/results/<timestamp>/ (transcripts, verify output, summary.json). Not committed.
 set -u
 
@@ -54,11 +57,7 @@ for dir in "$CASES"/*/; do
         --model "$model" --max-budget-usd "$budget" \
         --output-format stream-json --verbose ) > "$OUT/$id/transcript.jsonl" 2> "$OUT/$id/stderr.log"
     echo $(( $(date +%s) - start )) > "$OUT/$id/seconds"
-    bash "$ROOT/tools/verify.sh" "$work" > "$OUT/$id/verify.txt" 2>&1; echo $? > "$OUT/$id/verify.rc"
-    ( cd "$work" && bash "$dir/expect.sh" ) > "$OUT/$id/expect.txt" 2>&1; echo $? > "$OUT/$id/expect.rc"
-    ( cd "$work" && find . -type f -not -path './.git/*' -not -path '*/node_modules/*' -not -path '*/target/*' \
-        -not -path '*/dist/*' | sort ) > "$OUT/$id/files.txt"
-    python3 -I "$ROOT/tests/build/measure.py" "$OUT/$id" "$work" "$name" "$r" || fail=1
+    bash "$ROOT/tests/build/grade.sh" "$name" "$r" "$work" "$OUT/$id" || fail=1
     if [ "$keep" -eq 1 ]; then echo "$work" > "$OUT/$id/workspace"; else rm -rf "$work"; fi
     r=$((r + 1))
   done

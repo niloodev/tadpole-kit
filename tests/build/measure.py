@@ -18,6 +18,8 @@ def measure(out, work, case, run):
                 tools[tool] = tools.get(tool, 0) + 1
                 if tool == "Skill" and "bootstrap-project" in str(arg.get("skill", "")):
                     skill = True
+                if tool == "Read" and str(arg.get("file_path", "")).endswith("bootstrap-project/SKILL.md"):
+                    skill = True
                 if tool == "Read":
                     target = str(arg.get("file_path", ""))
                     match = re.search(r"/skills/[^/]+/kit/(.+)$", target)
@@ -42,7 +44,7 @@ def measure(out, work, case, run):
         "case": case,
         "run": int(run),
         "skill_fired": skill,
-        "ended": result.get("subtype", "no result event"),
+        "ended": result.get("subtype", "agent run" if os.environ.get("TADPOLE_AGENT_RUN") else "no result event"),
         "turns": result.get("num_turns"),
         "cost_usd": round(result.get("total_cost_usd") or 0, 2),
         "seconds": int(read("seconds") or 0),
@@ -57,7 +59,7 @@ def measure(out, work, case, run):
         "verify_failures": [l for l in read("verify.txt").splitlines() if "| FAIL |" in l or "| WARN |" in l],
         "watch": watch,
     }
-    data["passed"] = bool(skill and data["verify_ok"] and data["expect_ok"] and data["ended"] == "success")
+    data["passed"] = bool(skill and data["verify_ok"] and data["expect_ok"] and data["ended"] in ("success", "agent run"))
     json.dump(data, open(os.path.join(out, "run.json"), "w"), indent=2)
     return 0
 
