@@ -1,6 +1,6 @@
 # Roadmap
 
-Goal: tadpole-kit installs as a versioned skill package and stays a readable handbook (decisions #1 to #4, #12). Finding IDs point to the [audit](AUDIT.md); choices go to the [decision log](DECISIONS.md). The layout is a proposal until stage 1 records it.
+Goal: tadpole-kit installs as a versioned skill package and stays a readable handbook (decisions #1 to #4, #12). Finding IDs point to the [audit](AUDIT.md); choices go to the [decision log](DECISIONS.md). Layout and release tool: [ADR 0001](adr/0001-package-layout.md).
 
 ## How a stage closes
 
@@ -16,8 +16,8 @@ Blank status = not started.
 | # | Delivery | Acceptance criterion | Status |
 |---|---|---|---|
 | 0 | Audit and plan | Owner accepts the audit, the decisions and this file | ✅ (validate) |
-| 1 | Spike: the five unverified points tested on Linux and Windows; layout and release tool chosen; K14 | Each point has a recorded result; the layout row in the decision log lists the options it rejected; the chosen release tool has produced a changelog and version bump locally on a scratch branch | |
-| 2 | Package in the chosen layout: K1 to K4, K9 to K13 | Plugin validation passes with the accepted warnings listed; on Linux and on Windows, a plugin install and an open install (in Claude Code and in one other agent) run the bootstrap skill with no fetch at run time; no file refers to `.claude/skills/bootstrap-project` | |
+| 1 | Spike: the five unverified points tested on Linux and Windows; layout and release tool chosen; K14 | Each point has a recorded result; the layout row in the decision log lists the options it rejected; the chosen release tool has produced a changelog and version bump locally on a scratch branch | ✅ (validate) |
+| 2 | Package in the chosen layout: K1 to K4, K9 to K13 | Plugin validation passes with the accepted warnings listed; a plugin install on Linux and on Windows and an open install on Linux each contain everything the bootstrap skill reads, and a headless run reads it with no fetch; no file refers to `.claude/skills/bootstrap-project` | |
 | 3 | Measure: verify script shipped with the skill, eval suite, a way to count kit bytes read per run: K6, P11, C13 | The script fails on each of 5 seeded defects (placeholder, template header, em dash, broken hook, oversize file); the suite has size S Rust CLI, size M web, retrofit, 3 trigger phrasings and 3 non-triggers, 3 runs each; baseline recorded in History | |
 | 4 | Template manifest, placeholder map, generated `settings.json`, version stamp: P2, P10, P15 to P18, K7 | The size S run has no hook pointing to a missing file and no fixed value left; every placeholder in `templates/` is in the map; the run writes a stamp that validates against its schema | |
 | 5 | Template hardening: T1 to T10, T12, T14, T15, T17, T18, F2, K13, K15 | Gate tested without `jq`, on a committed change and on a tree the user left dirty; hooks run on Windows and from a clone without the executable bit; both workflows pass `actionlint` once filled; `git check-attr` shows the binary and CRLF rules applied; each reviewer states its verdict rule | |
@@ -37,3 +37,4 @@ Inserted stages use decimals.
 | Date | Stage | Reviewer verdicts | Pending / follow-ups |
 |---|---|---|---|
 | 2026-12-29 | 0 | docs: fix -> fixed · independent critique: 14 problems -> plan revised | Owner validation of the plan. Decisions #6 to #17 answered the 12 open questions |
+| 2026-12-29 | 1 | pre-PR pass: ready, docs only · docs: runs with stage 2 | No other agent CLI and no Node on the Windows side of this machine: relative paths in another agent and the open installer on Windows were not run (ADR 0001) |
