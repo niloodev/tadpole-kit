@@ -85,6 +85,4 @@ Full details in `docs/ARCH.md`.
 
 Distributed under the **{{LICENSE_NAME}}** license. See `LICENSE` for more information.
 
-**ANY TIPS OR FEEDBACK IS HIGHLY APPRECIATED! 🐸**
-
 ---
