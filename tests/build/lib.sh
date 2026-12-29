@@ -17,3 +17,11 @@ count_in() { # extended regex, then paths that may not exist -> number of matchi
   echo "$n"
 }
 lines() { [ -f "$1" ] && wc -l < "$1" | tr -d ' ' || echo 0; }
+stamp_clean() { # sealed, valid, and no listed file edited or missing since it was sealed
+  out="$(bash "$KIT_ROOT/tools/stamp.sh" check . 2>&1)" || return 1
+  ! printf '%s\n' "$out" | grep -qE '^(edited|missing) '
+}
+no_blanket_allow() { # settings must list verbs, never a whole entry point
+  [ -f .claude/settings.json ] || return 1
+  ! grep -qE 'Bash\((\./scripts/[A-Za-z0-9_.-]+|make|just|npm run|pnpm|cargo)(:\*| \*)?\)' .claude/settings.json
+}
