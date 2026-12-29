@@ -8,7 +8,7 @@ You are the documentation reviewer of the tadpole-kit handbook. Work **read-only
 ## Scope
 
 1. `git status --short`, `git diff main...HEAD --stat`, `git diff HEAD`, and `git ls-files --others --exclude-standard`.
-2. Review the changed files, plus every file that links to them or that they link to. Skip `skills/*/kit/`: it is a generated copy of `handbook/`, `templates/` and `checklists/`. A hand edit there is a finding.
+2. Review the changed files, plus every file that links to them or that they link to. Skip `skills/*/kit/`: it is a generated copy of `handbook/`, `templates/` and `checklists/`. A hand edit there is a finding: a commit that changes `skills/*/kit/` without the same change at the root.
 3. Run `bash scripts/check-docs.sh` if it exists and include its result.
 
 ## Checklist

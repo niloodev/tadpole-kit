@@ -22,11 +22,12 @@
 
 ## How to use
 
-- **Starting a new project:** open your agent in the new (empty) project folder and say:
-  > Bootstrap this project following `<path or URL to this repo>`. Read its AGENTS.md first.
-- **Retrofitting an existing project:** same prompt, plus "retrofit mode". The skill audits what exists and proposes only what is missing.
-- **Installing as a Claude Code plugin** (2.1.277 or later): `/plugin marketplace add niloodev/tadpole-kit`, then `/plugin install tadpole-kit@niloodev`. Run `/tadpole-kit:bootstrap-project` from any project.
-- **Installing in other agents** (Codex, Cursor and others that load skill folders): `npx skills add niloodev/tadpole-kit`.
+- **Install as a Claude Code plugin:** `/plugin marketplace add niloodev/tadpole-kit`, then `/plugin install tadpole-kit@niloodev`.
+- **Install in other agents** (Codex, Cursor and others that load skill folders): `npx skills add niloodev/tadpole-kit`.
+- **Starting a new project:** open your agent in the new (empty) project folder and run `/tadpole-kit:bootstrap-project`, or just say "bootstrap this project".
+- **Retrofitting an existing project:** same, plus "retrofit mode". The skill audits what exists and proposes only what is missing.
+- **Without installing:** clone this repository and tell your agent: "Bootstrap this project following `<path to the clone>`. Read its AGENTS.md first."
+- The skills run with your permissions: read [`SECURITY.md`](./SECURITY.md) first.
 - **Copied the skill by hand before?** Delete `~/.claude/skills/bootstrap-project` and install as above: the skill now carries the handbook and templates with it and no longer clones this repository at run time.
 - **Reading as a human:** start at [`handbook/00-index.md`](./handbook/00-index.md), then [01](./handbook/01-principles.md) and [02](./handbook/02-bootstrap-playbook.md); pick the rest by need.
 
@@ -74,7 +75,7 @@ templates/
   claude/                 settings.json, hooks, reviewer agents, skills, slash commands
   github/                 CI, release, PR and issue templates
 checklists/               one-page checklists
-docs/                     this repo's own roadmap, decision log and audit
+docs/                     this repo's own roadmap, decision log, ADRs and audit
 .claude/                  this repo's own docs reviewer
 scripts/                  check-docs.sh (links, em dash, privacy; also in CI), sync-skills.sh (writes the kit/ copies)
 ```

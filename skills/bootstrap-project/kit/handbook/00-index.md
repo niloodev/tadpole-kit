@@ -92,7 +92,7 @@ templates/
   claude/                   settings.json, hooks/, agents/, commands/, skills/
   github/                   workflows/, pull_request_template.md, ISSUE_TEMPLATE/
 checklists/                 bootstrap, definition-of-done, stage-close, new-module, security-change
-docs/                       this repo's own roadmap, decision log and audit
+docs/                       this repo's own roadmap, decision log, ADRs and audit
 ```
 
 ## Glossary

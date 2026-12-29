@@ -9,14 +9,14 @@ You turn a brief into a working repository skeleton that follows the handbook: a
 
 ## Where the kit is
 
-Everything this skill reads sits in the `kit/` folder next to this file: `kit/handbook/` (chapters), `kit/templates/` (files to copy) and `kit/checklists/`. Paths below that start with `handbook/`, `templates/` or `checklists/` are inside `kit/`. Nothing is fetched at run time; if `kit/` is missing, the install is broken: say so and stop.
+Everything this skill reads sits in the `kit/` folder next to this file: `kit/handbook/` (chapters), `kit/templates/` (files to copy) and `kit/checklists/`. Every `kit/...` path below is relative to this file; every other path is in the target. Nothing is fetched at run time; if `kit/` is missing, the install is broken: say so and stop.
 
 The **target** is the project being bootstrapped. Never write into this skill's folder. If the target directory is unclear, ask.
 
 ## Ground rules
 
 - Read the chapter named in each phase before acting on it. Do not load the whole handbook at once.
-- Templates live in `templates/`. Copy, fill every `{{PLACEHOLDER}}`, delete the `TEMPLATE:` comment. Leftover placeholders are a failure.
+- Templates live in `kit/templates/`. Copy, fill every `{{PLACEHOLDER}}`, delete the `TEMPLATE:` comment. Leftover placeholders are a failure.
 - Write in the languages decided in phase 0. Never use the em dash character in generated text.
 - **Size the harness** (phase 0) and copy only what the size calls for. Markers below: **S** solo tool, script, library or CLI; **M** product with users; **L** multi-app monorepo or team. "M+" means M and L.
 - Templates are written web-first. For other stacks, delete lines marked "(UI only)", "(TS)", "(if HTTP API)" and similar when they do not apply, and use the language-native equivalent.
@@ -25,7 +25,7 @@ The **target** is the project being bootstrapped. Never write into this skill's 
 
 ## Phase 0. Interview and sizing
 
-Read `handbook/02-bootstrap-playbook.md` (phase 0 and the sizing table) and `handbook/01-principles.md`.
+Read `kit/handbook/02-bootstrap-playbook.md` (phase 0 and the sizing table) and `kit/handbook/01-principles.md`.
 
 Ask in **one** message (use AskUserQuestion when available), offering a recommended default for each:
 
@@ -41,57 +41,57 @@ If the user says "you decide", propose concrete answers and get one confirmation
 
 ## Phase 1. Scope
 
-Read `handbook/02-bootstrap-playbook.md` (phase 1).
+Read `kit/handbook/02-bootstrap-playbook.md` (phase 1).
 
 - v1 feature list, roles, and an explicit **out of scope** list.
-- Output: `docs/DOMAIN.md` from `templates/docs/DOMAIN.md`, filling its `## Scope` section (all sizes). Draft the stages for the roadmap.
+- Output: `docs/DOMAIN.md` from `kit/templates/docs/DOMAIN.md`, filling its `## Scope` section (all sizes). Draft the stages for the roadmap.
 
 ## Phase 2. Decision log
 
-Read `handbook/05-documentation-system.md` (decision log).
+Read `kit/handbook/05-documentation-system.md` (decision log).
 
-- Copy `templates/docs/DECISIONS.md` to `docs/DECISIONS.md` (all sizes). Seed entries for: harness size, stack, architecture, contract source, persistence, hosting, license, languages, review process.
-- Use `templates/docs/adr.md` only for decisions that need measurements or a risk table (usually M+).
+- Copy `kit/templates/docs/DECISIONS.md` to `docs/DECISIONS.md` (all sizes). Seed entries for: harness size, stack, architecture, contract source, persistence, hosting, license, languages, review process.
+- Use `kit/templates/docs/adr.md` only for decisions that need measurements or a risk table (usually M+).
 
 ## Phase 3. Architecture adaptation
 
-Read `handbook/03-architecture.md`, including the section "Adapting to other shapes" for backend-only, CLI, Rust workspace, mobile or monorepo projects.
+Read `kit/handbook/03-architecture.md`, including the section "Adapting to other shapes" for backend-only, CLI, Rust workspace, mobile or monorepo projects.
 
-- Copy `templates/docs/ARCH.md` to `docs/ARCH.md` and `templates/docs/RULES.md` to `docs/RULES.md`. Fill layers, folder names, unit anatomy for the stack, boundary enforcement, Definition of Done, technology slots; delete the sections that do not apply (routes table without an HTTP API, composition levels without UI).
+- Copy `kit/templates/docs/ARCH.md` to `docs/ARCH.md` and `kit/templates/docs/RULES.md` to `docs/RULES.md`. Fill layers, folder names, unit anatomy for the stack, boundary enforcement, Definition of Done, technology slots; delete the sections that do not apply (routes table without an HTTP API, composition levels without UI).
 - **S:** keep both short; they may instead be sections inside `AGENTS.md`.
 - Pick the boundary enforcement (lint rule, compiler flag, import checker) and plan its config for phase 4.
 
 ## Phase 4. Skeleton and tooling
 
-Read `handbook/09-development-workflow.md` and `handbook/10-quality-and-testing.md`.
+Read `kit/handbook/09-development-workflow.md` and `kit/handbook/10-quality-and-testing.md`.
 
 1. `git init -b main` (ask first if the directory already has a `.git`).
-2. Copy `templates/root/.editorconfig`, `templates/root/.gitattributes`; merge `templates/root/gitignore.snippet` into `.gitignore`. Copy `templates/root/env.example` to `.env.example` only if the project reads environment variables, keeping only the groups that apply.
+2. Copy `kit/templates/root/.editorconfig`, `kit/templates/root/.gitattributes`; merge `kit/templates/root/gitignore.snippet` into `.gitignore`. Copy `kit/templates/root/env.example` to `.env.example` only if the project reads environment variables, keeping only the groups that apply.
 3. Scaffold the stack with its official generator when one exists; then reshape folders to match `docs/ARCH.md`.
 4. Configure formatter, linter (with boundary rules), typecheck, unit tests, e2e (UI only) and a11y checks (UI only).
 5. Create the single entry point (`scripts/dev.sh`, a Makefile, a task runner or root scripts). Verbs follow the stack: a CLI or library needs `build`, `test`, `lint`, `format`, `run`, `help`; a project that runs services adds `up`, `down`, `logs`, `test all`. Make it agent-aware: no interactive prompts when there is no TTY.
 6. **If the project runs services:** Docker for infra only, non-default host ports, `${VAR:?}` guards for required vars. Otherwise skip.
-7. Add CI from `templates/github/workflows/ci.yml` with the jobs the sizing table gives this size (S: lint + test + build; M: plus format, typecheck, drift check if generated code, otherwise delete the drift step; L: plus e2e). Add `release.yml` if it ships binaries. M+: also `templates/github/pull_request_template.md` and `templates/github/ISSUE_TEMPLATE/`.
+7. Add CI from `kit/templates/github/workflows/ci.yml` with the jobs the sizing table gives this size (S: lint + test + build; M: plus format, typecheck, drift check if generated code, otherwise delete the drift step; L: plus e2e). Add `kit/templates/github/workflows/release.yml` if it ships binaries. M+: also `kit/templates/github/pull_request_template.md` and `kit/templates/github/ISSUE_TEMPLATE/`.
 8. Run lint, typecheck, tests and build. They must be green on the empty skeleton before moving on.
 
 ## Phase 5. Agent harness
 
-Read `handbook/06-agent-harness.md`, `handbook/07-review-agents.md`, `handbook/08-skills.md`.
+Read `kit/handbook/06-agent-harness.md`, `kit/handbook/07-review-agents.md`, `kit/handbook/08-skills.md`.
 
-| Copy from `kit/` | To the target | Size |
+| Copy from the kit | To the target | Size |
 |---|---|---|
-| `templates/root/AGENTS.md` | `AGENTS.md` | S, M, L |
-| `templates/root/CLAUDE.md` | `CLAUDE.md` | S, M, L |
-| `templates/claude/settings.json` | `.claude/settings.json` (adjust the allowlist to the real scripts; no absolute paths; without a gate, drop the Stop hook entry and the `review-gate.sh --mark` allowlist entry) | S, M, L |
-| `templates/claude/hooks/format.sh` | `.claude/hooks/format.sh` (fill the formatter branches; `chmod +x`) | M, L; optional for S |
-| `templates/claude/agents/*-reviewer.md` | `.claude/agents/` (only the lenses chosen below) | S, M, L |
-| `templates/claude/skills/{new-feature,verify,review-change,pr-review}/` | `.claude/skills/` (`pr-review` keeps its `references/checklist.md`) | M+ |
-| `templates/claude/commands/close-stage.md` | `.claude/commands/close-stage.md` | M+ |
-| `templates/claude/hooks/review-gate.sh` | `.claude/hooks/review-gate.sh` (fill reviewers and checks; `chmod +x`) | L; M optional |
+| `kit/templates/root/AGENTS.md` | `AGENTS.md` | S, M, L |
+| `kit/templates/root/CLAUDE.md` | `CLAUDE.md` | S, M, L |
+| `kit/templates/claude/settings.json` | `.claude/settings.json` (adjust the allowlist to the real scripts; no absolute paths; without a gate, drop the Stop hook entry and the `review-gate.sh --mark` allowlist entry) | S, M, L |
+| `kit/templates/claude/hooks/format.sh` | `.claude/hooks/format.sh` (fill the formatter branches; `chmod +x`) | M, L; optional for S |
+| `kit/templates/claude/agents/*-reviewer.md` | `.claude/agents/` (only the lenses chosen below) | S, M, L |
+| `kit/templates/claude/skills/{new-feature,verify,review-change,pr-review}/` | `.claude/skills/` (`pr-review` keeps its `references/checklist.md`) | M+ |
+| `kit/templates/claude/commands/close-stage.md` | `.claude/commands/close-stage.md` | M+ |
+| `kit/templates/claude/hooks/review-gate.sh` | `.claude/hooks/review-gate.sh` (fill reviewers and checks; `chmod +x`) | L; M optional |
 
 **S** has no skills: put the verify checklist (checks to run before finishing) as a section in `AGENTS.md`, plus the pre-PR rule line of the template if the project uses PRs.
 
-**Design critic (UI only, if chosen in phase 0):** ask before installing it (project scope, pinned version), record it in `docs/DECISIONS.md`, fill `{{DESIGN_CRITIC}}` (e.g. `impeccable`) in the `AGENTS.md` workflow and keep the critic line of the gitignore snippet (without a critic, delete both). `docs/DESIGN.md` stays the design source. See `handbook/08-skills.md`, section "Third-party skills".
+**Design critic (UI only, if chosen in phase 0):** ask before installing it (project scope, pinned version), record it in `docs/DECISIONS.md`, fill `{{DESIGN_CRITIC}}` (e.g. `impeccable`) in the `AGENTS.md` workflow and keep the critic line of the gitignore snippet (without a critic, delete both). `docs/DESIGN.md` stays the design source. See `kit/handbook/08-skills.md`, section "Third-party skills".
 
 Choosing reviewers (see chapter 07):
 
@@ -102,13 +102,13 @@ Choosing reviewers (see chapter 07):
 
 Choosing enforcement (see chapter 07): **S** a rule in `AGENTS.md`; **M** the `/close-stage` command, plus the Stop gate when agents run long autonomous sessions; **L** both. Ask if unsure.
 
-If you installed the gate (a strong nudge, not a hard lock), run its test from `handbook/06-agent-harness.md`, section "Stop: the review gate", on a throwaway uncommitted change, then revert it and run `--mark`.
+If you installed the gate (a strong nudge, not a hard lock), run its test from `kit/handbook/06-agent-harness.md`, section "Stop: the review gate", on a throwaway uncommitted change, then revert it and run `--mark`.
 
 ## Phase 6. Docs set
 
-Read `handbook/04-context-engineering.md` and `handbook/05-documentation-system.md`.
+Read `kit/handbook/04-context-engineering.md` and `kit/handbook/05-documentation-system.md`.
 
-| Doc (from `templates/docs/`) | When |
+| Doc (from `kit/templates/docs/`) | When |
 |---|---|
 | `DOMAIN.md` | All sizes (already created in phase 1; add business rules if any) |
 | `CHANGELOG.md` (to the repo root) | M+; optional for S |
@@ -118,13 +118,13 @@ Read `handbook/04-context-engineering.md` and `handbook/05-documentation-system.
 | `API.md` | M+: every interface (HTTP, RPC, events, CLI). S: only if it exposes an interface others consume (public library API, HTTP/RPC, or a CLI with more than ~5 commands); otherwise a Usage section in README |
 | `VALIDATE.md` | L; M when agents work autonomously; not for S |
 | `concepts/{{AREA_SLUG}}.md` from `concept.md` | L; M optional (4+ feature areas); not for S. Plus symlink `.claude/rules/{{AREA_SLUG}}.md -> ../../docs/concepts/{{AREA_SLUG}}.md` and a line in the concept index of `AGENTS.md` |
-| `SUMMARY.md` per package or crate from `module-SUMMARY.md` | L: every package or crate; M optional; not for S (caps: `handbook/04-context-engineering.md`, context budget) |
+| `SUMMARY.md` per package or crate from `module-SUMMARY.md` | L: every package or crate; M optional; not for S (caps: `kit/handbook/04-context-engineering.md`, context budget) |
 
 - Keep the always-loaded core small: `CLAUDE.md` imports `AGENTS.md`, `docs/ARCH.md`, `docs/RULES.md` (and `docs/DESIGN.md` for UI) only.
 
 ## Phase 7. Roadmap
 
-- **M+:** copy `templates/docs/ROADMAP.md` to `docs/ROADMAP.md`. Stage 0 = bootstrap. Next stages from phase 1, each with a measurable acceptance criterion. **S:** optional; a short "Next" list in `AGENTS.md` is enough.
+- **M+:** copy `kit/templates/docs/ROADMAP.md` to `docs/ROADMAP.md`. Stage 0 = bootstrap. Next stages from phase 1, each with a measurable acceptance criterion. **S:** optional; a short "Next" list in `AGENTS.md` is enough.
 
 ## Phase 8. Verify and first commit
 
@@ -134,11 +134,11 @@ Verify:
 - `grep -rn '{{' --exclude-dir=node_modules .` returns no template placeholders (except legitimate syntax such as `${{ github.ref }}` in workflows).
 - No em dash in generated files.
 - `bash -n` on every hook; `.claude/settings.json` is valid JSON.
-- Walk `checklists/bootstrap.md` and tick each item for the chosen size, or say why it does not apply.
+- Walk `kit/checklists/bootstrap.md` and tick each item for the chosen size, or say why it does not apply.
 
 README and license:
 
-- `README.md` from `templates/root/README.md` (read `handbook/13-writing-and-presentation.md`). `LICENSE` from `templates/root/LICENSE-MIT` only if the user chose MIT; otherwise the user's chosen license text.
+- `README.md` from `kit/templates/root/README.md` (read `kit/handbook/13-writing-and-presentation.md`). `LICENSE` from `kit/templates/root/LICENSE-MIT` only if the user chose MIT; otherwise the user's chosen license text.
 
 First commit:
 

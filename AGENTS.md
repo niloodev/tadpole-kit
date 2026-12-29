@@ -34,6 +34,6 @@ You were pointed at this repository to **bootstrap a project** (new or existing)
 
 ## Editing this repo itself
 
-Keep chapters terse (tables over prose), link with relative paths, and run `bash scripts/check-docs.sh` before committing. Edit `handbook/`, `templates/` and `checklists/` at the root only: `skills/*/kit/` is a generated copy (`scripts/sync-skills.sh`). The `docs-reviewer` agent in `.claude/agents/` reviews changes here.
+Keep chapters terse (tables over prose), link with relative paths, and run `bash scripts/check-docs.sh` before committing. Edit `handbook/`, `templates/` and `checklists/` at the root only: `skills/*/kit/` is a generated copy, refreshed with `scripts/sync-skills.sh` at a stage close or a release, never per commit. Claude Code reads this file directly from 2.1.277 on; there is no root `CLAUDE.md` here. The `docs-reviewer` agent in `.claude/agents/` reviews changes here.
 
 Work on the kit follows `docs/ROADMAP.md` (stages and status) and `docs/DECISIONS.md` (choices made). Open `docs/AUDIT.md` only for the finding a stage names.

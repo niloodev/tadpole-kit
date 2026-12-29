@@ -6,7 +6,7 @@ Status: **accepted** · 2026-12-29
 
 - The repository root is the plugin and its own marketplace (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` with `source: "./"`).
 - Skills live in `skills/<name>/`. Each carries `kit/` (a generated copy of `handbook/`, `templates/` and `checklists/`), `LICENSE` and `VERSION`. A skill addresses its files by paths relative to its own `SKILL.md`.
-- `handbook/`, `templates/` and `checklists/` at the root stay the source. `scripts/sync-skills.sh` writes the copies; the release script runs it, so a copy changes only with a version.
+- `handbook/`, `templates/` and `checklists/` at the root stay the source. `scripts/sync-skills.sh` writes the copies; the release script runs it, so after `v1.0.0` a copy changes only with a version (until then it is also refreshed at each stage close).
 - The root `CLAUDE.md` is removed; `AGENTS.md` is read directly.
 - Releases are prepared locally with `commit-and-tag-version`, with commit and tag creation skipped so the owner commits and signs.
 
@@ -20,6 +20,7 @@ Status: **accepted** · 2026-12-29
 | Relative path in a `SKILL.md` body | Resolved from the skill folder (one headless run, model call) | Not run |
 | Open installer discovery | Finds `skills/<name>/`, installs to `.agents/skills/` and links `.claude/skills/` to it | Not run: no Node on the Windows side |
 | `claude plugin validate . --strict` | Fails with a root `CLAUDE.md` or a marketplace without `metadata.description`; passes once both are fixed. A missing icon is reported and does not change the result | Not run |
+| Pinning a version with the open installer | `owner/repo#vX.Y.Z`: the ref goes after `#`; `@name` after the repository selects a skill (read in the installer source, 1.5.18) | Not run |
 | Release tool run locally | `release-please`: every command opens or reads a GitHub pull request. `commit-and-tag-version` 13.6.3: bumped a JSON field and a plain-text file and wrote the changelog from three commits, with no commit and no tag | Not run |
 
 Measured on throwaway clones in a temp folder, with an isolated Claude configuration directory.
@@ -48,4 +49,4 @@ Measured on throwaway clones in a temp folder, with an isolated Claude configura
 | Three copies of about 0.5 MB each in the repository | Marked `linguist-generated`; never edited by hand; a check fails when a copy does not match the source at a release |
 | Before the first release the copies must be current for the eval suite | The sync also runs at each stage close until `v1.0.0` |
 | Another agent may resolve relative paths differently | The open Agent Skills spec defines file references as relative to the skill root; not testable here, no other agent CLI is installed |
-| Claude Code older than 2.1.277 does not read `AGENTS.md` without a `CLAUDE.md` | Stated as the minimum version in the README |
+| Claude Code older than 2.1.277 does not read `AGENTS.md` without a `CLAUDE.md` (per the Claude Code memory docs; not measured here). It only matters when working in a clone of this repository, not for an installed skill | Stated in `AGENTS.md` |

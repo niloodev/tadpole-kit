@@ -43,7 +43,7 @@ def nofence(t):
     return re.sub(r'^\s*```.*?^\s*```', '', t, flags=re.S | re.M)
 def strip(t):
     return re.sub(r'`[^`\n]*`', '', nofence(t))
-files = [os.path.normpath(f) for f in glob.glob('**/*.md', recursive=True) if not f.startswith('templates/') and '/kit/' not in f]
+files = [os.path.normpath(f) for f in glob.glob('**/*.md', recursive=True) if not f.startswith('templates/') and not re.match(r'skills/[^/]+/kit/', f)]
 heads = {f: {slug(h) for h in re.findall(r'^#+\s+(.*)$', nofence(open(f).read()), flags=re.M)} for f in files}
 bad = 0
 for f in files:
