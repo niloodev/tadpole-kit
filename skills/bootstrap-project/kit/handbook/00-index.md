@@ -90,7 +90,7 @@ templates/
   root/                     AGENTS.md, CLAUDE.md, README.md, LICENSE-MIT, editor and git configs, env.example
   manifest.tsv              which file each size gets; placeholders.tsv: where each value comes from
   docs/                     ARCH, RULES, DESIGN, DOMAIN, SECURITY, DEPLOY, API, ROADMAP, DECISIONS, CHANGELOG, VALIDATE, concept, module-SUMMARY, adr
-  claude/                   hooks/, agents/, commands/, skills/
+  claude/                   hooks/, agents/, skills/
   github/                   workflows/, pull_request_template.md, ISSUE_TEMPLATE/
 checklists/                 bootstrap, definition-of-done, stage-close, new-module, security-change
 tools/                      verify.sh, make-settings.sh, stamp.sh: run by the skills in the target project

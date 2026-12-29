@@ -89,7 +89,7 @@ Copy the `root/` agent files and every `claude/` row of the manifest that holds 
 
 **Design critic (UI only, if chosen in phase 0):** ask before installing it (project scope, pinned version), record it in `docs/DECISIONS.md`, fill `{{DESIGN_CRITIC}}` (e.g. `impeccable`) in the `AGENTS.md` workflow and keep the critic line of the gitignore snippet (without a critic, delete both). `docs/DESIGN.md` stays the design source. See `kit/handbook/08-skills.md`, section "Third-party skills".
 
-Choosing enforcement (see chapter 07): **S** a rule in `AGENTS.md`; **M** the `/close-stage` command, plus the Stop gate when agents run long autonomous sessions; **L** both. Ask if unsure.
+Choosing enforcement (see chapter 07): **S** a rule in `AGENTS.md`; **M** the `close-stage` skill, plus the Stop gate when agents run long autonomous sessions; **L** both. Ask if unsure.
 
 If you installed the gate (a strong nudge, not a hard lock), run its test from `kit/handbook/06-agent-harness.md`, section "Stop: the review gate", on a throwaway uncommitted change, then revert it and run `--mark`.
 

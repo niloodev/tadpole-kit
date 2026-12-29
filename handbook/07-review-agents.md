@@ -85,7 +85,7 @@ name: security-reviewer
 description: >-
   Reviews the current change for security problems (authorization, validation,
   injection, secrets, sessions, dependencies). Use when finishing any task that
-  changed code, or when the close-stage command runs. Read-only: never edits files.
+  changed code. Read-only: never edits files.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -378,5 +378,5 @@ Also:
 - [11. Security baseline](11-security-baseline.md): what the security lens enforces
 - [12. Design system](12-design-system.md): the design critique and the visual review split
 - Templates: [security](../templates/claude/agents/security-reviewer.md), [performance](../templates/claude/agents/performance-reviewer.md), [quality](../templates/claude/agents/quality-reviewer.md), [a11y](../templates/claude/agents/a11y-reviewer.md), [docs](../templates/claude/agents/docs-reviewer.md), [visual](../templates/claude/agents/visual-reviewer.md), [domain](../templates/claude/agents/domain-reviewer.md)
-- [`close-stage` command](../templates/claude/commands/close-stage.md), [`review-change` skill](../templates/claude/skills/review-change/SKILL.md), [`pr-review` skill](../templates/claude/skills/pr-review/SKILL.md), [review gate hook](../templates/claude/hooks/review-gate.sh)
+- [`close-stage` skill](../templates/claude/skills/close-stage/SKILL.md), [`review-change` skill](../templates/claude/skills/review-change/SKILL.md), [`pr-review` skill](../templates/claude/skills/pr-review/SKILL.md), [review gate hook](../templates/claude/hooks/review-gate.sh)
 - Checklist: [stage close](../checklists/stage-close.md)

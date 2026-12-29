@@ -44,14 +44,14 @@ Why skills matter for token economy: a 300-line checklist in the root agent file
 | A fact or rule that applies to almost every task | **Root agent file rule** (CLAUDE.md / AGENTS.md) | Always in context; short | "Business rules live only in the backend" |
 | A rule that applies only to one area of code | **Path-scoped doc** (`paths:` + `.claude/rules/`) | Loads when files of the area are read | Arena rules load when arena code is opened |
 | A multi-step procedure triggered by intent | **Skill** | Loaded on demand by matching the description | `new-feature`, `verify`, `review-change` |
-| A procedure the human starts explicitly, with an argument | **Slash command** (`.claude/commands/x.md`) | Explicit invocation, `argument-hint` | `/close-stage 4` |
+| A procedure only the human starts, with an argument | **User-only skill** (`disable-model-invocation: true`) | Explicit invocation, `argument-hint` | `/close-stage 4` |
 | An independent opinion or parallel work with its own context | **Subagent** (`.claude/agents/x.md`) | Separate context window, scoped tools, read-only | `security-reviewer` |
 | Something that must happen every time, no matter what the agent thinks | **Hook** (`settings.json`) | Executed by the harness, not by the model | Formatter after edits, review gate on stop |
 | Something learned about the user or project across sessions | **Memory** (typed files, index) | Survives sessions; personal | "User validates in browser before reviews" |
 
 Rule of thumb: if you find yourself writing "always remember to..." in the root agent file for a multi-step process, it should be a skill. If the agent keeps forgetting the skill, add a hook.
 
-> Note: in recent Claude Code versions skills and slash commands converge (a skill can be user-invocable). Keep commands for "the human starts this with an argument" and skills for "the agent should recognize when to do this".
+> Note: Claude Code merged custom commands into skills, and the model can start any skill unless its frontmatter says `disable-model-invocation: true`. Use that field for "only the human starts this" and leave it out for "the agent should recognize when to do this".
 
 ## 3. Folder structure
 
@@ -353,4 +353,4 @@ Signs a skill should be split: more than one "Use when" that has nothing in comm
 - [07. Review agents](07-review-agents.md): what `review-change` launches
 - [09. Development workflow](09-development-workflow.md): the stage loop the chain implements
 - [12. Design system](12-design-system.md): prototype skill details, design critic
-- Templates: [`_skill-template`](../templates/claude/skills/_skill-template/SKILL.md), [`new-feature`](../templates/claude/skills/new-feature/SKILL.md), [`verify`](../templates/claude/skills/verify/SKILL.md), [`review-change`](../templates/claude/skills/review-change/SKILL.md), [`pr-review`](../templates/claude/skills/pr-review/SKILL.md), [`close-stage` command](../templates/claude/commands/close-stage.md)
+- Templates: [`_skill-template`](../templates/claude/skills/_skill-template/SKILL.md), [`new-feature`](../templates/claude/skills/new-feature/SKILL.md), [`verify`](../templates/claude/skills/verify/SKILL.md), [`review-change`](../templates/claude/skills/review-change/SKILL.md), [`pr-review`](../templates/claude/skills/pr-review/SKILL.md), [`close-stage` skill](../templates/claude/skills/close-stage/SKILL.md)

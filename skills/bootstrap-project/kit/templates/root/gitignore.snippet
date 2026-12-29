@@ -8,7 +8,9 @@
 
 # Agent harness: shared settings are committed, personal ones are not
 .claude/settings.local.json
+# (if the review gate is installed) its state files. Delete the three lines otherwise
 .claude/.review-state
+.claude/.review-baseline
 # (if a design critic) per-machine critic config; shared config stays committed. Delete both lines otherwise
 {{DESIGN_CRITIC_LOCAL_CONFIG}}
 

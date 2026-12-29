@@ -200,12 +200,12 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
    - PostToolUse format hook from [format.sh](../templates/claude/hooks/format.sh): sizes M and L; optional for S. Never blocks.
    - Stop review gate from [review-gate.sh](../templates/claude/hooks/review-gate.sh): size L always; size M when agents run long autonomous sessions; never for S. The settings tool wires only the hooks you pass to it.
 5. Add the reviewer agents the [manifest](../templates/manifest.tsv) gives this size and these conditions, starting from [security-reviewer.md](../templates/claude/agents/security-reviewer.md) and its siblings. Fill each one's "mandatory context" with this project's docs.
-6. Size M and L: add the skills `new-feature`, `verify`, `review-change` and `pr-review` (start from [new-feature](../templates/claude/skills/new-feature/SKILL.md) and [pr-review](../templates/claude/skills/pr-review/SKILL.md)) and the stage-closing command from [close-stage.md](../templates/claude/commands/close-stage.md). Size S: skip skills; put a short "Verify" checklist section in AGENTS.md instead (plus the pre-PR rule line if the project uses PRs).
+6. Size M and L: add the skills `new-feature`, `verify`, `review-change` and `pr-review` (start from [new-feature](../templates/claude/skills/new-feature/SKILL.md) and [pr-review](../templates/claude/skills/pr-review/SKILL.md)) and the user-only skill [close-stage](../templates/claude/skills/close-stage/SKILL.md). Size S: skip skills; put a short "Verify" checklist section in AGENTS.md instead (plus the pre-PR rule line if the project uses PRs).
 7. UI projects, if the user chose a design critic in phase 0: ask before installing it (e.g. Impeccable, project scope, pinned version), record the choice in `docs/DECISIONS.md`, fill `{{DESIGN_CRITIC}}` (e.g. `impeccable`) in the `AGENTS.md` workflow and keep the critic line of the gitignore snippet. Without a critic, delete both. See [08](08-skills.md#15-third-party-skills).
 8. Size L: add path-scoped concept docs (Phase 6) and CI e2e.
 9. Write nested `CLAUDE.md` files (3-6 bullets) in each app folder of a monorepo.
 
-**Outputs:** `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/*`, `.claude/agents/*`, `.claude/skills/*`, `.claude/commands/*`.
+**Outputs:** `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/*`, `.claude/agents/*`, `.claude/skills/*`.
 
 **Read:** [06](06-agent-harness.md), [07](07-review-agents.md), [08](08-skills.md).
 

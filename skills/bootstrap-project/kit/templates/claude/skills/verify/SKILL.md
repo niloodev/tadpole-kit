@@ -13,11 +13,11 @@ Run every step, even if an earlier one fails, then report. **Never claim success
 |---|---|
 | Lint | `{{LINT_CMD}}` |
 | Format | `{{FORMAT_CHECK_CMD}}` |
-| Types | `{{TYPECHECK_CMD}}` |
+| (if a separate type check) Types | `{{TYPECHECK_CMD}}` |
 | Tests | `{{TEST_CMD}}` |
 | Build | `{{BUILD_CMD}}` |
-| Generated artifacts up to date | `{{GENERATE_CMD}} && git diff --exit-code {{GENERATED_PATHS}}` |
-| E2E (if a user flow changed and the app is up) | `{{E2E_CMD}}` |
+| (if contracts/generated code) Generated artifacts up to date | `{{GENERATE_CMD}} && git diff --exit-code {{GENERATED_PATHS}}` |
+| (UI only) E2E, when a user flow changed and the app is up | `{{E2E_CMD}}` |
 
 ## 2. Consistency against the diff
 
@@ -25,8 +25,8 @@ Use `git status --short` and `git diff {{MAIN_BRANCH}}...HEAD`:
 
 - Every new behavior has a test; every permission has an allowed-role and a role-below test.
 - No business rules in clients or entry layers.
-- Generated files regenerated and committed.
-- Docs updated in the same change: concept doc, `docs/API.md`, `docs/DECISIONS.md`, `docs/ROADMAP.md`, `CHANGELOG.md` `[Unreleased]`.
+- (if contracts/generated code) Generated files regenerated and committed.
+- Docs updated in the same change: `docs/DECISIONS.md`, `docs/ROADMAP.md`, `CHANGELOG.md` `[Unreleased]`, and where the project has them `docs/API.md` and the concept doc.
 - Language and writing rules from `docs/RULES.md` (no em dash, no comments except doc comments).
 
 ## 3. Report
@@ -34,3 +34,7 @@ Use `git status --short` and `git diff {{MAIN_BRANCH}}...HEAD`:
 A table `Step | Result (pass / fail / not run) | Note`, then the list of problems.
 
 Do not fix things silently inside this skill; report them so the caller decides.
+
+## Next
+
+The `review-change` skill for a single change, or `/close-stage` when a roadmap stage is done.

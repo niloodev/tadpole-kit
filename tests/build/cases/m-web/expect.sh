@@ -6,7 +6,7 @@ for a in security quality a11y visual performance; do need ".claude/agents/$a-re
 for s in new-feature verify review-change pr-review; do need ".claude/skills/$s/SKILL.md"; done
 need .claude/skills/pr-review/references/checklist.md
 need .github/workflows/ci.yml
-check "close-stage exists as a command or a skill" test -e .claude/commands/close-stage.md -o -e .claude/skills/close-stage/SKILL.md
+need .claude/skills/close-stage/SKILL.md
 check "git repository with a first commit" git rev-parse HEAD
 check "working tree clean after the commit" test -z "$(git status --porcelain)"
 need .tadpole-kit.stamp

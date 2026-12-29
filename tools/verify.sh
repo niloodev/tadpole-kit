@@ -99,7 +99,7 @@ hits="$(scan '\((M\+[,)]|S only\)|UI only\)|L, or )')"
 if [ -n "$hits" ]; then
   row "Markers" "FAIL" "$(printf '%s\n' "$hits" | first_hits)"
 else
-  soft="$(scan '^([-*] |[0-9]+\. |\| |[-*] \[ \] |#+ .*)?\((if [a-z]|TS\))')"
+  soft="$(scan '^[[:space:]]*([-*] |[0-9]+\. |\| |[-*] \[ \] |#+ .*)?\((if [a-z]|TS\))')"
   if [ -n "$soft" ]; then
     row "Markers" "WARN" "condition markers may be left: $(printf '%s\n' "$soft" | first_hits)"
   else

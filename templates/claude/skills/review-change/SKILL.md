@@ -1,6 +1,6 @@
 ---
 name: review-change
-description: Review the current change with parallel specialist reviewers, fix confirmed findings, prepare the environment and ask the owner for approval. Use after verify passes, before any commit of a feature or fix ("review this", "ready to ship?").
+description: Review one change with parallel specialist reviewers, fix confirmed findings, prepare the environment and ask the owner for approval. Use after verify passes, before the commit of a feature or fix ("review this", "ready to ship?"). Do not use to close a whole roadmap stage: that is /close-stage.
 ---
 <!-- TEMPLATE: project skill. Target: .claude/skills/review-change/SKILL.md. Fill reviewers, demo accounts and the environment command; delete this comment. See handbook/07-review-agents.md. -->
 # Review change
@@ -9,11 +9,12 @@ Skip only for docs-only changes, and say that you skipped it.
 
 ## 0. Gate: owner validation first (UI changes)
 
-If the change touches UI and the owner has not validated it in this conversation, do not launch reviewers yet. Bring up the environment (`{{ENV_UP_CMD}}`), ask the owner to try it (after the optional design critique), adjust until they say ok. Review tokens spent on a UI that will still change are wasted.
+If the change touches UI and the owner has not validated it in this conversation, do not launch reviewers yet. Bring up the environment (`{{ENV_UP_CMD}}`), ask the owner to try it, adjust until they say ok.
+(if a design critic) Run the critique before asking the owner. Review tokens spent on a UI that will still change are wasted.
 
 ## 1. Scope
 
-`git diff {{MAIN_BRANCH}}...HEAD --stat` and `git status`. Write a reviewer brief: goal, files, flows, roles involved, risky spots.
+`git diff {{MAIN_BRANCH}}...HEAD --stat` and `git status`. Write a reviewer brief: goal, files, which checks ran and how they ended, flows, roles involved, risky spots.
 
 ## 2. Reviewers in parallel
 
@@ -23,6 +24,7 @@ Each one gets the brief, works read-only, verifies every finding in the code and
 ## 3. Fix
 
 Fix confirmed in-scope findings. Pre-existing or out-of-scope findings become follow-ups. Re-run the `verify` skill.
+(if the review gate is installed) Then run `bash .claude/hooks/review-gate.sh --mark`, so the gate does not ask for the review that just ran.
 
 ## 4. Environment for the owner
 

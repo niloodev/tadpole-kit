@@ -99,7 +99,7 @@ Work is cut into **stages** (also called milestones or steps). Each stage has a 
 
 Step 4 runs before the human on purpose, and the human keeps the final word on how it looks. Rules in [12](12-design-system.md#10-visual-review-agents-vs-humans).
 
-A re-run of the checks (with e2e for UI), steps 6 to 9 and an approval before the commit can be packed into a command: [`../templates/claude/commands/close-stage.md`](../templates/claude/commands/close-stage.md). Step 10 is the [`pr-review`](../templates/claude/skills/pr-review/SKILL.md) skill. The command opens with a gate: only run it if the user already validated the stage (browser, device or CLI) in this conversation; otherwise stop and ask for validation.
+A re-run of the checks (with e2e for UI), steps 6 to 9 and an approval before the commit can be packed into a skill that only the user starts: [`../templates/claude/skills/close-stage/SKILL.md`](../templates/claude/skills/close-stage/SKILL.md). Step 10 is the [`pr-review`](../templates/claude/skills/pr-review/SKILL.md) skill. The command opens with a gate: only run it if the user already validated the stage (browser, device or CLI) in this conversation; otherwise stop and ask for validation.
 
 > Origin: a public-transparency portal (stage loop and `/close-stage`), a gym-management monorepo (skill chain), frog-devland ("every milestone ends with the 4-agent workflow").
 
@@ -414,5 +414,5 @@ For apps distributed through stores, a separate manual pipeline (for example a m
 - [08. Skills](08-skills.md): the skill chain that implements the loop, and third-party skills (design critic)
 - [10. Quality and testing](10-quality-and-testing.md): what the checks run
 - [12. Design system](12-design-system.md): step 4 and the visual review split
-- Templates: [ROADMAP](../templates/docs/ROADMAP.md), [DECISIONS](../templates/docs/DECISIONS.md), [CHANGELOG](../templates/docs/CHANGELOG.md), [ci.yml](../templates/github/workflows/ci.yml), [release.yml](../templates/github/workflows/release.yml), [PR template](../templates/github/pull_request_template.md), [close-stage](../templates/claude/commands/close-stage.md), [pr-review](../templates/claude/skills/pr-review/SKILL.md)
+- Templates: [ROADMAP](../templates/docs/ROADMAP.md), [DECISIONS](../templates/docs/DECISIONS.md), [CHANGELOG](../templates/docs/CHANGELOG.md), [ci.yml](../templates/github/workflows/ci.yml), [release.yml](../templates/github/workflows/release.yml), [PR template](../templates/github/pull_request_template.md), [close-stage](../templates/claude/skills/close-stage/SKILL.md), [pr-review](../templates/claude/skills/pr-review/SKILL.md)
 - Checklists: [stage close](../checklists/stage-close.md), [definition of done](../checklists/definition-of-done.md)

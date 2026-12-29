@@ -41,7 +41,6 @@ apps/<app>/CLAUDE.md           3-6 bullets specific to the folder
     verify/SKILL.md            run every check, report pass/fail
     review-change/SKILL.md     orchestrate reviewers, fix, ask for approval
     pr-review/SKILL.md         last pass on the whole branch before each PR push
-  commands/
     close-stage.md             /close-stage: end-of-stage flow
   rules/
     sheet.md -> ../../docs/concepts/SHEET.md    path-scoped docs (symlinks)
@@ -56,7 +55,7 @@ apps/<app>/CLAUDE.md           3-6 bullets specific to the folder
 | Hooks | On their event | Yes | [format.sh](../templates/claude/hooks/format.sh), [review-gate.sh](../templates/claude/hooks/review-gate.sh) |
 | Subagents | When launched | Yes | [security-reviewer.md](../templates/claude/agents/security-reviewer.md) |
 | Skills | When triggered by description or name | Yes | [new-feature](../templates/claude/skills/new-feature/SKILL.md) |
-| Commands | When typed (`/name`) | Yes | [close-stage.md](../templates/claude/commands/close-stage.md) |
+| User-only skills | When typed (`/name`) | Yes | [close-stage](../templates/claude/skills/close-stage/SKILL.md) |
 | Rules (`paths:`) | When a matching file is read | Yes (symlinks) | [concept.md](../templates/docs/concept.md) |
 | Memory | Index every session; files on demand | No (per user) | none |
 
@@ -280,7 +279,7 @@ Skills chain: `new-feature -> verify -> review-change -> commit -> pr-review`. T
 
 ## Slash commands
 
-Files in `.claude/commands/<name>.md`, invoked as `/<name> [args]`.
+Claude Code merged custom commands into skills: a skill is invoked as `/<name> [args]` and, unless told otherwise, the model can also start it on its own. A procedure only a person should start (closing a stage, releasing) is a skill with `disable-model-invocation: true` in its frontmatter. Older projects keep `.claude/commands/<name>.md`, which still works.
 
 ```markdown
 ---
@@ -295,7 +294,7 @@ If not, stop and ask for validation.
 2. Reviewers: launch NOW, in parallel (in one message) ...
 ```
 
-Template: [templates/claude/commands/close-stage.md](../templates/claude/commands/close-stage.md). Origin: a public-transparency portal.
+Template: [templates/claude/skills/close-stage/SKILL.md](../templates/claude/skills/close-stage/SKILL.md). Origin: a public-transparency portal.
 
 ## Choosing the right mechanism
 
@@ -380,4 +379,4 @@ Tool support changes often; check each tool's current docs. What carries over ev
 - [tools/make-settings.sh](../tools/make-settings.sh)
 - [templates/claude/hooks/review-gate.sh](../templates/claude/hooks/review-gate.sh)
 - [templates/claude/hooks/format.sh](../templates/claude/hooks/format.sh)
-- [templates/claude/commands/close-stage.md](../templates/claude/commands/close-stage.md)
+- [templates/claude/skills/close-stage/SKILL.md](../templates/claude/skills/close-stage/SKILL.md)

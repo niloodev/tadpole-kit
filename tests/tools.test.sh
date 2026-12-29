@@ -117,6 +117,13 @@ fi
 project; sed -i.bak '/^size /d' "$P/.tadpole-kit.stamp"; tn "missing size is rejected" bash "$ST" seal "$P"
 rm -rf "$P"; mkdir -p "$P"; tn "no stamp is an error" bash "$ST" check "$P"
 
+A="$WORK/attr"; mkdir -p "$A"; ( cd "$A" && git init -q . ) >/dev/null 2>&1; grep -v 'TEMPLATE:' "$ROOT/templates/root/.gitattributes" > "$A/.gitattributes"
+attr() { ( cd "$A" && git check-attr "$1" -- "$2" ) | sed 's/.*: //'; }
+t "images are binary by the attributes template" test "$(attr binary logo.png)" = "set"
+t "PowerShell scripts keep CRLF" test "$(attr eol run.ps1)" = "crlf"
+t "shell scripts keep LF" test "$(attr eol run.sh)" = "lf"
+t "other text is LF" test "$(attr eol notes.md)" = "lf"
+
 CM="$ROOT/scripts/check-manifest.sh"
 t "manifest and placeholder map match the templates" bash "$CM"
 COPY="$WORK/repo"; mkdir -p "$COPY/scripts"; cp -R "$ROOT/templates" "$COPY/templates"; mkdir -p "$COPY/tools"; cp "$ROOT/tools/"*.sh "$COPY/tools/"; cp "$CM" "$COPY/scripts/"

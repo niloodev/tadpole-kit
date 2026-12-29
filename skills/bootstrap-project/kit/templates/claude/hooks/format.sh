@@ -1,47 +1,55 @@
 #!/usr/bin/env bash
-# TEMPLATE: PostToolUse auto-format hook. Target: .claude/hooks/format.sh (chmod +x).
+# TEMPLATE: PostToolUse auto-format hook. Target: .claude/hooks/format.sh.
 # Formats the file the agent just edited with the SAME formatter and version CI uses.
-# Never blocks the edit: every path ends in exit 0. Fill the case branches; delete this header (keep the shebang).
+# Never blocks the edit: every path ends in exit 0. Needs no jq and no python.
+# Keep one branch per language the project uses, put its command in place of the ":" line, and delete
+# the other branches. Delete this header (keep the shebang).
 set -u
 
 INPUT="$(cat 2>/dev/null || true)"
 
-if command -v jq >/dev/null 2>&1; then
-  FILE="$(printf '%s' "$INPUT" | jq -r '.tool_input.file_path // empty' 2>/dev/null)"
-elif command -v python3 >/dev/null 2>&1; then
-  FILE="$(printf '%s' "$INPUT" | python3 -I -c 'import json,sys
-try: print(json.load(sys.stdin).get("tool_input",{}).get("file_path",""))
-except Exception: print("")' 2>/dev/null)"
-else
-  exit 0
-fi
+# The edited path, read from the hook JSON. Backslashes become slashes, so Windows paths work.
+FILE="$(printf '%s' "$INPUT" | tr -d '\n' \
+  | sed -n 's/.*"file_path"[[:space:]]*:[[:space:]]*"\(\([^"\\]\|\\.\)*\)".*/\1/p' \
+  | sed 's/\\\\/\//g; s/\\"/"/g; s/\\\//\//g' | tr '\\' '/')"
+[ -n "$FILE" ] || exit 0
 
-[ -n "${FILE:-}" ] && [ -f "$FILE" ] || exit 0
 ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+ROOT="$(printf '%s' "$ROOT" | tr '\\' '/')"
+ROOT="${ROOT%/}"
 cd "$ROOT" 2>/dev/null || exit 0
 
-# Skip generated, vendored and build output.
+# Only files inside the project.
 case "$FILE" in
+  "$ROOT"/*) REL="${FILE#"$ROOT"/}" ;;
+  /*|?:/*) exit 0 ;;
+  *) REL="$FILE" ;;
+esac
+[ -f "$REL" ] || exit 0
+
+# Skip generated, vendored and build output.
+case "/$REL" in
   */node_modules/*|*/dist/*|*/build/*|*/.next/*|*/target/*|*/vendor/*|*/generated/*|*.generated.*|*.lock) exit 0 ;;
 esac
 
-case "$FILE" in
-  *.ts|*.tsx|*.js|*.jsx|*.mjs|*.cjs|*.json|*.css|*.md|*.yml|*.yaml)
-    # {{FORMAT_CMD_WEB}}  e.g. npx prettier --write "$FILE"
-    #                     or run inside the dev container so versions match CI:
-    #                     docker compose exec -T app npx prettier --write "/app/${FILE#$ROOT/}"
+# Docs are not formatted here: a formatter that reflows Markdown can push a doc over its line cap.
+case "$REL" in
+  *.ts|*.tsx|*.js|*.jsx|*.mjs|*.cjs|*.json|*.css|*.yml|*.yaml)
+    # {{FORMAT_CMD_WEB}}  e.g. npx prettier --write "$REL"
+    #                     or inside the dev container so versions match CI:
+    #                     docker compose exec -T app npx prettier --write "/app/$REL"
     : ;;
   *.rs)
-    # {{FORMAT_CMD_RUST}}  e.g. rustfmt --edition 2024 "$FILE"
+    # {{FORMAT_CMD_RUST}}  e.g. rustfmt --edition 2024 "$REL"
     : ;;
   *.py)
-    # {{FORMAT_CMD_PY}}    e.g. ruff format "$FILE"
+    # {{FORMAT_CMD_PY}}    e.g. ruff format "$REL"
     : ;;
   *.go)
-    # {{FORMAT_CMD_GO}}    e.g. gofmt -w "$FILE"
+    # {{FORMAT_CMD_GO}}    e.g. gofmt -w "$REL"
     : ;;
   *.dart)
-    # {{FORMAT_CMD_DART}}  e.g. dart format "$FILE"
+    # {{FORMAT_CMD_DART}}  e.g. dart format "$REL"
     : ;;
 esac >/dev/null 2>&1
 

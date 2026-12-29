@@ -1,6 +1,6 @@
 # Checklist: close a stage
 
-Executable version: [templates/claude/commands/close-stage.md](../templates/claude/commands/close-stage.md). Rationale: [handbook/07-review-agents.md](../handbook/07-review-agents.md) and [handbook/09-development-workflow.md](../handbook/09-development-workflow.md).
+Executable version: [templates/claude/skills/close-stage/SKILL.md](../templates/claude/skills/close-stage/SKILL.md). Rationale: [handbook/07-review-agents.md](../handbook/07-review-agents.md) and [handbook/09-development-workflow.md](../handbook/09-development-workflow.md).
 
 1. [ ] **Gate**: the user validated the stage in this conversation (after the optional design critique for UI). If not, stop and ask.
 2. [ ] **Checks**: lint, typecheck, tests, build, e2e (UI only, app up). Each reported; none claimed without running.

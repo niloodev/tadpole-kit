@@ -7,13 +7,19 @@ on:
 
 concurrency:
   group: docs-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Links, em dash and private terms
         env:
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
@@ -25,7 +31,7 @@ jobs:
       - name: Manifest and placeholder map match the templates
         run: bash scripts/check-manifest.sh
       - name: Tools pass their tests
-        run: bash tests/verify.test.sh && bash tests/tools.test.sh
+        run: bash tests/verify.test.sh && bash tests/tools.test.sh && bash tests/hooks.test.sh
       - name: Plugin and marketplace manifests are valid
         run: |
           # Pinned so the validator does not change under us; bump on purpose.

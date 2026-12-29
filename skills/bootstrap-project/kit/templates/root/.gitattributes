@@ -1,4 +1,17 @@
 # TEMPLATE: target /.gitattributes. Forces LF so Windows/WSL/macOS agree; delete this comment.
+# Git attributes have no brace expansion: one line per extension. Delete the ones the project never has.
 * text=auto eol=lf
-*.{png,jpg,jpeg,gif,webp,ico,glb,woff,woff2,pdf,zip} binary
-*.{cmd,bat,ps1} text eol=crlf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

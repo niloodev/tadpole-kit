@@ -10,7 +10,8 @@
 #                              anything. Fine for `cargo test`, `go test`, `pytest`.
 #   --services                 the project runs services with Docker: allow read-only "docker compose ps|logs"
 #   --format-hook              .claude/hooks/format.sh is installed: run it after every edit
-#   --gate                     .claude/hooks/review-gate.sh is installed: run it when the agent stops
+#   --gate                     .claude/hooks/review-gate.sh is installed: run it when the agent stops,
+#                              and record a baseline when a session starts
 # A command is refused when one of its words says it deploys, publishes, pushes, commits, migrates or
 # deletes, or when it starts with a shell. Those stay behind a question.
 # Read-only git commands are always allowed. Hooks are called through bash, so they work in a checkout
@@ -96,6 +97,17 @@ if [ "$format" -eq 1 ]; then
   if [ "$gate" -eq 1 ]; then echo '    ],'; else echo '    ]'; fi
 fi
 if [ "$gate" -eq 1 ]; then
+  echo '    "SessionStart": ['
+  echo '      {'
+  echo '        "hooks": ['
+  echo '          {'
+  echo '            "type": "command",'
+  echo '            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/review-gate.sh\" --baseline",'
+  echo '            "timeout": 60'
+  echo '          }'
+  echo '        ]'
+  echo '      }'
+  echo '    ],'
   echo '    "Stop": ['
   echo '      {'
   echo '        "hooks": ['

@@ -1,6 +1,7 @@
 # TEMPLATE: CI on push to main and on PRs. Target: .github/workflows/ci.yml.
 # Replace every placeholder with the project command (ideally the same entry point the agents use).
-# Split into one job per app in a monorepo (backend / web / mobile). Delete this header.
+# Steps and jobs carry a marker comment such as "# (M+)": delete the ones that do not apply to this
+# project, then delete the marker comments. Split into one job per app in a monorepo. Delete this header.
 name: CI
 
 on:
@@ -10,7 +11,7 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -18,63 +19,79 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      # Toolchain setup: pin exact versions so a new linter release does not break CI by surprise.
-      # Uncomment exactly ONE block for the stack and pin its version (delete the others):
-      # - uses: actions/setup-node@v4
+      # Toolchain: pin exact versions so a new compiler or linter release does not break the build by surprise.
+      # Keep exactly ONE block for the stack, uncomment it, set the version, and delete the others.
+      # Actions are pinned to a commit; the comment says which release it is. Update both together.
+      # - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       #   with:
       #     node-version-file: .nvmrc
-      # - uses: actions/setup-go@v5
+      # - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       #   with:
       #     go-version-file: go.mod
-      # - uses: dtolnay/rust-toolchain@master
+      # - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
       #   with:
       #     toolchain: 1.xx.0
-      # - uses: actions/setup-python@v5
+      # - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       #   with:
       #     python-version-file: .python-version
-      # - uses: subosito/flutter-action@v2
+      # - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
       #   with:
       #     flutter-version: 3.xx.x
-
       - name: Install
-        run: "{{INSTALL_CMD}}"
+        run: |
+          {{INSTALL_CMD}}
 
       - name: Lint
-        run: "{{LINT_CMD}}"
+        run: |
+          {{LINT_CMD}}
 
+      # (M+) delete this step at size S
       - name: Format check
-        run: "{{FORMAT_CHECK_CMD}}"
+        run: |
+          {{FORMAT_CHECK_CMD}}
 
+      # (M+) delete this step at size S, or when the stack has no separate type check
       - name: Typecheck
-        run: "{{TYPECHECK_CMD}}"
+        run: |
+          {{TYPECHECK_CMD}}
 
       - name: Test
-        run: "{{TEST_CMD}}"
+        run: |
+          {{TEST_CMD}}
 
       - name: Build
-        run: "{{BUILD_CMD}}"
+        run: |
+          {{BUILD_CMD}}
 
-      # Drift check (delete this step if the project has no generated code): generated artifacts (OpenAPI spec, clients, schema dumps) must be committed up to date.
+      # (if contracts/generated code) generated artifacts (API spec, clients, schema dumps) must be committed up to date
       - name: Generated artifacts are up to date
         run: |
           {{GENERATE_CMD}}
           git diff --exit-code {{GENERATED_PATHS}}
 
+  # (L, or M with user flows worth it) delete this whole job otherwise
   e2e:
-    # Optional: delete this job if the project has no end-to-end suite.
     needs: checks
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
+      # (if services) delete the three stack steps when nothing has to be started
       - name: Start the stack
         run: docker compose --profile test up -d --build --wait
 
       - name: E2E
-        run: "{{E2E_CMD}}"
+        run: |
+          {{E2E_CMD}}
 
       - name: Logs on failure
         if: failure()

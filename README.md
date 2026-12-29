@@ -18,7 +18,7 @@
 - **Agent-first.** [`AGENTS.md`](./AGENTS.md) tells an agent what to do when pointed here, and the [`bootstrap-project`](./skills/bootstrap-project/SKILL.md) skill runs the whole bootstrap as an interview → adapt → generate → verify loop.
 - **Technology-agnostic.** Principles come first and technology fills slots. The same practices are shown for web, backend, mobile, desktop (Rust) and CLI projects.
 - **Built on real projects.** Every practice records where it came from (for example [frog-devland](https://github.com/niloodev/frog-devland), [magista-rpg](https://github.com/niloodev/magista-rpg), [vee](https://github.com/niloodev/vee) and two private products). Chapter [14](./handbook/14-case-studies.md) shows how the practices evolved and which mistakes to avoid.
-- **Copy-ready.** [`templates/`](./templates) holds the actual files: `AGENTS.md`, `CLAUDE.md`, docs, reviewer subagents, skills, slash commands, hooks, CI and release workflows, plus a manifest of which file each project size gets. Fill the `{{PLACEHOLDERS}}` and go.
+- **Copy-ready.** [`templates/`](./templates) holds the actual files: `AGENTS.md`, `CLAUDE.md`, docs, reviewer subagents, skills, hooks, CI and release workflows, plus a manifest of which file each project size gets. Fill the `{{PLACEHOLDERS}}` and go.
 
 ## How to use
 
@@ -72,7 +72,7 @@ handbook/                 the material (00 to 14)
 templates/
   root/                   AGENTS.md, CLAUDE.md, README, LICENSE, editor and git config, env example
   docs/                   ARCH, RULES, DESIGN, DOMAIN, SECURITY, DEPLOY, API, ROADMAP, DECISIONS, ...
-  claude/                 hooks, reviewer agents, skills, slash commands
+  claude/                 hooks, reviewer agents, skills
   manifest.tsv            which file each size gets; placeholders.tsv: where each value comes from
   github/                 CI, release, PR and issue templates
 checklists/               one-page checklists

@@ -58,6 +58,7 @@ Ask which findings to fix: all, warnings only, or a list. **Do not edit before t
 - A fix that changes behavior gets a test that fails without it.
 - A finding that would change a product rule (a permission, a limit, what a role may do) is a question, not a fix: ask first, and record the answer in `docs/DECISIONS.md`.
 - Run only the checks the touched files need and report the commands you actually ran.
+- (if the review gate is installed) After a fix that only this pass asked for, run `bash .claude/hooks/review-gate.sh --mark`.
 - Commit following the project's commit rules. **Push or open the PR only when the owner asks.**
 - Finish with what was fixed, what stays open and why, and the PR-description lines from "Pre-empt the reviewer".
 
