@@ -70,6 +70,7 @@ templates/
   claude/                 settings.json, hooks, reviewer agents, skills, slash commands
   github/                 CI, release, PR and issue templates
 checklists/               one-page checklists
+docs/                     this repo's own roadmap, decision log and audit
 .claude/                  the bootstrap-project skill and this repo's own docs reviewer
 scripts/check-docs.sh     link, em dash and privacy checks (also run in CI)
 ```

@@ -35,3 +35,5 @@ You were pointed at this repository to **bootstrap a project** (new or existing)
 ## Editing this repo itself
 
 Keep chapters terse (tables over prose), link with relative paths, and run `bash scripts/check-docs.sh` before committing. The `docs-reviewer` agent in `.claude/agents/` reviews changes here.
+
+Work on the kit follows `docs/ROADMAP.md` (stages and status) and `docs/DECISIONS.md` (choices made). Open `docs/AUDIT.md` only for the finding a stage names.

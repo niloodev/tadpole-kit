@@ -1,0 +1,39 @@
+# Roadmap
+
+Goal: tadpole-kit installs as a versioned skill package and stays a readable handbook (decisions #1 to #4, #12). Finding IDs point to the [audit](AUDIT.md); choices go to the [decision log](DECISIONS.md). The layout is a proposal until stage 1 records it.
+
+## How a stage closes
+
+1. Scope done; `bash scripts/check-docs.sh` and the stage's own checks green.
+2. Owner validation is deferred to stage 12 for the whole run (decision #18). Agent-done but not yet validated = `✅ (validate)`.
+3. `docs-reviewer` runs; from stage 3 on, the eval suite runs locally. Confirmed findings fixed.
+4. This file updated (status and history row), decisions recorded, commit on the stage branch, pre-PR pass, merge into local `main`. No push.
+
+## Stages
+
+Blank status = not started.
+
+| # | Delivery | Acceptance criterion | Status |
+|---|---|---|---|
+| 0 | Audit and plan | Owner accepts the audit, the decisions and this file | ✅ (validate) |
+| 1 | Spike: the five unverified points tested on Linux and Windows; layout and release tool chosen; K14 | Each point has a recorded result; the layout row in the decision log lists the options it rejected; the chosen release tool has produced a changelog and version bump locally on a scratch branch | |
+| 2 | Package in the chosen layout: K1 to K4, K9 to K13 | Plugin validation passes with the accepted warnings listed; on Linux and on Windows, a plugin install and an open install (in Claude Code and in one other agent) run the bootstrap skill with no fetch at run time; no file refers to `.claude/skills/bootstrap-project` | |
+| 3 | Measure: verify script shipped with the skill, eval suite, a way to count kit bytes read per run: K6, P11, C13 | The script fails on each of 5 seeded defects (placeholder, template header, em dash, broken hook, oversize file); the suite has size S Rust CLI, size M web, retrofit, 3 trigger phrasings and 3 non-triggers, 3 runs each; baseline recorded in History | |
+| 4 | Template manifest, placeholder map, generated `settings.json`, version stamp: P2, P10, P15 to P18, K7 | The size S run has no hook pointing to a missing file and no fixed value left; every placeholder in `templates/` is in the map; the run writes a stamp that validates against its schema | |
+| 5 | Template hardening: T1 to T10, T12, T14, T15, T17, T18, F2, K13, K15 | Gate tested without `jq`, on a committed change and on a tree the user left dirty; hooks run on Windows and from a clone without the executable bit; both workflows pass `actionlint` once filled; `git check-attr` shows the binary and CRLF rules applied; each reviewer states its verdict rule | |
+| 6 | Release pipeline, rehearsed without publishing (decisions #12, #17): K2, K5, K14, K16 | On a fork or scratch remote, the release script writes changelog, every version file and the skill copies, and the pushed commit gets its tag and release from CI; `claude plugin update` and `npx skills update` each bring an installed copy to it; a pull request with a non-conventional title fails | |
+| 7 | One procedure: skill rewritten to the caps set in stage 1: P1, P3 to P9, P12 to P14, P20, P21, P23, K8, T16 | Interview, decision seeds and phase map each exist in one file; the eval pass rate is not below the stage 3 baseline on any case | |
+| 8 | Handbook consistency and tool facts: C1 to C12, C14 to C16, F1, F3 to F6, G1 to G3, P19, P22, T13 | Each C finding has one owning section and the other mentions link to it; every frontmatter example in the chapters parses as YAML; section anchors used by the skill are unchanged or updated in the same commit | |
+| 9 | Stack honesty and context diet: W1 to W6, X1 to X5, T11, P24 | The size S Rust CLI run produces no role, React or TypeScript rule; kit bytes read in the size M web run are at most 55 percent of the stage 3 baseline | |
+| 10 | `tadpole-handbook` lookup skill | Loads on 3 question phrasings and not on a bootstrap request; a grader confirms each answer read 2 kit files or fewer and names the section | |
+| 11 | `upgrade-project` skill, reading the stamp from stage 4 | A project bootstrapped from the stage 6 rehearsal build upgrades to the current build: gap table shown, files the user edited not overwritten without a diff, stamp updated; a project without a stamp is sent to retrofit | |
+| 12 | Presentation and `v1.0.0`, the first release: tadpole symbol, banner, social preview, README install section and migration note, plugin metadata, template count by script (decisions #13 to #15) | The full eval suite passes locally; a reader installs from the README in 2 commands; `v1.0.0` is published with its changelog | |
+| 13 | Optional, after `v1.0.0` is live: update the owner's portfolio page and career notes for the kit, and enrich the page now that it installs from Claude (install commands, what each skill does, version and release link, symbol, recounted numbers) | The page shows the install path and the released version in both languages; every number on it matches the release; the owner approved the copy before it was pushed | |
+
+Inserted stages use decimals.
+
+## History
+
+| Date | Stage | Reviewer verdicts | Pending / follow-ups |
+|---|---|---|---|
+| 2026-12-29 | 0 | docs: fix -> fixed · independent critique: 14 problems -> plan revised | Owner validation of the plan. Decisions #6 to #17 answered the 12 open questions |
