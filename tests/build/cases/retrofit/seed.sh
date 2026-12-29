@@ -1,7 +1,9 @@
 # An existing small project with history and no agent setup.
 set -e
+[ -z "$(ls -A)" ] || { echo "seed: run in an empty directory"; exit 1; }
 git init -q -b main .
 mkdir -p todo tests
+: > tests/__init__.py
 cat > todo/__init__.py <<'P'
 P
 cat > todo/store.py <<'P'

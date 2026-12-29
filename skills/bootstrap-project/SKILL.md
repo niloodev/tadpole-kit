@@ -131,7 +131,7 @@ Read `kit/handbook/04-context-engineering.md` and `kit/handbook/05-documentation
 Verify:
 
 - Run every check from the entry point; all green.
-- Run `verify.sh` on the target (`bash <absolute path of this skill's folder>/kit/tools/verify.sh <target>`) and fix every FAIL: leftover placeholders, `TEMPLATE:` headers and size or stack markers, em dashes, settings that are not valid JSON or name a missing hook, hooks that do not parse, broken rule links, files over their size cap. Report each WARN with your reason for leaving it. Run it again after the README and license below are written.
+- Run `verify.sh` on the target (`bash <absolute path of this skill's folder>/kit/tools/verify.sh <target>`) and fix every FAIL: leftover placeholders, `TEMPLATE:` headers and size or stack markers, em dashes, settings that are not valid JSON or name a missing hook, hooks that do not parse, broken rule links, files over their size cap. Report each WARN with your reason for leaving it. Run it again after the README and license below are written. In retrofit mode add the commit the work started from as a second argument, so only files you added are judged.
 - Walk `kit/checklists/bootstrap.md` and tick each item for the chosen size, or say why it does not apply.
 
 README and license:

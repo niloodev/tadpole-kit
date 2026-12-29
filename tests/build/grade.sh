@@ -5,7 +5,9 @@
 # Set TADPOLE_AGENT_RUN=1 when the transcript is not a headless run with a final result event.
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-name="$1"; run="$2"; work="$(cd "$3" && pwd)"; out="$4"
+[ $# -eq 4 ] || { echo "usage: grade.sh <case> <run-number> <workspace> <out-dir>"; exit 2; }
+name="$1"; run="$2"; out="$4"
+work="$(CDPATH= cd -- "$3" 2>/dev/null && pwd)" || { echo "no such workspace: $3"; exit 2; }
 dir="$ROOT/tests/build/cases/$name"
 [ -f "$dir/expect.sh" ] || { echo "no such case: $name"; exit 2; }
 mkdir -p "$out"

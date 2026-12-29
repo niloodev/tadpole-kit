@@ -4,6 +4,7 @@ import json, os, re, sys
 
 def measure(out, work, case, run):
     kit_files, kit_reads, tools, skill, result = {}, 0, {}, False, {}
+    kit_calls, kit_shell, kit_context = set(), 0, 0
     path = os.path.join(out, "transcript.jsonl")
     for line in open(path, encoding="utf-8", errors="replace"):
         try:
@@ -21,11 +22,24 @@ def measure(out, work, case, run):
                 if tool == "Read" and str(arg.get("file_path", "")).endswith("bootstrap-project/SKILL.md"):
                     skill = True
                 if tool == "Read":
-                    target = str(arg.get("file_path", ""))
+                    target = str(arg.get("file_path", "")).replace("\\", "/")
                     match = re.search(r"/skills/[^/]+/kit/(.+)$", target)
-                    if match and os.path.isfile(target):
+                    if match:
                         kit_reads += 1
-                        kit_files[match.group(1)] = os.path.getsize(target)
+                        kit_calls.add(block.get("id"))
+                        if os.path.isfile(target):
+                            kit_files[match.group(1)] = os.path.getsize(target)
+                elif tool in ("Bash", "Grep", "Glob") and "/kit/" in json.dumps(arg).replace("\\\\", "/"):
+                    kit_shell += 1
+                    kit_calls.add(block.get("id"))
+        elif event.get("type") == "user":
+            content = event.get("message", {}).get("content", [])
+            for block in content if isinstance(content, list) else []:
+                if block.get("type") == "tool_result" and block.get("tool_use_id") in kit_calls:
+                    body = block.get("content", "")
+                    if isinstance(body, list):
+                        body = "".join(part.get("text", "") for part in body if isinstance(part, dict))
+                    kit_context += len(str(body).encode("utf-8", "replace"))
         elif event.get("type") == "result":
             result = event
 
@@ -51,6 +65,8 @@ def measure(out, work, case, run):
         "kit_files_read": len(kit_files),
         "kit_bytes_read": sum(kit_files.values()),
         "kit_read_calls": kit_reads,
+        "kit_shell_calls": kit_shell,
+        "kit_context_bytes": kit_context,
         "kit_files": sorted(kit_files),
         "tool_calls": tools,
         "verify_ok": read("verify.rc") == "0",
@@ -71,13 +87,16 @@ def summary(out):
         if os.path.isfile(path):
             runs.append(json.load(open(path)))
     json.dump(runs, open(os.path.join(out, "summary.json"), "w"), indent=2)
-    print("| Case | Run | Pass | Verify | Expect | Kit files | Kit bytes | Turns | Minutes | Cost |")
-    print("|---|---|---|---|---|---|---|---|---|---|")
+    # Kit bytes: what reached the context from the kit, counted from the results of every Read on a kit
+    # file and every shell, grep or glob call that names the kit folder.
+    print("| Case | Run | Pass | Verify | Expect | Kit bytes | Kit reads | Kit shell calls | Turns | Minutes | Cost |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
     for r in runs:
         yes = lambda b: "yes" if b else "NO"
-        print("| %s | %d | %s | %s | %s | %d | %d | %s | %.0f | $%.2f |" % (
+        print("| %s | %d | %s | %s | %s | %d | %d | %d | %s | %.0f | $%.2f |" % (
             r["case"], r["run"], yes(r["passed"]), yes(r["verify_ok"]), yes(r["expect_ok"]),
-            r["kit_files_read"], r["kit_bytes_read"], r["turns"], r["seconds"] / 60.0, r["cost_usd"]))
+            r["kit_context_bytes"], r["kit_read_calls"], r["kit_shell_calls"], r["turns"],
+            r["seconds"] / 60.0, r["cost_usd"]))
     for r in runs:
         for line in r["verify_failures"] + r["expect_failures"]:
             print("%s-%d  %s" % (r["case"], r["run"], line))

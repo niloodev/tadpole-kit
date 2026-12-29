@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# Checks a project that tadpole-kit bootstrapped or upgraded. Reads only; changes nothing.
-#   bash verify.sh [target-dir]      default target: current directory
+# Checks a project that tadpole-kit bootstrapped or upgraded. Writes nothing.
+#   bash verify.sh [target-dir] [base-ref]
+# target-dir defaults to the current directory. With base-ref (retrofit of a git repository), only files
+# added since that commit are judged, so text that was already in the project is left alone.
 # Prints a table: Step | Result | Note. Exit 1 if any step is FAIL, 0 otherwise (WARN does not fail).
-# Runs on bash 3.2 (macOS) and Git Bash. Needs no jq: JSON is parsed with python3, jq or node, whichever exists;
-# with none of them, only brace balance is checked and the step reports WARN.
+# Runs on bash 3.2 (macOS) and Git Bash. Needs no jq: JSON is parsed with python3, jq or node, whichever
+# exists; with none of them the Settings step reports WARN.
 set -u
 
+SELF="$(cd "$(dirname "$0")" && pwd)"
 TARGET="${1:-.}"
-cd "$TARGET" 2>/dev/null || { echo "verify: cannot open $TARGET"; exit 1; }
+BASE="${2:-}"
+CDPATH= cd -- "$TARGET" 2>/dev/null || { echo "verify: cannot open $TARGET"; exit 1; }
 
 EM="$(printf '\xe2\x80\x94')"
 fails=0
@@ -20,18 +24,39 @@ row() { # step result note
   return 0
 }
 
-# Files the kit writes. Everything else in the target belongs to the project and is not judged here.
+in_git=0
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 && in_git=1
+
+# Every candidate path, one per line: tracked and untracked files (ignored ones left out), or the files
+# added since base-ref, or a plain walk when the target is not a git repository.
+candidates() {
+  if [ "$in_git" -eq 1 ] && [ -n "$BASE" ]; then
+    git -c core.quotePath=false diff --name-only --diff-filter=A "$BASE" HEAD 2>/dev/null
+    git -c core.quotePath=false ls-files --others --exclude-standard 2>/dev/null
+  elif [ "$in_git" -eq 1 ]; then
+    git -c core.quotePath=false ls-files --cached --others --exclude-standard 2>/dev/null
+  else
+    find . \( -name .git -o -name node_modules -o -name target -o -name dist -o -name vendor \
+      -o -name .venv -o -name venv \) -prune -o -type f -print 2>/dev/null | sed 's|^\./||'
+  fi
+}
+
+# Keeps the files the kit writes. Everything else belongs to the project and is not judged here.
 kit_files() {
-  for f in AGENTS.md CLAUDE.md README.md CHANGELOG.md LICENSE .env.example .editorconfig .gitattributes; do
-    [ -f "$f" ] && echo "$f"
+  candidates | while IFS= read -r f; do
+    [ -f "$f" ] || continue
+    case "$f" in
+      .claude/skills/*/kit/*|.claude/settings.local.json|.claude/.review-state|.claude/worktrees/*) continue ;;
+      .claude/skills/bootstrap-project/*|.claude/skills/tadpole-handbook/*|.claude/skills/upgrade-project/*) continue ;;
+      AGENTS.md|CLAUDE.md|README.md|CHANGELOG.md|LICENSE|.env.example|.editorconfig|.gitattributes) echo "$f" ;;
+      docs/*|.claude/*|.github/*) echo "$f" ;;
+      SUMMARY.md|*/SUMMARY.md)
+        d="$(dirname "$f")"
+        # An mdBook table of contents is also called SUMMARY.md; it is not a module summary.
+        if [ -f "$d/book.toml" ] || [ -f "$d/../book.toml" ]; then continue; fi
+        echo "$f" ;;
+    esac
   done
-  for d in docs .claude .github; do
-    [ -d "$d" ] && find "$d" -type f \
-      -not -name '.review-state' -not -name 'settings.local.json' -not -path '.claude/worktrees/*' 2>/dev/null
-  done
-  find . -name SUMMARY.md -not -path './.git/*' -not -path '*/node_modules/*' -not -path '*/target/*' \
-    -not -path '*/dist/*' -not -path '*/vendor/*' 2>/dev/null | sed 's|^\./||'
-  return 0
 }
 
 FILES="$(kit_files | sort -u)"
@@ -40,26 +65,29 @@ if [ -z "$FILES" ]; then
   exit 1
 fi
 
-first_hits() { # prints up to 3 "file:line" hits read from stdin, comma separated
+first_hits() { # up to 3 "file:line" hits read from stdin, comma separated
   head -3 | cut -d: -f1,2 | tr '\n' ' ' | sed 's/ $//; s/ /, /g'
 }
 
-scan() { # pattern (extended regex) -> hits in kit files as file:line:text
-  printf '%s\n' "$FILES" | while IFS= read -r f; do
-    grep -nIE -- "$1" "$f" 2>/dev/null | sed "s|^|$f:|"
-  done
+scan() { # extended regex -> hits in kit files as file:line:text (one grep for the whole list)
+  printf '%s\n' "$FILES" | tr '\n' '\0' | xargs -0 grep -nIEH -- "$1" 2>/dev/null
 }
 
-# 1. Leftover placeholders. ${{ ... }} in workflows is GitHub syntax, not ours.
-hits="$(scan '\{\{[A-Z0-9_]+\}\}' | grep -v '\${{')"
+# 1. Leftover placeholders. Only names the kit's own templates use are flagged, so a Mustache or
+#    Handlebars sample in the project's docs is not mistaken for one.
+hits="$(scan '\{\{[A-Z][A-Z0-9_]*\}\}')"
+if [ -n "$hits" ] && [ -d "$SELF/../templates" ]; then
+  names="$(grep -rhoE '\{\{[A-Z][A-Z0-9_]*\}\}' "$SELF/../templates" 2>/dev/null | sort -u)"
+  [ -n "$names" ] && hits="$(printf '%s\n' "$hits" | grep -F -f <(printf '%s\n' "$names"))"
+fi
 if [ -n "$hits" ]; then
   row "Placeholders" "FAIL" "$(printf '%s\n' "$hits" | wc -l | tr -d ' ') left: $(printf '%s\n' "$hits" | first_hits)"
 else
   row "Placeholders" "PASS" "none left"
 fi
 
-# 2. Leftover template header comments.
-hits="$(scan 'TEMPLATE:')"
+# 2. Leftover template header comments (they open a comment: "<!-- TEMPLATE:" or "# TEMPLATE:").
+hits="$(scan '(<!--|^#) ?TEMPLATE:')"
 if [ -n "$hits" ]; then
   row "Template headers" "FAIL" "$(printf '%s\n' "$hits" | first_hits)"
 else
@@ -67,11 +95,11 @@ else
 fi
 
 # 3. Leftover size and stack markers: delete the line, or keep it and delete the marker.
-hits="$(scan '\((M\+[,)]|S only\)|UI only\)|TS\)|L, or )')"
+hits="$(scan '\((M\+[,)]|S only\)|UI only\)|L, or )')"
 if [ -n "$hits" ]; then
   row "Markers" "FAIL" "$(printf '%s\n' "$hits" | first_hits)"
 else
-  soft="$(scan '^([-*] |[0-9]+\. |\| |[-*] \[ \] |#+ .*)?\(if [a-z]')"
+  soft="$(scan '^([-*] |[0-9]+\. |\| |[-*] \[ \] |#+ .*)?\((if [a-z]|TS\))')"
   if [ -n "$soft" ]; then
     row "Markers" "WARN" "condition markers may be left: $(printf '%s\n' "$soft" | first_hits)"
   else
@@ -88,25 +116,26 @@ else
 fi
 
 # 5. Agent settings parse, and every hook they name exists.
-json_ok() { # file -> 0 valid, 1 invalid, 2 no parser
+json_ok() { # file -> 0 valid, 1 invalid, 2 not parsed
   if command -v python3 >/dev/null 2>&1 && python3 -c 'import json' >/dev/null 2>&1; then
-    python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$1" >/dev/null 2>&1; return $?
+    python3 -c 'import json,sys; sys.exit(0 if isinstance(json.load(open(sys.argv[1])), dict) else 1)' "$1" >/dev/null 2>&1
+    return $?
   elif command -v jq >/dev/null 2>&1; then
-    jq empty "$1" >/dev/null 2>&1; return $?
+    jq -e 'type == "object"' "$1" >/dev/null 2>&1; return $?
   elif command -v node >/dev/null 2>&1; then
-    node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))' "$1" >/dev/null 2>&1; return $?
+    node -e 'const v=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if (!v || Array.isArray(v) || typeof v !== "object") process.exit(1)' "$1" >/dev/null 2>&1
+    return $?
   fi
-  # No parser: a rough balance check still catches a truncated or half-edited file.
-  o="$(tr -cd '{' < "$1" | wc -c | tr -d ' ')"; c="$(tr -cd '}' < "$1" | wc -c | tr -d ' ')"
-  ob="$(tr -cd '[' < "$1" | wc -c | tr -d ' ')"; cb="$(tr -cd ']' < "$1" | wc -c | tr -d ' ')"
-  if [ "$o" -eq 0 ] || [ "$o" -ne "$c" ] || [ "$ob" -ne "$cb" ]; then return 1; fi
+  # No parser. Only what is certain without one: an empty file or one with no object is not valid.
+  grep -q '{' "$1" 2>/dev/null || return 1
+  grep -q '}' "$1" 2>/dev/null || return 1
   return 2
 }
 S=".claude/settings.json"
 if [ -f "$S" ]; then
   json_ok "$S"; rc=$?
   if [ "$rc" -eq 1 ]; then
-    row "Settings" "FAIL" "$S is not valid JSON"
+    row "Settings" "FAIL" "$S is not a valid JSON object"
   else
     missing=""
     for h in $(grep -oE '\.claude/hooks/[A-Za-z0-9_.-]+' "$S" | sort -u); do
@@ -143,9 +172,11 @@ fi
 # 7. Path-scoped rule links resolve.
 broken=""
 if [ -d .claude/rules ]; then
-  for l in .claude/rules/*; do
-    [ -L "$l" ] && [ ! -e "$l" ] && broken="$broken $l"
-  done
+  while IFS= read -r l; do
+    [ -n "$l" ] && [ ! -e "$l" ] && broken="$broken $l"
+  done <<EOF
+$(find .claude/rules -type l 2>/dev/null)
+EOF
 fi
 if [ -n "$broken" ]; then
   row "Rule links" "FAIL" "broken:$broken"
@@ -164,26 +195,23 @@ cap() { # kind file cap
   fi
   return 0
 }
-cap hard AGENTS.md 60
-cap hard docs/RULES.md 40
-cap hard docs/DESIGN.md 150
-cap soft docs/ARCH.md 150
-cap soft docs/DOMAIN.md 200
-cap soft docs/SECURITY.md 100
-cap soft docs/DEPLOY.md 100
-cap soft docs/ROADMAP.md 60
-printf '%s\n' "$FILES" | while IFS= read -r f; do
+while IFS= read -r f; do
   case "$f" in
-    */SUMMARY.md|SUMMARY.md) echo "hard $f 40" ;;
-    docs/adr/*.md) echo "soft $f 80" ;;
-    docs/concepts/*.md) echo "soft $f 150" ;;
-    .claude/skills/*/SKILL.md|.claude/agents/*.md) echo "soft $f 150" ;;
+    AGENTS.md) cap hard "$f" 60 ;;
+    docs/RULES.md) cap hard "$f" 40 ;;
+    docs/DESIGN.md) cap hard "$f" 150 ;;
+    SUMMARY.md|*/SUMMARY.md) cap hard "$f" 40 ;;
+    docs/ARCH.md) cap soft "$f" 150 ;;
+    docs/DOMAIN.md) cap soft "$f" 200 ;;
+    docs/SECURITY.md|docs/DEPLOY.md) cap soft "$f" 100 ;;
+    docs/ROADMAP.md) cap soft "$f" 60 ;;
+    docs/adr/*.md) cap soft "$f" 80 ;;
+    docs/concepts/*.md) cap soft "$f" 150 ;;
+    .claude/skills/*/SKILL.md|.claude/agents/*.md) cap soft "$f" 150 ;;
   esac
-done > "${TMPDIR:-/tmp}/tadpole-verify.$$"
-while IFS=' ' read -r kind file limit; do
-  [ -n "$kind" ] && cap "$kind" "$file" "$limit"
-done < "${TMPDIR:-/tmp}/tadpole-verify.$$"
-rm -f "${TMPDIR:-/tmp}/tadpole-verify.$$"
+done <<EOF
+$FILES
+EOF
 if [ -n "$over_hard" ]; then
   row "Size caps" "FAIL" "over:$over_hard"
 elif [ -n "$over_soft" ]; then

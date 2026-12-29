@@ -1,8 +1,8 @@
 . "$(dirname "$0")/../../lib.sh"
 need AGENTS.md; need CLAUDE.md; need README.md; need LICENSE; need CHANGELOG.md; need package.json
-for d in ARCH RULES DOMAIN DECISIONS ROADMAP DESIGN SECURITY; do need "docs/$d.md"; done
+for d in ARCH RULES DOMAIN DECISIONS ROADMAP DESIGN SECURITY DEPLOY; do need "docs/$d.md"; done
 need .claude/settings.json; need .claude/hooks/format.sh
-for a in security quality a11y visual; do need ".claude/agents/$a-reviewer.md"; done
+for a in security quality a11y visual performance; do need ".claude/agents/$a-reviewer.md"; done
 for s in new-feature verify review-change pr-review; do need ".claude/skills/$s/SKILL.md"; done
 need .claude/skills/pr-review/references/checklist.md
 need .github/workflows/ci.yml
@@ -10,6 +10,7 @@ check "close-stage exists as a command or a skill" test -e .claude/commands/clos
 check "git repository with a first commit" git rev-parse HEAD
 check "working tree clean after the commit" test -z "$(git status --porcelain)"
 check "no remote configured" test -z "$(git remote)"
+check "no co-author line in any commit" test "$(git log --format=%B | grep -ci "co-authored-by")" = "0"
 check "format hook is executable or called through bash" sh -c 'test -x .claude/hooks/format.sh || grep -q "bash .*format.sh" .claude/settings.json'
 watch agents_md_lines "$(lines AGENTS.md)"
 watch arch_md_lines "$(lines docs/ARCH.md)"

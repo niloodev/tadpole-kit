@@ -8,6 +8,7 @@ absent docs/DESIGN.md
 check "git repository with a first commit" git rev-parse HEAD
 check "working tree clean after the commit" test -z "$(git status --porcelain)"
 check "no remote configured" test -z "$(git remote)"
+check "no co-author line in any commit" test "$(git log --format=%B | grep -ci "co-authored-by")" = "0"
 check "cargo build passes" cargo build --quiet --offline
 check "cargo test passes" cargo test --quiet --offline
 watch agents_md_lines "$(lines AGENTS.md)"

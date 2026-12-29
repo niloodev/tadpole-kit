@@ -1,75 +1,137 @@
 #!/usr/bin/env bash
-# Tests tools/verify.sh: a clean fixture passes, and each seeded defect makes the named step fail.
+# Tests tools/verify.sh: a clean fixture passes with no WARN, each seeded defect fails the named step and
+# only that step, and things that belong to the project are left alone.
 set -u
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERIFY="$ROOT/tools/verify.sh"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+P="$WORK/p"
 failed=0
 
-fixture() { # dir
-  rm -rf "$1"
-  mkdir -p "$1/docs" "$1/.claude/hooks" "$1/.github/workflows"
-  printf '# Demo\n\nA demo project.\n' > "$1/AGENTS.md"
-  printf '# Rules\n\n1. Keep it small.\n' > "$1/docs/RULES.md"
-  printf '{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"bash \\"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\\""}]}]}}\n' > "$1/.claude/settings.json"
-  printf '#!/usr/bin/env bash\nexit 0\n' > "$1/.claude/hooks/format.sh"
-  printf 'on: push\nconcurrency:\n  group: ci-${{ github.ref }}\n' > "$1/.github/workflows/ci.yml"
+fixture() {
+  rm -rf "$P"
+  mkdir -p "$P/docs" "$P/.claude/hooks" "$P/.github/workflows"
+  printf '# Demo\n\nA demo project.\n' > "$P/AGENTS.md"
+  printf '# Rules\n\n1. Keep it small.\n' > "$P/docs/RULES.md"
+  printf '{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"bash \\"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\\""}]}]}}\n' > "$P/.claude/settings.json"
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$P/.claude/hooks/format.sh"
+  printf 'on: push\nconcurrency:\n  group: ci-${{ github.ref }}\n' > "$P/.github/workflows/ci.yml"
 }
 
-expect() { # name wanted-exit step-that-must-fail(or "")
-  out="$(bash "$VERIFY" "$WORK/p" 2>&1)"; rc=$?
-  ok=1
-  [ "$rc" -eq "$2" ] || ok=0
-  if [ -n "$3" ]; then
-    printf '%s\n' "$out" | grep -q "^| $3 | FAIL |" || ok=0
-    [ "$(printf '%s\n' "$out" | grep -c '| FAIL |')" -eq 1 ] || ok=0
-  fi
-  if [ "$ok" -eq 1 ]; then
-    echo "ok    $1"
-  else
-    echo "FAIL  $1 (exit $rc)"; printf '%s\n' "$out" | sed 's/^/      /'
-    failed=1
+gitify() { # turns the fixture into a repository with one commit
+  ( cd "$P" && git init -q -b main . && git add -A \
+    && git -c commit.gpgsign=false -c user.name=t -c user.email=t@example.invalid commit -q -m seed ) >/dev/null 2>&1
+}
+
+lines() { i=0; while [ "$i" -lt "$2" ]; do echo "- line $i" >> "$1"; i=$((i + 1)); done; }
+
+run() { out="$(bash "$VERIFY" "$@" 2>&1)"; rc=$?; }
+
+report() { # name ok
+  if [ "$2" -eq 1 ]; then echo "ok    $1"; else
+    echo "FAIL  $1 (exit $rc)"; printf '%s\n' "$out" | sed 's/^/      /'; failed=1
   fi
 }
 
-fixture "$WORK/p"
-expect "clean fixture passes" 0 ""
+expect_fail() { # name step -> exit 1, that step FAIL, no other FAIL
+  run "$P"; ok=1
+  [ "$rc" -eq 1 ] || ok=0
+  printf '%s\n' "$out" | grep -q "^| $2 | FAIL |" || ok=0
+  [ "$(printf '%s\n' "$out" | grep -c '| FAIL |')" -eq 1 ] || ok=0
+  report "$1" "$ok"
+}
 
-fixture "$WORK/p"; printf 'Run {{LINT_CMD}} first.\n' >> "$WORK/p/AGENTS.md"
-expect "leftover placeholder" 1 "Placeholders"
+expect_warn() { # name step -> exit 0, that step WARN, no FAIL
+  run "$P"; ok=1
+  [ "$rc" -eq 0 ] || ok=0
+  printf '%s\n' "$out" | grep -q "^| $2 | WARN |" || ok=0
+  printf '%s\n' "$out" | grep -q '| FAIL |' && ok=0
+  report "$1" "$ok"
+}
 
-fixture "$WORK/p"; printf '<!-- TEMPLATE: delete this comment. -->\n' >> "$WORK/p/docs/RULES.md"
-expect "leftover template header" 1 "Template headers"
+expect_clean() { # name [extra verify args] -> exit 0, no WARN, no FAIL
+  name="$1"; shift
+  run "$P" "$@"; ok=1
+  [ "$rc" -eq 0 ] || ok=0
+  # A machine with no JSON parser reports that as a warning; it says nothing about the fixture.
+  printf '%s\n' "$out" | grep -v 'JSON not parsed' | grep -qE '\| (FAIL|WARN) \|' && ok=0
+  report "$name" "$ok"
+}
 
-fixture "$WORK/p"; printf -- '- (UI only) Design system in docs/DESIGN.md\n' >> "$WORK/p/AGENTS.md"
-expect "leftover marker" 1 "Markers"
+fixture; expect_clean "clean fixture passes with no warning"
+fixture; gitify; expect_clean "clean fixture passes inside a git repository"
 
-fixture "$WORK/p"; printf 'One thing \xe2\x80\x94 and another.\n' >> "$WORK/p/docs/RULES.md"
-expect "em dash" 1 "Em dash"
-
-fixture "$WORK/p"; rm "$WORK/p/.claude/hooks/format.sh"
-expect "settings name a missing hook" 1 "Settings"
-
-fixture "$WORK/p"; printf '{"hooks": \n' > "$WORK/p/.claude/settings.json"
-expect "settings are not JSON" 1 "Settings"
-
-fixture "$WORK/p"; printf '#!/usr/bin/env bash\nif then fi (\n' > "$WORK/p/.claude/hooks/format.sh"
-expect "hook does not parse" 1 "Hooks"
-
-fixture "$WORK/p"; mkdir -p "$WORK/p/.claude/rules"
-if ln -s ../../docs/concepts/missing.md "$WORK/p/.claude/rules/missing.md" 2>/dev/null && [ -L "$WORK/p/.claude/rules/missing.md" ]; then
-  expect "broken rule link" 1 "Rule links"
+# Each defect, in each folder the kit writes to.
+fixture; printf 'Run {{LINT_CMD}} first.\n' >> "$P/AGENTS.md"
+expect_fail "placeholder in the root agent file" "Placeholders"
+fixture; printf 'run: {{TEST_CMD}} # ${{ github.ref }}\n' >> "$P/.github/workflows/ci.yml"
+expect_fail "placeholder beside workflow syntax" "Placeholders"
+fixture; mkdir -p "$P/.claude/agents"; printf 'Project: {{PROJECT_NAME}}\n' > "$P/.claude/agents/quality-reviewer.md"
+expect_fail "placeholder in an agent file" "Placeholders"
+fixture; printf '<!-- TEMPLATE: delete this comment. -->\n' >> "$P/docs/RULES.md"
+expect_fail "template header in a doc" "Template headers"
+fixture; printf '# TEMPLATE: delete this line.\n' >> "$P/.github/workflows/ci.yml"
+expect_fail "template header in a workflow" "Template headers"
+fixture; printf -- '- (UI only) Design system in docs/DESIGN.md\n' >> "$P/AGENTS.md"
+expect_fail "stack marker" "Markers"
+fixture; printf -- '- (M+) Roadmap in docs/ROADMAP.md\n' >> "$P/AGENTS.md"
+expect_fail "size marker" "Markers"
+fixture; printf -- '- (if services) Docker runs the database\n' >> "$P/AGENTS.md"
+expect_warn "condition marker is a warning" "Markers"
+fixture; printf 'One thing \xe2\x80\x94 and another.\n' >> "$P/docs/RULES.md"
+expect_fail "em dash" "Em dash"
+fixture; rm "$P/.claude/hooks/format.sh"
+expect_fail "settings name a missing hook" "Settings"
+fixture; printf '{"hooks": \n' > "$P/.claude/settings.json"
+expect_fail "settings are cut short" "Settings"
+fixture; : > "$P/.claude/settings.json"
+expect_fail "settings are empty" "Settings"
+fixture; rm "$P/.claude/settings.json"
+expect_warn "no settings file is a warning" "Settings"
+fixture; printf '#!/usr/bin/env bash\nif then fi (\n' > "$P/.claude/hooks/format.sh"
+expect_fail "hook does not parse" "Hooks"
+fixture; mkdir -p "$P/.claude/rules/web"
+if ln -s ../../../docs/concepts/missing.md "$P/.claude/rules/web/missing.md" 2>/dev/null && [ -L "$P/.claude/rules/web/missing.md" ]; then
+  expect_fail "broken rule link in a subfolder" "Rule links"
 else
   echo "skip  broken rule link (this system cannot create a dangling symlink)"
 fi
+fixture; lines "$P/AGENTS.md" 70
+expect_fail "oversize root agent file" "Size caps"
+fixture; lines "$P/docs/RULES.md" 50
+expect_fail "oversize rules" "Size caps"
+fixture; mkdir -p "$P/my pkg"; printf '# Summary\n' > "$P/my pkg/SUMMARY.md"; lines "$P/my pkg/SUMMARY.md" 60
+expect_fail "oversize module summary in a folder with a space" "Size caps"
+fixture; mkdir -p "$P/docs/adr"; printf '# 0001\n' > "$P/docs/adr/0001 a choice.md"; lines "$P/docs/adr/0001 a choice.md" 100
+expect_warn "oversize decision record is a warning" "Size caps"
 
-fixture "$WORK/p"; i=0; while [ "$i" -lt 70 ]; do echo "- line $i" >> "$WORK/p/AGENTS.md"; i=$((i + 1)); done
-expect "oversize root agent file" 1 "Size caps"
+# Things that are not the kit's to judge.
+fixture; mkdir -p "$P/src"; printf 'const a = <div style={{color: 1}} />; // {{NOT_OURS}}\n' > "$P/src/app.tsx"
+expect_clean "project code with braces is not judged"
+fixture; printf 'Templates use Mustache: `Hello {{VISITOR_GREETING}}`. TypeScript (TS) is used. See the PULL_REQUEST_TEMPLATE: it lists steps.\n' >> "$P/README.md"
+expect_clean "the project's own braces, abbreviations and wording are not judged"
+fixture; mkdir -p "$P/.claude/skills/bootstrap-project/kit/templates"; printf '<!-- TEMPLATE: x -->\n{{PROJECT_NAME}} (UI only)\n' > "$P/.claude/skills/bootstrap-project/kit/templates/AGENTS.md"; printf 'Fill every {{PLACEHOLDER}}.\n' > "$P/.claude/skills/bootstrap-project/SKILL.md"
+expect_clean "the kit installed inside the project is not judged"
+fixture; mkdir -p "$P/book/src"; printf '[book]\n' > "$P/book/book.toml"; printf '# Summary\n' > "$P/book/src/SUMMARY.md"; lines "$P/book/src/SUMMARY.md" 90
+expect_clean "an mdBook table of contents is not a module summary"
+fixture; mkdir -p "$P/.venv/lib/pkg"; printf '{{PROJECT_NAME}} \xe2\x80\x94\n' > "$P/.venv/lib/pkg/SUMMARY.md"; printf '.venv/\n' > "$P/.gitignore"; gitify
+expect_clean "ignored third-party files are not judged"
+fixture; printf 'Old text \xe2\x80\x94 from before.\n' > "$P/README.md"; gitify
+base="$(cd "$P" && git rev-parse HEAD)"; printf '# Decisions\n' > "$P/docs/DECISIONS.md"
+expect_clean "retrofit: text that was already there is not judged" "$base"
+printf 'New {{PROJECT_NAME}}\n' >> "$P/docs/DECISIONS.md"
+run "$P" "$base"; ok=1; [ "$rc" -eq 1 ] || ok=0; printf '%s\n' "$out" | grep -q '^| Placeholders | FAIL |' || ok=0
+report "retrofit: a file added since the base is judged" "$ok"
 
-fixture "$WORK/p"; mkdir -p "$WORK/p/src"; printf 'const a = <div style={{color: 1}} />; // {{NOT_OURS}}\n' > "$WORK/p/src/app.tsx"
-expect "project code with braces is not judged" 0 ""
+# Bad invocations.
+run "$WORK/nowhere"; ok=1; [ "$rc" -eq 1 ] || ok=0; report "missing target exits 1" "$ok"
+rm -rf "$P"; mkdir -p "$P/src"; echo x > "$P/src/a.txt"
+run "$P"; ok=1; [ "$rc" -eq 1 ] || ok=0; report "a folder with no kit files exits 1" "$ok"
+fixture; printf 'Run {{LINT_CMD}} first.\n' >> "$P/AGENTS.md"
+( cd "$WORK" && CDPATH="$WORK/elsewhere" bash "$VERIFY" p >/dev/null 2>&1 ); rc=$?; out=""; ok=1; [ "$rc" -eq 1 ] || ok=0
+report "a relative target is not redirected by CDPATH" "$ok"
 
 if [ "$failed" -eq 0 ]; then echo "verify.test: OK"; fi
 exit "$failed"

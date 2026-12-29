@@ -22,6 +22,8 @@ jobs:
         run: find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 -n1 bash -n
       - name: JSON templates are valid
         run: find . -name '*.json' -not -path './.git/*' -print0 | xargs -0 -n1 jq empty
+      - name: Verify script catches seeded defects
+        run: bash tests/verify.test.sh
       - name: Plugin and marketplace manifests are valid
         run: |
           # Pinned so the validator does not change under us; bump on purpose.

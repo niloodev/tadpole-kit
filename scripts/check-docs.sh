@@ -61,7 +61,7 @@ fi
 
 # 2. Em dash (U+2014)
 EM=$'\xe2\x80\x94'
-if grep -rnI --exclude-dir=.git --exclude-dir=results -- "$EM" . ; then
+if grep -rnI --exclude-dir=.git -- "$EM" . | grep -vE '^\./(evals|tests/build)/results/' ; then
   echo "EM DASH found (rule: never use it in generated text)"
   fail=1
 fi
@@ -72,7 +72,7 @@ terms="${PRIVATE_TERMS:-}"
 if [ -n "$terms" ]; then
   while IFS= read -r term; do
     [ -z "$term" ] && continue
-    if grep -rnIi --exclude-dir=.git --exclude-dir=results --exclude=.private-terms -- "$term" . ; then
+    if grep -rnIi --exclude-dir=.git --exclude=.private-terms -- "$term" . | grep -vE '^\./(evals|tests/build)/results/' ; then
       echo "PRIVATE TERM leaked: $term"
       fail=1
     fi

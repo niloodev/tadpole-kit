@@ -35,6 +35,10 @@ OUT="$ROOT/tests/build/results/$(date -u +%Y-%m-%dT%H-%M-%SZ)"
 mkdir -p "$OUT"
 fail=0
 
+# The session must not use or change your git identity or signing key: it gets a throwaway git config.
+GITCFG="$OUT/gitconfig"
+printf '[user]\n\tname = Example Dev\n\temail = dev@example.invalid\n[commit]\n\tgpgsign = false\n[init]\n\tdefaultBranch = main\n' > "$GITCFG"
+
 for dir in "$CASES"/*/; do
   name="$(basename "$dir")"
   [ -n "$only" ] && [ "$only" != "$name" ] && continue
@@ -46,14 +50,16 @@ for dir in "$CASES"/*/; do
     mkdir -p "$OUT/$id"
     echo "== $id  workspace $work"
     if [ -f "$dir/seed.sh" ]; then
-      ( cd "$work" && bash "$dir/seed.sh" ) > "$OUT/$id/seed.log" 2>&1 || { echo "   seed failed"; fail=1; }
+      if ! ( cd "$work" && GIT_CONFIG_GLOBAL="$GITCFG" GIT_CONFIG_NOSYSTEM=1 bash "$dir/seed.sh" ) > "$OUT/$id/seed.log" 2>&1; then
+        echo "   seed failed, run skipped"; fail=1; rm -rf "$work"; r=$((r + 1)); continue
+      fi
     fi
     start="$(date +%s)"
-    ( cd "$work" && timeout 3000 claude -p "$(cat "$dir/request.md")" \
+    ( cd "$work" && GIT_CONFIG_GLOBAL="$GITCFG" GIT_CONFIG_NOSYSTEM=1 timeout 3000 claude -p "$(cat "$dir/request.md")" \
         --plugin-dir "$ROOT" --setting-sources project \
         --permission-mode acceptEdits \
         --allowedTools Bash Read Write Edit Glob Grep Skill Agent TodoWrite \
-        --disallowedTools "Bash(git push:*)" "Bash(gh:*)" WebFetch WebSearch \
+        --disallowedTools "Bash(git push:*)" "Bash(git config --global:*)" "Bash(gh:*)" WebFetch WebSearch \
         --model "$model" --max-budget-usd "$budget" \
         --output-format stream-json --verbose ) > "$OUT/$id/transcript.jsonl" 2> "$OUT/$id/stderr.log"
     echo $(( $(date +%s) - start )) > "$OUT/$id/seconds"
