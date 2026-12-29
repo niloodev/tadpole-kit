@@ -1,6 +1,6 @@
 # 00. Index
 
-This page maps the handbook: what each chapter covers, which order to read them in, and which chapters and templates each bootstrap phase uses.
+This page maps the handbook: what each chapter covers, which order to read them in, and where each bootstrap phase is written.
 
 ## Contents
 
@@ -58,7 +58,7 @@ To point an agent at this repo, say something like: "Read `AGENTS.md` in this re
 
 1. `AGENTS.md` at the repo root (the router).
 2. [02. Bootstrap playbook](02-bootstrap-playbook.md), or the executable version in `../src/skills/bootstrap-project/SKILL.md`.
-3. For each phase, open only the chapters listed for it in the [phase matrix](#phase-matrix).
+3. For each phase, read only the sections its **Read** line names.
 4. Copy templates, fill the placeholders, and run the [bootstrap checklist](../checklists/bootstrap.md).
 
 ### Agent, working in a project that is already bootstrapped

@@ -44,7 +44,8 @@ Sizes: **S** solo tool, script, library or CLI; **M** product with users; **L** 
 - [ ] Every check is green; `tools/verify.sh` reports no FAIL
 - [ ] README and license reflect what the user chose and what exists today
 - [ ] `.tadpole-kit.stamp` is sealed and committed
-- [ ] (new) One commit on `main`: `chore: bootstrap repository`. Retrofit: small commits on a branch, none on the main branch
-- [ ] The checks pass on a clean clone of that commit
+- [ ] (new) One commit on `main`: `chore: bootstrap repository`
+- [ ] Retrofit: small commits on one branch, none on the main branch; no existing file changed without a yes
+- [ ] After the commit: the checks pass on a clean clone of it
 - [ ] Nothing was pushed and no remote was created without a yes; if published, CI is green
 - [ ] The final report lists what needs the user

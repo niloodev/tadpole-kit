@@ -29,7 +29,7 @@ Work layer by layer. **Each layer's tests pass before moving to the next.**
 9. **Docs**, in the same change: a `docs/DECISIONS.md` entry if a choice was made, a `CHANGELOG.md` line in user terms, and where the project has them `docs/API.md`, the concept doc and the roadmap status.
 10. Run the `verify` skill.
 11. (if a design critic) Run its critique on the changed screens, fix clear findings, list the rest, and run `verify` again if anything changed.
-12. Run the `review-change` skill.
+12. Review, one of two ways. Inside a roadmap stage: stop, ask the owner to validate, and when they are happy they run `/close-stage N`, which reviews, records and commits the whole stage. Outside a stage: run the `review-change` skill.
 13. **Commit only after the owner approves.** One logical change per commit.
 
 ## Never
@@ -40,7 +40,7 @@ Work layer by layer. **Each layer's tests pass before moving to the next.**
 
 ## Output
 
-What changed in user terms, the tests added per layer, and the reports of `verify` and `review-change`.
+What changed in user terms, the tests added per layer, and the report of `verify` (and of `review-change`, when it ran).
 
 ## Next
 

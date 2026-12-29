@@ -42,7 +42,7 @@ Which documents a project has, what each one holds, who reads it, and how big it
 | `docs/ARCH.md` | Layers, dependency rule, unit anatomy, DoD, anti-patterns, slots | Both | [ARCH.md](../templates/docs/ARCH.md) |
 | `docs/RULES.md` | Terse code and writing rules | Agents | [RULES.md](../templates/docs/RULES.md) |
 | `docs/DESIGN.md` | Tokens, recipes, a11y, skeletons, design file map | Both | [DESIGN.md](../templates/docs/DESIGN.md) |
-| `docs/DOMAIN.md` | `## Scope` (pitch, roles, features, out of scope), domain rules, state machines, invariants | Both | [DOMAIN.md](../templates/docs/DOMAIN.md) |
+| `docs/DOMAIN.md` | `## Scope` (roles, features, out of scope), domain rules, state machines, invariants | Both | [DOMAIN.md](../templates/docs/DOMAIN.md) |
 | `docs/API.md` | Routes, tools and events with minimum role | Both | [API.md](../templates/docs/API.md) |
 | `docs/SECURITY.md` | Controls, known accepted risks, change checklist | Both | [SECURITY.md](../templates/docs/SECURITY.md) |
 | `docs/DEPLOY.md` | Dev, prod, env table, backup, scaling | Humans, agents on trigger | [DEPLOY.md](../templates/docs/DEPLOY.md) |
@@ -101,7 +101,7 @@ Holds the rules that do not come from engineering:
 - State machines with entry requirements per state.
 - Value invariants (e.g. `authorized >= released >= committed >= paid`).
 - External requirements (regulations, required fields mapped to columns).
-- `## Scope`: pitch, roles, features, out of scope. **Scope always lives here**, never in a separate scope file.
+- `## Scope`: roles, features, out of scope (the pitch lives in the root agent file and the README). **Scope always lives here**, never in a separate scope file.
 
 A domain reviewer checks the diff against this doc ([07](07-review-agents.md)).
 

@@ -34,6 +34,7 @@ CODE_LANGUAGE	answer	Language of identifiers and commits
 CODE_PATH	local	docs/DOMAIN.md
 CODE_PATHS	decision	Paths of the code of that area
 COMMAND	local	docs/API.md
+COMMIT_RULE	answer	The commit rule from the interview as one sentence, e.g. "Ask before each commit. No agent co-author line."
 CONDITION	local	docs/module-SUMMARY.md
 CONTEXT_FILES	local	claude/skills/_skill-template/SKILL.md
 CONTRACT_SOURCE	decision	The contract source of truth, e.g. the OpenAPI file or the schema package

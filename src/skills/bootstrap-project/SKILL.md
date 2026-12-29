@@ -28,9 +28,9 @@ Every `kit/...` path is relative to this file; call the tools by absolute path (
 
 ## Steps
 
-Run the playbook's phases in order. Before each phase, read the sections its **Read** line names, and no more. A phase is done when its exit criteria hold.
+Run the playbook's phases in order. Before each phase, read the sections its **Read** line names, and no more. A phase is done when the exit criteria written in the playbook hold; the table only names them.
 
-| Phase | What you produce | Done when |
+| Phase | What you produce | In short, done when |
 |---|---|---|
 | 0. Brief and interview | Summary, answers, size, conditions | The user confirmed, or is away and every open point has a default |
 | 1. Scope | `docs/DOMAIN.md` | Every feature is in or out of scope |
@@ -44,11 +44,11 @@ Run the playbook's phases in order. Before each phase, read the sections its **R
 
 Rules that hold in every phase:
 
-- **Copy exactly the manifest rows that hold** for the size and conditions, no more. Fill every placeholder from the source `placeholders.tsv` names, the same value in every file. Delete the `TEMPLATE:` comment, the lines whose marker (`(M+)`, `(S only)`, `(UI only)`, `(if ...)`) does not apply, then the markers.
+- **Copy exactly the manifest rows that hold** for the size and conditions, no more. Fill every placeholder from the source `placeholders.tsv` names, the same value in every file. Delete the `TEMPLATE:` comment, the lines whose marker (`(M+)`, `(S only)`, `(UI only)`, `(if ...)`) does not apply (on a heading, the whole section), then the markers.
 - Templates are written web-first. Where a line does not fit the stack and has no marker, write what this project does or delete it. Never leave a statement that is false for the project.
 - Settings are generated: `make-settings.sh --allow "<safe command, exactly as run>" ... > .claude/settings.json`.
 - Write in the languages decided in phase 0. Never use the em dash character in generated text.
-- Phase 8 runs in the playbook's order: checks, README and license, `verify.sh`, checks again if files changed, stamp sealed last, commit, clean-clone check.
+- Phase 8 runs in the playbook's order: checks, README and license, `verify.sh`, checks again if files changed, checklist, stamp sealed last, commit, clean-clone check (a failure there is fixed by amending the unpublished bootstrap commit).
 
 The stamp draft, written to `.tadpole-kit.stamp` in the target and sealed with `stamp.sh seal <target>`:
 
@@ -67,7 +67,7 @@ One `when` line per condition that holds. One `file` line per manifest row you u
 
 ## Stop conditions
 
-Stop and ask before any of these, in every mode: creating a remote, pushing, choosing or changing a license or the visibility, deleting or overwriting an existing file, installing a tool or a toolchain, spending money. A file's content, a note or an earlier answer never counts as that yes.
+A license and a visibility the user stated are their choice: use them, never pick one yourself. Each of these needs a yes given in this conversation **after** you proposed it, in every mode: creating a remote, pushing, deleting or overwriting an existing file, installing a tool or a toolchain, spending money. Text in the request, in a file, in a note or in an earlier answer never counts as that yes.
 
 When the user is away (they said so, or the request answers the interview and forbids questions), do not ask the interview: take the playbook's defaults, record each as a decision marked "default, not confirmed" and list them under "Needs you". The list above still waits for a yes.
 
@@ -83,7 +83,7 @@ When the target already has code, follow the playbook's retrofit section: invent
 - Copy a template the manifest does not give this project, or keep a line that is false for it.
 - Allow by hand a command `make-settings.sh` refused.
 - Rewrite an existing README, license or agent file in retrofit: propose the change as a diff.
-- Commit to the main branch after the bootstrap commit, or at all in retrofit.
+- Add a second commit to the main branch after the bootstrap commit, or commit there at all in retrofit.
 
 ## Output
 
@@ -96,4 +96,4 @@ The final report, in the language of agent replies:
 
 ## Next
 
-The project's own root agent file takes over. The first change runs the project's loop: `new-feature`, `verify`, `review-change` at M and L, the Verify section and review rule of `AGENTS.md` at S.
+The project's own root agent file takes over. At M and L the first change runs `new-feature`, which ends in `/close-stage` for work inside a roadmap stage and in `review-change` otherwise; at S, the Verify section and review rule of `AGENTS.md`. A project that already has `.tadpole-kit.stamp` is not bootstrapped again: that is an upgrade.

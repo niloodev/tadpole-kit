@@ -3,7 +3,7 @@
 
 Every product or architecture decision goes here with its date and reason.
 To change a decision, add a new entry that supersedes the old one; never delete history.
-Cite decisions as "decision #N" in code, docs, CHANGELOG and `.env.example`.
+Cite decisions as "decision #N" wherever they explain something: code, docs, the changelog.
 
 | # | Date | Decision | Reason |
 |---|---|---|---|

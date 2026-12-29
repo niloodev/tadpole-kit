@@ -2,7 +2,8 @@
 # Checks a project that tadpole-kit bootstrapped or upgraded. Writes nothing.
 #   bash verify.sh [target-dir] [base-ref]
 # target-dir defaults to the current directory. With base-ref (retrofit of a git repository), only files
-# added since that commit are judged, so text that was already in the project is left alone.
+# added since that commit (committed, staged or untracked) are judged, so text that was already in the
+# project is left alone.
 # Prints a table: Step | Result | Note. Exit 1 if any step is FAIL, 0 otherwise (WARN does not fail).
 # Runs on bash 3.2 (macOS) and Git Bash. Needs no jq: JSON is parsed with python3, jq or node, whichever
 # exists; with none of them the Settings step reports WARN.
@@ -31,7 +32,7 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 && in_git=1
 # added since base-ref, or a plain walk when the target is not a git repository.
 candidates() {
   if [ "$in_git" -eq 1 ] && [ -n "$BASE" ]; then
-    git -c core.quotePath=false diff --name-only --diff-filter=A "$BASE" HEAD 2>/dev/null
+    git -c core.quotePath=false diff --name-only --diff-filter=A --cached "$BASE" 2>/dev/null
     git -c core.quotePath=false ls-files --others --exclude-standard 2>/dev/null
   elif [ "$in_git" -eq 1 ]; then
     git -c core.quotePath=false ls-files --cached --others --exclude-standard 2>/dev/null

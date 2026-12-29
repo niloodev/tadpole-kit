@@ -139,6 +139,9 @@ expect_clean "retrofit: text that was already there is not judged" "$base"
 printf 'New {{PROJECT_NAME}}\n' >> "$P/docs/DECISIONS.md"
 run "$P" "$base"; ok=1; [ "$rc" -eq 1 ] || ok=0; printf '%s\n' "$out" | grep -q '^| Placeholders | FAIL |' || ok=0
 report "retrofit: a file added since the base is judged" "$ok"
+( cd "$P" && git add -A ) >/dev/null 2>&1
+run "$P" "$base"; ok=1; [ "$rc" -eq 1 ] || ok=0; printf '%s\n' "$out" | grep -q '^| Placeholders | FAIL |' || ok=0
+report "retrofit: a staged new file is judged too" "$ok"
 
 # Bad invocations.
 run "$WORK/nowhere"; ok=1; [ "$rc" -eq 1 ] || ok=0; report "missing target exits 1" "$ok"
