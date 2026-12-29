@@ -55,6 +55,10 @@ After each change, run the `quality-reviewer` agent on the diff. Fix confirmed f
 (UI only, if a design critic) Before showing a UI change to the user, run `/{{DESIGN_CRITIC}} critique` and `audit`; fix clear findings.
 (if the project uses PRs) Before any push that opens or updates a PR, re-read the whole branch diff against `{{MAIN_BRANCH}}` as a strict reviewer would (names, casts, duplicated rules, untested branches), show the findings and fix only the approved ones. Docs-only PR: may skip, say so.
 
+## Next (S only)
+
+- {{NEXT_STEP}}
+
 ## Workflow per stage (M+)
 
 1. Implement the stage scope with lint, typecheck, tests and build green.

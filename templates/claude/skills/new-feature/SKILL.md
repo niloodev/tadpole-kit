@@ -1,25 +1,47 @@
 ---
 name: new-feature
-description: End-to-end checklist for adding a feature layer by layer, from data model to clients and docs. Use when implementing any new capability (e.g. "add X", "let <role> do Y", "new endpoint/screen/command for Z").
+description: Adds a feature layer by layer, from the data model to docs, with tests at each layer, then verify and review. Use when implementing a new capability or changing behavior ("add X", "let <role> do Y", "support Z"). Do not use for docs-only edits, dependency bumps or a bug fix that changes no behavior on purpose.
 ---
-<!-- TEMPLATE: project skill. Target: .claude/skills/new-feature/SKILL.md. Rename layers to match the project (drop the ones that do not exist). Delete this comment. See handbook/08-skills.md. -->
+<!-- TEMPLATE: project skill. Target: .claude/skills/new-feature/SKILL.md. Rename the layers to the ones in docs/ARCH.md, delete the steps whose marker does not apply, then the markers and this comment. See handbook/08-skills.md. -->
 # New feature
 
-Before starting, read `AGENTS.md`, `docs/DOMAIN.md` and the concept docs of the areas involved.
-If the feature is listed as out of scope, or contradicts `docs/DECISIONS.md`, **stop and ask**.
+## Read first
+
+`AGENTS.md` and the `## Scope` section of `docs/DOMAIN.md`.
+(L, or M with 4+ areas) The concept docs of the areas involved.
+
+## Stop conditions
+
+Stop and ask if the feature is listed as out of scope, contradicts `docs/DECISIONS.md`, or needs a decision nobody made (a new dependency, a new permission, a change of contract).
+
+## Steps
 
 Work layer by layer. **Each layer's tests pass before moving to the next.**
 
-1. **Contract / data model**: schema in `{{SHARED_DIR}}` (single source of truth), migration with `{{MIGRATE_CMD}}`.
-2. **Service / model**: business rules and unit tests, including role restrictions and edge cases.
-3. **Controller**: validate input with the schema, return the envelope, add error codes to the catalog.
-4. **Entry** (route, command, tool, event): thin; declare the min role; integration tests for happy path, validation error, allowed role, role below denied.
-5. **Parity**: if exposed through a second channel (e.g. MCP, socket, CLI), reuse the same service and assert parity.
-6. **Generated clients**: `{{GENERATE_CMD}}`; commit the generated files; never edit them by hand.
-7. **UI**: units following the anatomy in `docs/ARCH.md` (view, hook, types, skeleton, test); all states (empty, loading, error, offline).
-8. **Docs**: concept doc (widen `paths:` if new files), `docs/API.md` and ARCH permission table, `docs/DECISIONS.md` entry, `CHANGELOG.md` line, roadmap status.
-9. **Verify**: run the `verify` skill.
-10. **(UI, if a design critic is installed) Design critique**: run its critique and audit on the changed screens, fix clear findings, list the rest for the owner, re-run `verify` if anything changed.
-11. **Review and approval**: run the `review-change` skill.
-12. **Commit** only after approval, one logical change per commit.
-13. **Before a PR**: run the `pr-review` skill on the whole branch. Push or open the PR only when the owner asks.
+1. **Data and contract**: the types or schema this feature needs, in `{{SHARED_DIR}}`, as the single source of truth.
+2. (if a database) **Migration**: `{{MIGRATE_CMD}}`.
+3. **Rules**: the business rules in the service layer, with unit tests for the rules and their edge cases.
+4. (if roles) **Permissions**: who may do it, enforced in the service layer, with a test for an allowed role and one for the role below.
+5. **Entry** (route, command, handler, event): thin; it parses input and delegates. Tests for the happy path and for invalid input.
+6. (if it exposes an interface twice) **Parity**: the second channel reuses the same service; assert the same input gives the same result.
+7. (if contracts/generated code) **Generated code**: `{{GENERATE_CMD}}`; commit the result; never edit it by hand.
+8. (UI only) **UI**: units following `docs/ARCH.md`; every state designed (empty, loading, error).
+9. **Docs**, in the same change: a `docs/DECISIONS.md` entry if a choice was made, a `CHANGELOG.md` line in user terms, and where the project has them `docs/API.md`, the concept doc and the roadmap status.
+10. Run the `verify` skill.
+11. (if a design critic) Run its critique on the changed screens, fix clear findings, list the rest, and run `verify` again if anything changed.
+12. Run the `review-change` skill.
+13. **Commit only after the owner approves.** One logical change per commit.
+
+## Never
+
+- Put a business rule in an entry or a client.
+- Edit generated code by hand.
+- Commit before approval, or mix a refactor into the feature commit.
+
+## Output
+
+What changed in user terms, the tests added per layer, and the reports of `verify` and `review-change`.
+
+## Next
+
+Before a push that opens or updates a pull request: the `pr-review` skill, on the whole branch.

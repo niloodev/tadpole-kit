@@ -130,6 +130,8 @@ NEAR_MISS_CASES	local	claude/skills/_skill-template/SKILL.md
 NEVER_ITEM	local	claude/skills/_skill-template/SKILL.md
 NEW	local	docs/adr.md
 NEW_DECISION	local	docs/DECISIONS.md
+NEXT_SKILL	local	claude/skills/_skill-template/SKILL.md
+NEXT_STEP	decision	One line per stage drafted in phase 1, for a project without a roadmap
 NNNN	local	docs/adr.md
 NODE_ID	local	docs/DESIGN.md, docs/concept.md
 NONE_OR_LIST	local	docs/module-SUMMARY.md
@@ -208,6 +210,7 @@ STEP_1_TITLE	local	claude/skills/_skill-template/SKILL.md
 STEP_2	local	docs/DEPLOY.md
 STEP_2_INSTRUCTIONS	local	claude/skills/_skill-template/SKILL.md
 STEP_2_TITLE	local	claude/skills/_skill-template/SKILL.md
+STOP_CONDITION	local	claude/skills/_skill-template/SKILL.md
 TARGET	local	docs/adr.md
 TECH_1	local	root/README.md
 TECH_1_URL	local	root/README.md

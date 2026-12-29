@@ -67,17 +67,19 @@ The project's own root agent file takes over. Come back here only for a specific
 
 ## Phase matrix
 
-| Phase | Goal | Chapters | Templates |
-|---|---|---|---|
-| 0. Brief | Understand the product and pick the harness size (S, M, L) | [02](02-bootstrap-playbook.md#phase-0-brief-and-interview), [01](01-principles.md) | none |
-| 1. Scope | `## Scope` in DOMAIN.md: in scope and out of scope | [02](02-bootstrap-playbook.md#phase-1-scope-and-out-of-scope), [05](05-documentation-system.md) | [DOMAIN.md](../templates/docs/DOMAIN.md) |
-| 2. Decisions | Seed the decision log | [05](05-documentation-system.md#decision-log) | [DECISIONS.md](../templates/docs/DECISIONS.md), [adr.md](../templates/docs/adr.md) |
-| 3. Architecture | Adapt the stack-agnostic architecture | [03](03-architecture.md) | [ARCH.md](../templates/docs/ARCH.md), [RULES.md](../templates/docs/RULES.md) |
-| 4. Skeleton and tooling | Repo, lint, format, tests, Docker, CI | [09](09-development-workflow.md), [10](10-quality-and-testing.md), [11](11-security-baseline.md) | [root/](../templates/root/AGENTS.template.md), [ci.yml](../templates/github/workflows/ci.yml) |
-| 5. Agent harness | Agent files, settings, hooks, reviewers, skills | [06](06-agent-harness.md), [07](07-review-agents.md), [08](08-skills.md), [04](04-context-engineering.md) | [claude/](../templates/claude/hooks/format.sh), [make-settings.sh](../tools/make-settings.sh), [manifest](../templates/manifest.tsv) |
-| 6. Docs set | The minimum doc set for the project's size | [05](05-documentation-system.md), [04](04-context-engineering.md), [12](12-design-system.md) | [docs/](../templates/docs/ARCH.md) |
-| 7. Roadmap | Milestones with acceptance criteria | [05](05-documentation-system.md#roadmap), [09](09-development-workflow.md) | [ROADMAP.md](../templates/docs/ROADMAP.md) |
-| 8. First commit | Verify, commit, publish | [09](09-development-workflow.md), [13](13-writing-and-presentation.md) | [README.md](../templates/root/README.md), [LICENSE-MIT](../templates/root/LICENSE-MIT) |
+What to read in each phase is written once, on the **Read** line of that phase in the playbook. Which template files a project gets is [templates/manifest.tsv](../templates/manifest.tsv).
+
+| Phase | Goal | Playbook section |
+|---|---|---|
+| 0. Brief | Understand the product; pick the size and settle the conditions | [Phase 0](02-bootstrap-playbook.md#phase-0-brief-and-interview) |
+| 1. Scope | In scope and out of scope, in `docs/DOMAIN.md` | [Phase 1](02-bootstrap-playbook.md#phase-1-scope-and-out-of-scope) |
+| 2. Decisions | Seed the decision log | [Phase 2](02-bootstrap-playbook.md#phase-2-seed-the-decision-log) |
+| 3. Architecture | Adapt the stack-agnostic architecture | [Phase 3](02-bootstrap-playbook.md#phase-3-adapt-the-architecture) |
+| 4. Skeleton and tooling | Repository, toolchain, entry point, CI | [Phase 4](02-bootstrap-playbook.md#phase-4-repository-skeleton-and-tooling) |
+| 5. Agent harness | Agent files, settings, hooks, reviewers, skills | [Phase 5](02-bootstrap-playbook.md#phase-5-agent-harness) |
+| 6. Docs | The docs the manifest gives the project | [Phase 6](02-bootstrap-playbook.md#phase-6-documentation-set) |
+| 7. Roadmap | Stages with acceptance criteria | [Phase 7](02-bootstrap-playbook.md#phase-7-roadmap) |
+| 8. First commit | Verify, stamp, commit, publish | [Phase 8](02-bootstrap-playbook.md#phase-8-verify-first-commit-publish) |
 
 ## Repository layout
 

@@ -21,10 +21,12 @@ This is the step-by-step procedure an agent (or a person) follows to start a pro
 ## How to run this playbook
 
 - Run the phases **in order**. Each phase has exit criteria; do not start the next phase until they hold.
+- Each phase names what to **read**: those sections, not whole chapters.
 - **Stop and ask** when the brief is ambiguous. Phase 0 is the only phase with a long conversation, and the rest should need few questions.
+- **When the user is not there to answer** (they said so, or the request answers the interview and forbids questions): do not ask. Take the default the interview table names, or the reading that changes least, record it as a decision marked "default, not confirmed", and list every one of them under "Needs you" in the final report. What needs a yes still waits for one: a remote, a push, a license, overwriting or deleting a file, installing a tool, spending money.
 - Every phase produces **files**, not just decisions in chat. A decision that lives only in a conversation is lost.
-- When a phase points to a template, copy it, replace every `{{PLACEHOLDER}}`, and delete sections that do not apply. An empty section is worse than a missing one.
-- The executable version of this playbook is the skill at [`src/skills/bootstrap-project/SKILL.md`](../src/skills/bootstrap-project/SKILL.md). The [bootstrap checklist](../checklists/bootstrap.md) is the one-page gate.
+- [`templates/manifest.tsv`](../templates/manifest.tsv) says which template files this project gets, and [`templates/placeholders.tsv`](../templates/placeholders.tsv) where each placeholder value comes from. Copy a template, fill every placeholder, delete the lines whose marker does not apply and then the markers. An empty section is worse than a missing one.
+- This chapter is the one place the procedure is written. The skill at [`src/skills/bootstrap-project/SKILL.md`](../src/skills/bootstrap-project/SKILL.md) executes it, and the [bootstrap checklist](../checklists/bootstrap.md) is the one-page gate at the end.
 
 ```
 0 Brief -> 1 Scope -> 2 Decisions -> 3 Architecture -> 4 Skeleton -> 5 Harness -> 6 Docs -> 7 Roadmap -> 8 Commit
@@ -63,57 +65,59 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
 
 ## Phase 0. Brief and interview
 
-**Goal:** understand what is being built, for whom, and under which constraints, well enough to write the scope.
+**Goal:** understand what is being built, for whom, and under which constraints, well enough to write the scope and to settle the manifest conditions.
 
-**Inputs:** the user's brief (a message, a doc, a Figma link, an existing repo).
+**Read:** [01. Principles](01-principles.md) (the list at the top) and the [sizing table](#sizing-minimal-vs-full-harness).
 
 **Steps:**
 
-1. Read everything the user provided. Summarize it back in 5-10 bullets.
-2. Ask the questions below that the brief does not already answer. Group them; ask once, not one at a time.
-3. Propose a stack if the user left it open. Give one recommendation with a short reason per choice, not a survey.
-4. Pick the harness size (**S**, **M** or **L**) from the [sizing table](#sizing-minimal-vs-full-harness). It is recorded as a decision in Phase 2.
+1. Read everything the user provided (a message, a doc, a design link, an existing repository). Summarize it back in 5-10 bullets.
+2. Ask the questions below that the brief does not already answer, in **one** message, each with the default you would take.
+3. Propose a stack if the user left it open: one recommendation with a short reason per choice, not a survey.
+4. Recommend the harness size (**S**, **M** or **L**) from the [sizing table](#sizing-minimal-vs-full-harness).
+5. Settle the conditions of the manifest from the answers (last column).
 
-**Interview questions:**
+| # | Topic | Question | Default when not answered | Settles |
+|---|---|---|---|---|
+| 1 | Product | What is it, in one sentence? What problem does it solve? | None: ask | The pitch |
+| 2 | Users and roles | Who uses it? Which roles exist and what may each do? | One user, no roles | Roles in DOMAIN; `rules` when permissions depend on role or ownership |
+| 3 | Platform and shape | Web, mobile, desktop, CLI, API, library? Which systems? One app or several packages? Is there a user interface? | From the brief | `ui`, `workspace` |
+| 4 | Stack | Hard constraints, or should the agent propose? | Propose one | Technology slots |
+| 5 | Services and env | Does it run a database or another service locally? Does it read environment variables? | No to both | `services`, `env` |
+| 6 | Budgets and scale | Performance, cost or size targets? The realistic worst case (records, users, file sizes)? | None | `budgets` |
+| 7 | Language policy | Language of code and commits, of docs, of UI text, of agent replies? | English for all four | RULES |
+| 8 | Data and trust | Personal data, payments, secrets, the network, input from people other than the one running it? Laws or contracts that apply? | None | `sensitive`, `rules` |
+| 9 | Accessibility (UI) | Target level? Specific audiences? | WCAG 2.2 AA | Accessibility reviewer |
+| 10 | Deploy and distribution | Where does it run? How do other people get it? Does it ship binaries? Does it expose an interface other programs call? | Runs only on the developer's machine | `deployed`, `binaries`, `interface` |
+| 11 | Repository | Name, host, visibility, license, author handle, name and URL, main branch | GitHub, private, no license until the user picks one, `main`, author URL from the host profile | `github`, `mit` |
+| 12 | Change flow | Do changes land through pull requests? Who approves? Ask before each commit? An agent co-author line in commits? | Pull requests only with more than one person; ask before each commit; no co-author line | `prs`, commit rules |
+| 13 | Design source (UI) | Figma, a prototype, a written brief, or "the agent designs"? A design critic skill before human validation? | The agent designs; no critic | DESIGN, design critic |
+| 14 | Integrations | External APIs, official data sources, auth providers? | None | Env vars, integration notes |
+| 15 | Out of scope | What should explicitly not be built now? | Propose a list | DOMAIN |
+| 16 | Size and autonomy | S, M or L? Will agents work on their own for long stretches? Is documentation a deliverable? | From the sizing table; no; no | Size, `autonomous`, `gate`, `docs-heavy` |
 
-| # | Topic | Question | Why it matters |
-|---|---|---|---|
-| 1 | Product | What is it, in one sentence? What problem does it solve? | Becomes the pitch in README and AGENTS.md |
-| 2 | Users and roles | Who uses it? Which roles exist and what can each do? | Drives the permission model and the role hierarchy |
-| 3 | Platforms | Web, mobile, desktop, CLI, API, MCP server? Which OSes? | Shapes the layout (single app vs monorepo) |
-| 4 | Stack | Hard constraints (language, framework, hosting)? Or should the agent propose? | Fills the technology slot table |
-| 5 | Budgets | Any performance, cost or size targets? (RAM, p95, bundle, monthly cost) | Becomes the Goal / Target / Measured table |
-| 6 | Language policy | Language of code identifiers, UI text, docs, commits, agent replies? | Goes into RULES.md and AGENTS.md |
-| 7 | Data sensitivity | Personal data? Payments? Health? Public records? Legal requirements? | Sets the security baseline and the need for a domain reviewer |
-| 8 | Accessibility | Target level (WCAG 2.2 AA is the default)? Specific audiences (older users, low vision)? | Sets a11y tests and the a11y reviewer |
-| 9 | Deploy target | Where does it run? (VPS + Docker, serverless, app stores, desktop installer) | Shapes DEPLOY.md, Docker and release workflow |
-| 10 | Visibility and license | Public or private repo? License? | LICENSE file, README author block, CI permissions |
-| 11 | Design source | Figma, a prototype, a written brief, or "agent designs"? With UI: use a design critic skill (e.g. Impeccable) before human validation? | Decides whether a design-first phase is needed and whether the stage loop has a design critique step ([12](12-design-system.md)) |
-| 12 | Integrations | External APIs, official data sources, auth providers? | Becomes `docs/integrations/` and env vars |
-| 13 | Out of scope | What should explicitly NOT be built now? | Seeds the out-of-scope list |
-| 14 | Review process | Who approves changes? Should the agent ask for approval before each commit? | Shapes the stage loop and the `review-change` skill |
+Never decide alone: repository visibility, the license, a remote. Suggest MIT; for other licenses point to https://choosealicense.com.
 
-**Outputs:** a confirmed brief (in chat, written to files in Phase 1). Harness size chosen.
+**Outputs:** a confirmed brief, the size and the conditions. They are written to files in phases 1 and 2.
 
-**Exit criteria:** the user confirmed the summary; every question is answered or deliberately deferred.
+**Exit criteria:** the user confirmed the summary, or is not there and every open point has a default; every question is answered or deliberately deferred.
 
 ## Phase 1. Scope and out-of-scope
 
 **Goal:** write down what will be built and what will not.
 
-**Inputs:** the confirmed brief.
+**Read:** [05, DOMAIN](05-documentation-system.md#domain).
 
 **Steps:**
 
-1. Open `docs/DOMAIN.md` from the template. Scope always lives in its `## Scope` section. Write the product pitch (one sentence) and status line there.
-2. List roles with a hierarchy if one applies (e.g. `STUDENT < PROFESSOR < ADMIN`). Every route or tool will later declare a minimum role.
-3. List features grouped by role or area. Keep each to one line.
+1. Create `docs/DOMAIN.md` from the template. Its `## Scope` section holds the roles, the features and what is out of scope. The pitch and the status line go to the root agent file and the README, not here.
+2. List roles, with the hierarchy if one applies (e.g. `STUDENT < PROFESSOR < ADMIN`). A project with one user has no roles: delete the table.
+3. List features grouped by role or area, one line each. A **feature area** is a group of features with its own data and rules that would get its own folder; count them (4 or more at size M is the `areas` condition).
 4. Write the **out-of-scope** list with the guard sentence: "Do not build these without a recorded decision."
-5. If the domain has rules (legal requirements, state machines, value invariants), write them in `docs/DOMAIN.md`.
+5. Write the domain rules, glossary and invariants only if the domain has them. Delete the sections it does not.
+6. Draft the stages: at M and L for the roadmap of phase 7, at S for the Next list of the root agent file.
 
-**Outputs:** `docs/DOMAIN.md` with a `## Scope` section (pitch, roles, features, out of scope) plus domain rules; the pitch and out-of-scope list ready for AGENTS.md.
-
-**Templates:** [DOMAIN.md](../templates/docs/DOMAIN.md).
+**Outputs:** `docs/DOMAIN.md`; the pitch, status line and stages ready for later phases.
 
 **Exit criteria:** every feature is in scope or out of scope; nothing is "maybe".
 
@@ -121,171 +125,190 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
 
 **Goal:** record the decisions already made so nobody re-argues them later.
 
+**Read:** [05, Decision log](05-documentation-system.md#decision-log).
+
 **Steps:**
 
-1. Create `docs/DECISIONS.md` as one numbered table: `| # | Date | Decision | Reason |`.
-2. Add the decisions from Phases 0 and 1. Typical first entries:
-   - Stack choices (one entry per slot), each with a reason.
-   - Harness size (S, M or L) and the reviewer lenses it implies.
+1. Create `docs/DECISIONS.md` from the template: one numbered table, `| # | Date | Decision | Reason |`.
+2. Seed it. Each line is one entry, when it applies:
+   - Harness size, and the manifest conditions that hold.
+   - Each stack slot, with its reason.
+   - Repository layout (single app or workspace) and the architecture shape.
+   - Contract source; persistence.
+   - Hosting or distribution.
+   - License and visibility.
    - Language policy.
-   - Repo layout (single app vs monorepo, workspace tool).
-   - Accessibility target.
-   - Hosting and deploy model.
-3. For decisions that need measurement (performance budgets, a library chosen after a benchmark), create an ADR file from [adr.md](../templates/docs/adr.md) and link it from the table.
+   - Accessibility target (UI).
+   - Change flow: pull requests, who approves, the commit rule, the co-author line.
+   - Design critic, if one was chosen.
+   - Every default taken without the user's confirmation, marked as such.
+3. Create an ADR file from [adr.md](../templates/docs/adr.md) only for a decision that needs a measurement or a risk table (the `measured` condition): a library chosen after a benchmark, a budget with an exception. A budget on its own is a row of the budgets table in `docs/ARCH.md`.
 
 **Outputs:** `docs/DECISIONS.md`, optional `docs/adr/0001-*.md`.
-
-**Templates:** [DECISIONS.md](../templates/docs/DECISIONS.md), [adr.md](../templates/docs/adr.md).
 
 **Exit criteria:** every stack slot has a decision with a reason.
 
 ## Phase 3. Adapt the architecture
 
-**Goal:** turn the stack-agnostic architecture into this project's `ARCH.md`.
+**Goal:** turn the stack-agnostic architecture into this project's `ARCH.md` and `RULES.md`.
+
+**Read:** [03](03-architecture.md): the [invariants](03-architecture.md#the-12-invariants), [layers](03-architecture.md#layers-and-the-dependency-rule), [enforcement](03-architecture.md#enforcement) and the part of [Adapting to other shapes](03-architecture.md#adapting-to-other-shapes) that matches; the UI sections only for a project with a user interface. [13, writing rules](13-writing-and-presentation.md#2-writing-rules-for-generated-text).
 
 **Steps:**
 
-1. Read [03. Architecture](03-architecture.md).
-2. Copy [ARCH.md](../templates/docs/ARCH.md). Fill in:
-   - The layer diagram with real folder names.
-   - The dependency rule, and how it is enforced (linter config, compiler setting, grep check).
-   - The unit anatomy table with this stack's file suffixes.
-   - The result envelope and error catalog format.
-   - The contract strategy (shared schema, OpenAPI, typed events).
-   - The route/tool permission table header (filled as routes appear).
-   - Definition of Done and anti-patterns.
-   - The technology slot table.
-3. If the project is not UI-shaped (API only, CLI, Rust workspace, mobile), use the matching section in [Adapting to other shapes](03-architecture.md#adapting-to-other-shapes).
-4. Copy [RULES.md](../templates/docs/RULES.md): 10-15 terse code rules (comments policy, no `any`, import order, naming, language, writing style).
+1. Copy [ARCH.md](../templates/docs/ARCH.md) and fill it with real folder names: the layers, the dependency rule and how a tool enforces it, how a unit is laid out in this stack, the contract strategy, the Definition of Done, the technology slots. The template is written for a layered web app: where a section does not fit the project (envelope without a transport, composition levels without UI, a permission table without roles), delete it or write what this project does instead. Short is right for size S.
+2. With budgets, fill the budgets table: target next to measured, "not measured yet" at bootstrap.
+3. Copy [RULES.md](../templates/docs/RULES.md): 10 to 15 terse rules in the stack's own idiom. Delete the ones that do not apply.
+4. Pick the boundary enforcement (lint rule, compiler setting, import checker, a test that scans imports) and plan its configuration for phase 4.
 
 **Outputs:** `docs/ARCH.md`, `docs/RULES.md`.
-
-**Templates:** [ARCH.md](../templates/docs/ARCH.md), [RULES.md](../templates/docs/RULES.md).
 
 **Exit criteria:** an agent could create a new unit from ARCH.md alone, without asking where it goes.
 
 ## Phase 4. Repository skeleton and tooling
 
-**Goal:** a repo where `lint`, `format:check`, `typecheck`, `test` and `build` all run green on an empty skeleton.
+**Goal:** a repository where every check runs green on a skeleton.
+
+**Read:** [09, the single entry script](09-development-workflow.md#8-the-single-entry-script) and [CI](09-development-workflow.md#11-ci); [10, test strategy by layer](10-quality-and-testing.md#1-test-strategy-by-layer). With env vars or services: [09, environment variables](09-development-workflow.md#9-environment-variables), [Docker patterns](09-development-workflow.md#10-docker-patterns) and [11, secrets and environment](11-security-baseline.md#5-secrets-and-environment).
 
 **Steps:**
 
-1. `git init -b main`. Add `.editorconfig`, `.gitattributes` (`* text=auto eol=lf`), `.gitignore` (include `.env`, `.claude/settings.local.json`, build output).
-2. Create the folder skeleton from ARCH.md. Use placeholder files only where a tool needs them; do not create empty abstractions.
-3. Set up the toolchain: formatter, linter (with layer rules), type checker, test runner, e2e runner if there is a UI. Pin the runtime version (`.nvmrc`, `rust-toolchain.toml`, `.python-version`, `go.mod`).
-4. Create **one entry point** for every command: root package scripts, a `Makefile`, `justfile` or `scripts/dev.sh`. Agents and humans use the same commands.
-5. If there is a database or service, add `docker-compose.yml` with services bound to `127.0.0.1`, non-default host ports, and profiles for test/e2e.
-6. If the project reads env vars, add `.env.example` with every variable commented, including how to generate secrets, and a fail-fast env schema in the code.
-7. If the repository is hosted on GitHub, add CI from [ci.yml](../templates/github/workflows/ci.yml) with the jobs the [sizing table](#sizing-minimal-vs-full-harness) gives this size, and the other `github/` rows of the manifest that hold.
-8. Add one trivial test per layer so the runners are proven to work.
+1. If the stack has an official generator, run it **first**, while the folder holds nothing it would refuse or overwrite (or run it in a temporary folder and move the result in). A generator may create its own git repository and ignore file: keep one repository and merge the ignore files.
+2. `git init -b main` if there is no repository yet. Add `.editorconfig` and `.gitattributes`, and merge the ignore snippet into `.gitignore`.
+3. Shape the folders as `docs/ARCH.md` says. No empty abstractions: a layer with no code yet gets no placeholder.
+4. Set up the toolchain: formatter, linter with the boundary rule, a type check where the stack has a separate one, the test runner, and the end-to-end configuration if there is a UI.
+   - Pin the runtime version in the stack's own file (`.nvmrc`, `rust-toolchain.toml`, `.python-version`, `go.mod`), to a version already installed. Installing a toolchain needs a yes.
+   - When the generator's versions conflict with the tools the user asked for, keep what the user asked for, pin the version that works, and record it as a decision.
+   - When nothing is installed and nothing may be (a standard-library project), the checks are what the language ships: a compile or syntax check and the built-in test runner. Record that as a decision.
+5. Create **one entry point** for every command (root package scripts, a `Makefile`, a `justfile`, `scripts/dev.sh`, or the stack's own tool) with the verbs lint, test, build, format, format check, run and help; with services also up, down and logs. No prompt when there is no terminal.
+6. With a database or service: `docker-compose.yml` for infrastructure only, bound to `127.0.0.1`, non-default host ports, a profile for tests.
+7. With env vars: `.env.example` with every variable commented, and a schema in the code that fails at start when one is missing.
+8. Hosted on GitHub: CI from [ci.yml](../templates/github/workflows/ci.yml) with the jobs the [sizing table](#sizing-minimal-vs-full-harness) gives this size, and the other `github/` rows of the manifest that hold.
+9. Add one trivial test per layer that has code, so the runners are proven to work.
+10. Run lint, format check, type check, tests and build.
 
-**Outputs:** the skeleton, configs, CI workflow, entry point script, `.env.example` (if env vars).
+**Outputs:** the skeleton, configs, entry point, CI workflow, `.env.example` (if env vars).
 
-**Templates:** [root/](../templates/root/AGENTS.template.md) (editorconfig, gitattributes, gitignore snippet, env.example), [ci.yml](../templates/github/workflows/ci.yml).
-
-**Read:** [09](09-development-workflow.md), [10](10-quality-and-testing.md), [11](11-security-baseline.md).
-
-**Exit criteria:** every check command passes locally; the commands are listed in one place.
+**Exit criteria:** every check passes locally; the commands are listed in one place.
 
 ## Phase 5. Agent harness
 
 **Goal:** the agent files, permissions, hooks, reviewers and skills that make the workflow automatic.
 
+**Read:** [06, agent files](06-agent-harness.md#agent-files-agentsmd-and-claudemd), [settings](06-agent-harness.md#settingsjson-the-allowlist) and, with hooks, [hooks](06-agent-harness.md#hooks); [07, the lens catalog](07-review-agents.md#3-the-lens-catalog) and [enforcement levels](07-review-agents.md#9-enforcement-levels); with a design critic, [08, third-party skills](08-skills.md#15-third-party-skills).
+
 **Steps:**
 
-1. Write `AGENTS.md` from [the template](../templates/root/AGENTS.template.md): pitch, status, "Where things are" table, layout, commands, workflow, hard rules, out-of-scope. Keep it a router.
-2. Write `CLAUDE.md` as `@AGENTS.md` plus `@` imports of the always-loaded core (ARCH, RULES, and DESIGN if there is UI). See [04](04-context-engineering.md).
-3. Generate `.claude/settings.json` with [`tools/make-settings.sh`](../tools/make-settings.sh): one `--allow` per safe verb of the entry point, read-only git always, `--services`, `--format-hook` and `--gate` only when they apply. Never allow a verb that deletes data, migrates, deploys or publishes.
-4. Add hooks:
-   - PostToolUse format hook from [format.sh](../templates/claude/hooks/format.sh): sizes M and L; optional for S. Never blocks.
-   - Stop review gate from [review-gate.sh](../templates/claude/hooks/review-gate.sh): size L always; size M when agents run long autonomous sessions; never for S. The settings tool wires only the hooks you pass to it.
-5. Add the reviewer agents the [manifest](../templates/manifest.tsv) gives this size and these conditions, starting from [security-reviewer.md](../templates/claude/agents/security-reviewer.md) and its siblings. Fill each one's "mandatory context" with this project's docs.
-6. Size M and L: add the skills `new-feature`, `verify`, `review-change` and `pr-review` (start from [new-feature](../templates/claude/skills/new-feature/SKILL.md) and [pr-review](../templates/claude/skills/pr-review/SKILL.md)) and the user-only skill [close-stage](../templates/claude/skills/close-stage/SKILL.md). Size S: skip skills; put a short "Verify" checklist section in AGENTS.md instead (plus the pre-PR rule line if the project uses PRs).
-7. UI projects, if the user chose a design critic in phase 0: ask before installing it (e.g. Impeccable, project scope, pinned version), record the choice in `docs/DECISIONS.md`, fill `{{DESIGN_CRITIC}}` (e.g. `impeccable`) in the `AGENTS.md` workflow and keep the critic line of the gitignore snippet. Without a critic, delete both. See [08](08-skills.md#15-third-party-skills).
-8. Size L: add path-scoped concept docs (Phase 6) and CI e2e.
-9. Write nested `CLAUDE.md` files (3-6 bullets) in each app folder of a monorepo.
+1. Write `AGENTS.md` from [the template](../templates/root/AGENTS.template.md): pitch, status, "Where things are", layout, commands, workflow, project rules. Keep it a router, 60 lines or fewer. Size S keeps the Verify section, the review rule and a Next list in it.
+2. Write `CLAUDE.md` from [its template](../templates/root/CLAUDE.template.md): `@AGENTS.md` plus imports of the always-loaded core (ARCH, RULES, and DESIGN with a UI).
+3. Generate `.claude/settings.json` with [`tools/make-settings.sh`](../tools/make-settings.sh): one `--allow` per safe command written exactly as it is run, `--services`, `--format-hook` and `--gate` only when they apply. A command that forwards free arguments to a shell is not safe to allow. The tool refuses verbs that delete data, migrate, deploy, publish, push or commit; do not add them by hand. An existing settings file is merged by hand.
+4. Install every `claude/` row of the [manifest](../templates/manifest.tsv) that holds for this size and these conditions, and no other:
+   - Hooks: fill the formatter branch of each language the project uses and delete the others; fill reviewers, checks and main branch in the gate.
+   - Reviewers: fill each one's context with the docs this project really has; delete the lines that name a doc or command it does not have.
+   - Skills (M and L): `new-feature`, `verify`, `review-change`, `pr-review` and the user-only `close-stage`.
+5. With a design critic chosen in phase 0: ask before installing it (project scope, pinned version), record it, and fill its name in the workflow of `AGENTS.md`.
+6. Size L: a nested agent file (3-6 bullets) in each app folder.
+7. With the gate installed, run its test ([06](06-agent-harness.md#stop-the-review-gate)) on a throwaway change, then revert it.
+
+A reviewer file written in this session is not registered until the agent restarts. To run one now, launch a general agent told to read `.claude/agents/<name>.md`. No reviewer runs on the bootstrap itself: the first review is of the first change.
 
 **Outputs:** `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `.claude/hooks/*`, `.claude/agents/*`, `.claude/skills/*`.
 
-**Read:** [06](06-agent-harness.md), [07](07-review-agents.md), [08](08-skills.md).
-
-**Exit criteria:** `jq . .claude/settings.json` passes; hook scripts pass `bash -n`. If the Stop gate is installed, its test passes ([06](06-agent-harness.md#stop-the-review-gate)).
+**Exit criteria:** hook scripts pass `bash -n`; the settings file names only hooks that exist. If the gate is installed, its test passes.
 
 ## Phase 6. Documentation set
 
-**Goal:** the minimum set of docs for this project's size, each within its cap.
+**Goal:** the docs the manifest gives this project, each within its cap.
+
+**Read:** the section of [05](05-documentation-system.md#the-catalog) for each doc you write, and the [context budget](04-context-engineering.md#context-budget). For `SECURITY.md`: [11, the SECURITY doc](11-security-baseline.md#13-the-security-doc). For `DESIGN.md`: [12, the DESIGN doc](12-design-system.md#11-the-design-doc). For concept docs: [04](04-context-engineering.md#path-scoped-concept-docs).
 
 **Steps:**
 
-1. Choose docs from the [catalog in 05](05-documentation-system.md#the-catalog) based on the size.
-2. Copy and fill every `docs/` row of [`templates/manifest.tsv`](../templates/manifest.tsv) that holds for this size and these conditions.
-3. For products with several feature areas, create the concept index and the first concept docs with `paths:` frontmatter and `.claude/rules/` symlinks ([04](04-context-engineering.md#path-scoped-concept-docs)).
-4. For workspaces, add a `SUMMARY.md` per package from [module-SUMMARY.md](../templates/docs/module-SUMMARY.md).
-5. Fill the "Where things are" table in AGENTS.md so every doc is reachable.
+1. Copy and fill every `docs/` row of [`templates/manifest.tsv`](../templates/manifest.tsv) that holds for this size and these conditions. The templates for `SECURITY.md` and `DEPLOY.md` assume a served product: for a tool people install, or a static site, keep the headings and write what this project does.
+2. With concept docs: `paths:` frontmatter, a link `.claude/rules/<area>.md -> ../../docs/concepts/<area>.md` each, and a line in the concept index of `AGENTS.md`.
+3. In a workspace, a `SUMMARY.md` per package from [module-SUMMARY.md](../templates/docs/module-SUMMARY.md).
+4. Fill the "Where things are" table in `AGENTS.md` so every doc is reachable.
+5. With integrations: a free-form `docs/integrations/<service>.md` each.
 
-**Outputs:** `docs/*`, `CHANGELOG.md`, `.claude/rules/*` symlinks.
+**Outputs:** `docs/*`, `CHANGELOG.md`, `.claude/rules/*` links.
 
-**Templates:** everything under [templates/docs/](../templates/docs/ARCH.md).
-
-**Exit criteria:** every doc is linked from AGENTS.md; no doc repeats another; measure the always-loaded size ([04](04-context-engineering.md#measuring-context-size)).
+**Exit criteria:** every doc is linked from `AGENTS.md`; no doc repeats another. At M and L, measure the always-loaded size ([04](04-context-engineering.md#measuring-context-size)).
 
 ## Phase 7. Roadmap
 
-**Goal:** a numbered list of milestones, each with acceptance criteria.
+**Goal:** the stages ahead, each with an acceptance criterion.
+
+**Read:** [05, Roadmap](05-documentation-system.md#roadmap).
 
 **Steps:**
 
-1. Copy [ROADMAP.md](../templates/docs/ROADMAP.md) (sizes M and L; optional for S, which may skip this phase).
-2. Milestone 0 is always **Bootstrap**: git, docs, harness, CI green. It is done at the end of this playbook.
-3. Split the scope into milestones that each deliver something a human can try. Each row has: number, delivery, acceptance criterion, status.
-4. Add the closing rule at the top: "Each milestone ends with checks green, design critique (UI, optional), human validation, review, docs updated and a commit."
-5. Leave room for inserted milestones (7.5, 7.6) for audits and fixes found later.
+1. M and L: copy [ROADMAP.md](../templates/docs/ROADMAP.md). Stage 0 is the bootstrap. Split the scope into stages that each deliver something a human can try, each with a measurable criterion.
+2. S: a short Next list in `AGENTS.md` is enough.
 
-**Outputs:** `docs/ROADMAP.md`.
+**Outputs:** `docs/ROADMAP.md`, or the Next list.
 
-**Exit criteria:** every in-scope feature belongs to a milestone; every milestone has a testable criterion.
+**Exit criteria:** every in-scope feature belongs to a stage; every stage has a testable criterion.
 
 ## Phase 8. Verify, first commit, publish
 
-**Goal:** a clean first commit and, if wanted, a published repo.
+**Goal:** a clean first commit and, if wanted, a published repository.
 
-**Steps:**
+**Read:** [13, the README template](13-writing-and-presentation.md#7-the-readme-template).
 
-1. Run every check. Report as a pass/fail table. Do not claim a step you did not run.
-2. Write the README from [the template](../templates/root/README.md) and the LICENSE.
-3. Run [`tools/verify.sh`](../tools/verify.sh) on the project and fix every FAIL, then the [bootstrap checklist](../checklists/bootstrap.md). Last, write `.tadpole-kit.stamp` and seal it with [`tools/stamp.sh`](../tools/stamp.sh).
-4. Commit with Conventional Commits, e.g. `chore: bootstrap repository` with a body listing what was created. Add the agent co-author trailer if your policy uses one.
-5. **Ask before publishing.** Creating a remote repo and pushing is outward-facing. When approved:
+**Steps, in this order:**
+
+1. Run every check from the entry point. Report as a pass/fail table. Do not claim a step you did not run.
+2. Write the README from [the template](../templates/root/README.md), and the LICENSE only from what the user chose. At bootstrap little works yet: say what exists and what is planned.
+3. Run [`tools/verify.sh`](../tools/verify.sh) on the project and fix every FAIL. Report each WARN with the reason for leaving it (the stamp warning goes away in step 5).
+4. Run the checks again if steps 2 or 3 changed files the formatter or linter covers.
+5. Write `.tadpole-kit.stamp` and seal it with [`tools/stamp.sh`](../tools/stamp.sh), last. If a listed file changes after sealing, seal again.
+6. Commit on `main` (the bootstrap is the only commit made there): `chore: bootstrap repository`, with a body listing what was created, and the co-author line only if the user chose one in phase 0.
+7. Clone the commit into a temporary folder and run the checks there, so nothing depends on an untracked file.
+8. Walk the [bootstrap checklist](../checklists/bootstrap.md).
+9. **Ask before publishing.** Creating a remote and pushing is outward-facing. When approved:
    ```bash
    gh repo create {{OWNER}}/{{REPO}} --{{VISIBILITY}} --source . --push \
      --description "{{ONE_SENTENCE}}. ~ {{STACK_LIST}}"
    ```
-6. Mark milestone 0 as done in the roadmap (size S without a ROADMAP: confirm the decisions are recorded and the Verify section is green).
 
-**Exit criteria:** CI is green on the remote (if published); milestone 0 is checked off in ROADMAP (size S without a ROADMAP: decisions recorded and Verify green).
+From here on, work happens on branches: `stage-N-<slug>` with a roadmap, `feat/<slug>` or `fix/<slug>` without one.
+
+**Exit criteria:** the checks pass on a clean clone; the stamp is sealed and committed; CI is green on the remote, if published.
 
 ## Retrofit mode: the project already exists
 
-Apply the playbook to an existing repo without a rewrite. Order matters: start with the changes that cost the least and give the most.
+Apply the playbook to an existing repository without a rewrite. The phases change like this:
+
+| Phase | In retrofit |
+|---|---|
+| 0 | The repository answers many questions: read it first (README, manifests, folder tree, git log), then confirm instead of asking |
+| 1 to 3 | Describe what exists. `ARCH.md` states the architecture **as it is**, plus a "Target" section for where it should go |
+| 4 | Add only what is missing. Never `git init`, never a generator, never move or rename. An existing commit convention stays |
+| 5 to 7 | As usual, merging into existing files |
+| 8 | No commit on the main branch and no bootstrap commit: small commits on one branch (`chore/agent-harness`). `verify.sh` gets the starting commit as its second argument, so only added files are judged. An existing README or license is not rewritten: propose additions as a diff |
+
+Order matters: start with the changes that cost the least and give the most.
 
 | Step | Do | Cost | Payoff |
 |---|---|---|---|
-| 1 | Read the repo: README, manifests, folder tree, git log. Write a 10-line summary and confirm it. | Low | Shared understanding |
-| 2 | Write a router `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) with commands and a "Where things are" table pointing to existing docs. | Low | Immediate token savings |
-| 3 | Add `.claude/settings.json` allowlist; gitignore `settings.local.json`; remove any committed local settings with absolute paths. | Low | Fewer prompts, safer |
-| 4 | Create `docs/DECISIONS.md` and backfill the 5-10 decisions everyone already relies on. | Low | Stops re-arguing |
-| 5 | Add the reviewer agents the [manifest](../templates/manifest.tsv) gives this size, plus a `verify` skill (M and L; S: a Verify section in AGENTS.md). Run them once on the whole repo as an audit; record findings as a roadmap milestone ("N.5 Audit and fixes"). | Medium | Finds existing issues |
-| 6 | Write `ARCH.md` describing the architecture **as it is**, with a "Target" section for where it should go. Do not move files yet. | Medium | Agents stop adding inconsistency |
-| 7 | Enforce one boundary in the linter (the most violated one). Fix violations in a dedicated commit. | Medium | The rule holds from now on |
-| 8 | Split a large always-loaded doc into concept docs loaded on demand. Measure before and after. | Medium | Large token savings |
-| 9 | Add the format hook (M and L; optional for S) and the Stop review gate (L; M with long autonomous sessions; never S). | Low | The process runs without anyone remembering it |
-| 10 | Migrate folders toward the target architecture area by area, each in its own stage. | High | Long-term consistency |
+| 1 | Inventory without changing anything: agent files, docs, scripts, CI, lint and test setup, folder structure. Write a 10-line summary and confirm it | Low | Shared understanding |
+| 2 | Pick the size, then show a gap table (area, what exists, what this size expects, proposed action) before changing anything | Low | The user sees the whole plan |
+| 3 | Write a router `AGENTS.md` and `CLAUDE.md` with commands and a "Where things are" table pointing to existing docs | Low | Immediate token savings |
+| 4 | Generate `.claude/settings.json`; gitignore `settings.local.json`; remove any committed local settings with absolute paths | Low | Fewer prompts, safer |
+| 5 | Create `docs/DECISIONS.md` and backfill the 5-10 decisions everyone already relies on | Low | Stops re-arguing |
+| 6 | Add the reviewer agents the [manifest](../templates/manifest.tsv) gives this size, plus the `verify` skill (M and L; S: a Verify section in AGENTS.md). Run them once on the whole repository as an audit; record the findings as a roadmap stage, or in the Next list at S | Medium | Finds existing issues |
+| 7 | Write `ARCH.md` and `RULES.md` describing the code as it is. Do not move files yet | Medium | Agents stop adding inconsistency |
+| 8 | Enforce one boundary with a tool (the most violated one). Fix violations in a dedicated commit | Medium | The rule holds from now on |
+| 9 | Split a large always-loaded doc into concept docs loaded on demand. Measure before and after | Medium | Large token savings |
+| 10 | Add the hooks the manifest gives this size | Low | The process runs without anyone remembering it |
+| 11 | Migrate folders toward the target architecture area by area, each in its own stage, only with approval | High | Long-term consistency |
 
 Rules for retrofit:
 
+- Never overwrite an existing file without showing the diff and getting a yes. Merge instead of replacing (`.gitignore`, the settings file, an existing agent file).
 - Never mix a structural migration with a feature change in one commit.
 - Describe reality first, then the target. A doc that describes an architecture the code does not follow misleads every agent that reads it.
-- Keep the existing commit convention if there is one. Fix inconsistencies (e.g. `feature:` vs `feat:`) going forward and record the choice as a decision.
+- A bug the audit finds in existing code is reported, not fixed in passing.
 
 ## Common mistakes
 
