@@ -1,6 +1,6 @@
 # Checklist: bootstrap a project
 
-One page. Details in [handbook/02-bootstrap-playbook.md](../handbook/02-bootstrap-playbook.md); executable version in [.claude/skills/bootstrap-project/SKILL.md](../.claude/skills/bootstrap-project/SKILL.md).
+One page. Details in [handbook/02-bootstrap-playbook.md](../handbook/02-bootstrap-playbook.md); executable version in [skills/bootstrap-project/SKILL.md](../skills/bootstrap-project/SKILL.md).
 
 Items are tagged by harness size: **S** solo tool, script, library or CLI; **M** product with users; **L** multi-app monorepo or team. Untagged items apply to every size. "M+" means M and L.
 

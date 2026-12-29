@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks the docs of this repo:
-#   1. relative Markdown links resolve (templates/ is skipped: its links are relative to the target project)
+#   1. relative Markdown links resolve (templates/ is skipped: its links are relative to the target project;
+#      skills/*/kit/ is skipped: it is a generated copy of folders checked at the root)
 #   2. no em dash character anywhere
 #   3. no private terms leak (optional: terms come from $PRIVATE_TERMS or a gitignored .private-terms file, one per line)
 set -uo pipefail
@@ -28,7 +29,7 @@ while IFS= read -r file; do
           echo x >> "$ROOT/.check-docs-fail"
         fi
       done
-done < <(find . -name '*.md' -not -path './.git/*' -not -path './templates/*' | sort)
+done < <(find . -name '*.md' -not -path './.git/*' -not -path './templates/*' -not -path './skills/*/kit/*' | sort)
 
 if [ -f .check-docs-fail ]; then fail=1; rm -f .check-docs-fail; fi
 
@@ -42,7 +43,7 @@ def nofence(t):
     return re.sub(r'^\s*```.*?^\s*```', '', t, flags=re.S | re.M)
 def strip(t):
     return re.sub(r'`[^`\n]*`', '', nofence(t))
-files = [os.path.normpath(f) for f in glob.glob('**/*.md', recursive=True) if not f.startswith('templates/')]
+files = [os.path.normpath(f) for f in glob.glob('**/*.md', recursive=True) if not f.startswith('templates/') and '/kit/' not in f]
 heads = {f: {slug(h) for h in re.findall(r'^#+\s+(.*)$', nofence(open(f).read()), flags=re.M)} for f in files}
 bad = 0
 for f in files:

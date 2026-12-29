@@ -1,28 +1,22 @@
 ---
 name: bootstrap-project
 description: Bootstrap a new project (or retrofit an existing repo) with the architecture, context-efficient docs, agent harness (reviewers, skills, hooks), workflow and CI from the tadpole-kit handbook. Use when the user says "bootstrap a project", "start a new project", "set up the agent harness", "retrofit this repo", "apply the bootstrap handbook", or points the agent at this repository to learn how to start a project. Do NOT use for adding a single feature to an already bootstrapped project (use its new-feature skill).
-user-invocable: true
+license: MIT
 ---
 # Bootstrap a project
 
 You turn a brief into a working repository skeleton that follows the handbook: architecture adapted to the stack, docs laid out as a context ladder, an agent harness with parallel reviewers, a stage-based workflow and CI. The output is a target repo whose checks are green and whose first commit is ready (pushed only if the user asks).
 
-## Where the handbook is (HANDBOOK)
+## Where the kit is
 
-All paths below are relative to the handbook repository root, called `HANDBOOK`:
+Everything this skill reads sits in the `kit/` folder next to this file: `kit/handbook/` (chapters), `kit/templates/` (files to copy) and `kit/checklists/`. Paths below that start with `handbook/`, `templates/` or `checklists/` are inside `kit/`. Nothing is fetched at run time; if `kit/` is missing, the install is broken: say so and stop.
 
-| How the skill runs | HANDBOOK is |
-|---|---|
-| This repo is the working directory | `.` (this file is `.claude/skills/bootstrap-project/SKILL.md`, so `HANDBOOK` = `../../..` from here) |
-| Skill copied to `~/.claude/skills/bootstrap-project/` | Ask the user for a local path, or shallow-clone `https://github.com/niloodev/tadpole-kit` into a temp dir and read it from there (read-only) |
-| The user gave a path or URL to the handbook (agent opened in the target folder) | That path. For a URL, shallow-clone it read-only into a temp dir and read it from there |
-
-The **target** is the project being bootstrapped. Never write into `HANDBOOK`. If the target directory is unclear, ask.
+The **target** is the project being bootstrapped. Never write into this skill's folder. If the target directory is unclear, ask.
 
 ## Ground rules
 
 - Read the chapter named in each phase before acting on it. Do not load the whole handbook at once.
-- Templates live in `HANDBOOK/templates/`. Copy, fill every `{{PLACEHOLDER}}`, delete the `TEMPLATE:` comment. Leftover placeholders are a failure.
+- Templates live in `templates/`. Copy, fill every `{{PLACEHOLDER}}`, delete the `TEMPLATE:` comment. Leftover placeholders are a failure.
 - Write in the languages decided in phase 0. Never use the em dash character in generated text.
 - **Size the harness** (phase 0) and copy only what the size calls for. Markers below: **S** solo tool, script, library or CLI; **M** product with users; **L** multi-app monorepo or team. "M+" means M and L.
 - Templates are written web-first. For other stacks, delete lines marked "(UI only)", "(TS)", "(if HTTP API)" and similar when they do not apply, and use the language-native equivalent.
@@ -31,7 +25,7 @@ The **target** is the project being bootstrapped. Never write into `HANDBOOK`. I
 
 ## Phase 0. Interview and sizing
 
-Read `HANDBOOK/handbook/02-bootstrap-playbook.md` (phase 0 and the sizing table) and `HANDBOOK/handbook/01-principles.md`.
+Read `handbook/02-bootstrap-playbook.md` (phase 0 and the sizing table) and `handbook/01-principles.md`.
 
 Ask in **one** message (use AskUserQuestion when available), offering a recommended default for each:
 
@@ -47,21 +41,21 @@ If the user says "you decide", propose concrete answers and get one confirmation
 
 ## Phase 1. Scope
 
-Read `HANDBOOK/handbook/02-bootstrap-playbook.md` (phase 1).
+Read `handbook/02-bootstrap-playbook.md` (phase 1).
 
 - v1 feature list, roles, and an explicit **out of scope** list.
 - Output: `docs/DOMAIN.md` from `templates/docs/DOMAIN.md`, filling its `## Scope` section (all sizes). Draft the stages for the roadmap.
 
 ## Phase 2. Decision log
 
-Read `HANDBOOK/handbook/05-documentation-system.md` (decision log).
+Read `handbook/05-documentation-system.md` (decision log).
 
 - Copy `templates/docs/DECISIONS.md` to `docs/DECISIONS.md` (all sizes). Seed entries for: harness size, stack, architecture, contract source, persistence, hosting, license, languages, review process.
 - Use `templates/docs/adr.md` only for decisions that need measurements or a risk table (usually M+).
 
 ## Phase 3. Architecture adaptation
 
-Read `HANDBOOK/handbook/03-architecture.md`, including the section "Adapting to other shapes" for backend-only, CLI, Rust workspace, mobile or monorepo projects.
+Read `handbook/03-architecture.md`, including the section "Adapting to other shapes" for backend-only, CLI, Rust workspace, mobile or monorepo projects.
 
 - Copy `templates/docs/ARCH.md` to `docs/ARCH.md` and `templates/docs/RULES.md` to `docs/RULES.md`. Fill layers, folder names, unit anatomy for the stack, boundary enforcement, Definition of Done, technology slots; delete the sections that do not apply (routes table without an HTTP API, composition levels without UI).
 - **S:** keep both short; they may instead be sections inside `AGENTS.md`.
@@ -69,7 +63,7 @@ Read `HANDBOOK/handbook/03-architecture.md`, including the section "Adapting to 
 
 ## Phase 4. Skeleton and tooling
 
-Read `HANDBOOK/handbook/09-development-workflow.md` and `HANDBOOK/handbook/10-quality-and-testing.md`.
+Read `handbook/09-development-workflow.md` and `handbook/10-quality-and-testing.md`.
 
 1. `git init -b main` (ask first if the directory already has a `.git`).
 2. Copy `templates/root/.editorconfig`, `templates/root/.gitattributes`; merge `templates/root/gitignore.snippet` into `.gitignore`. Copy `templates/root/env.example` to `.env.example` only if the project reads environment variables, keeping only the groups that apply.
@@ -82,9 +76,9 @@ Read `HANDBOOK/handbook/09-development-workflow.md` and `HANDBOOK/handbook/10-qu
 
 ## Phase 5. Agent harness
 
-Read `HANDBOOK/handbook/06-agent-harness.md`, `HANDBOOK/handbook/07-review-agents.md`, `HANDBOOK/handbook/08-skills.md`.
+Read `handbook/06-agent-harness.md`, `handbook/07-review-agents.md`, `handbook/08-skills.md`.
 
-| Copy from `HANDBOOK/` | To the target | Size |
+| Copy from `kit/` | To the target | Size |
 |---|---|---|
 | `templates/root/AGENTS.md` | `AGENTS.md` | S, M, L |
 | `templates/root/CLAUDE.md` | `CLAUDE.md` | S, M, L |
@@ -97,7 +91,7 @@ Read `HANDBOOK/handbook/06-agent-harness.md`, `HANDBOOK/handbook/07-review-agent
 
 **S** has no skills: put the verify checklist (checks to run before finishing) as a section in `AGENTS.md`, plus the pre-PR rule line of the template if the project uses PRs.
 
-**Design critic (UI only, if chosen in phase 0):** ask before installing it (project scope, pinned version), record it in `docs/DECISIONS.md`, fill `{{DESIGN_CRITIC}}` (e.g. `impeccable`) in the `AGENTS.md` workflow and keep the critic line of the gitignore snippet (without a critic, delete both). `docs/DESIGN.md` stays the design source. See `HANDBOOK/handbook/08-skills.md`, section "Third-party skills".
+**Design critic (UI only, if chosen in phase 0):** ask before installing it (project scope, pinned version), record it in `docs/DECISIONS.md`, fill `{{DESIGN_CRITIC}}` (e.g. `impeccable`) in the `AGENTS.md` workflow and keep the critic line of the gitignore snippet (without a critic, delete both). `docs/DESIGN.md` stays the design source. See `handbook/08-skills.md`, section "Third-party skills".
 
 Choosing reviewers (see chapter 07):
 
@@ -108,11 +102,11 @@ Choosing reviewers (see chapter 07):
 
 Choosing enforcement (see chapter 07): **S** a rule in `AGENTS.md`; **M** the `/close-stage` command, plus the Stop gate when agents run long autonomous sessions; **L** both. Ask if unsure.
 
-If you installed the gate (a strong nudge, not a hard lock), run its test from `HANDBOOK/handbook/06-agent-harness.md`, section "Stop: the review gate", on a throwaway uncommitted change, then revert it and run `--mark`.
+If you installed the gate (a strong nudge, not a hard lock), run its test from `handbook/06-agent-harness.md`, section "Stop: the review gate", on a throwaway uncommitted change, then revert it and run `--mark`.
 
 ## Phase 6. Docs set
 
-Read `HANDBOOK/handbook/04-context-engineering.md` and `HANDBOOK/handbook/05-documentation-system.md`.
+Read `handbook/04-context-engineering.md` and `handbook/05-documentation-system.md`.
 
 | Doc (from `templates/docs/`) | When |
 |---|---|
@@ -124,7 +118,7 @@ Read `HANDBOOK/handbook/04-context-engineering.md` and `HANDBOOK/handbook/05-doc
 | `API.md` | M+: every interface (HTTP, RPC, events, CLI). S: only if it exposes an interface others consume (public library API, HTTP/RPC, or a CLI with more than ~5 commands); otherwise a Usage section in README |
 | `VALIDATE.md` | L; M when agents work autonomously; not for S |
 | `concepts/{{AREA_SLUG}}.md` from `concept.md` | L; M optional (4+ feature areas); not for S. Plus symlink `.claude/rules/{{AREA_SLUG}}.md -> ../../docs/concepts/{{AREA_SLUG}}.md` and a line in the concept index of `AGENTS.md` |
-| `SUMMARY.md` per package or crate from `module-SUMMARY.md` | L: every package or crate; M optional; not for S (caps: `HANDBOOK/handbook/04-context-engineering.md`, context budget) |
+| `SUMMARY.md` per package or crate from `module-SUMMARY.md` | L: every package or crate; M optional; not for S (caps: `handbook/04-context-engineering.md`, context budget) |
 
 - Keep the always-loaded core small: `CLAUDE.md` imports `AGENTS.md`, `docs/ARCH.md`, `docs/RULES.md` (and `docs/DESIGN.md` for UI) only.
 
@@ -140,11 +134,11 @@ Verify:
 - `grep -rn '{{' --exclude-dir=node_modules .` returns no template placeholders (except legitimate syntax such as `${{ github.ref }}` in workflows).
 - No em dash in generated files.
 - `bash -n` on every hook; `.claude/settings.json` is valid JSON.
-- Walk `HANDBOOK/checklists/bootstrap.md` and tick each item for the chosen size, or say why it does not apply.
+- Walk `checklists/bootstrap.md` and tick each item for the chosen size, or say why it does not apply.
 
 README and license:
 
-- `README.md` from `templates/root/README.md` (read `HANDBOOK/handbook/13-writing-and-presentation.md`). `LICENSE` from `templates/root/LICENSE-MIT` only if the user chose MIT; otherwise the user's chosen license text.
+- `README.md` from `templates/root/README.md` (read `handbook/13-writing-and-presentation.md`). `LICENSE` from `templates/root/LICENSE-MIT` only if the user chose MIT; otherwise the user's chosen license text.
 
 First commit:
 

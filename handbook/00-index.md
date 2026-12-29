@@ -57,7 +57,7 @@ To point an agent at this repo, say something like: "Read `AGENTS.md` in this re
 ### Agent, bootstrapping a project
 
 1. `AGENTS.md` at the repo root (the router).
-2. [02. Bootstrap playbook](02-bootstrap-playbook.md), or the executable version in `../.claude/skills/bootstrap-project/SKILL.md`.
+2. [02. Bootstrap playbook](02-bootstrap-playbook.md), or the executable version in `../skills/bootstrap-project/SKILL.md`.
 3. For each phase, open only the chapters listed for it in the [phase matrix](#phase-matrix).
 4. Copy templates, fill the placeholders, and run the [bootstrap checklist](../checklists/bootstrap.md).
 
@@ -82,7 +82,9 @@ The project's own root agent file takes over. Come back here only for a specific
 ## Repository layout
 
 ```
-AGENTS.md / CLAUDE.md       router for agents pointed at this repo
+AGENTS.md                   router for agents pointed at this repo
+.claude-plugin/             plugin and marketplace manifests
+skills/bootstrap-project/   the playbook as an executable skill, with a generated kit/ copy of the three folders below
 handbook/                   this material
 templates/
   root/                     AGENTS.md, CLAUDE.md, README.md, LICENSE-MIT, editor and git configs, env.example
@@ -91,7 +93,6 @@ templates/
   github/                   workflows/, pull_request_template.md, ISSUE_TEMPLATE/
 checklists/                 bootstrap, definition-of-done, stage-close, new-module, security-change
 docs/                       this repo's own roadmap, decision log and audit
-.claude/skills/bootstrap-project/SKILL.md   the playbook as an executable skill
 ```
 
 ## Glossary
@@ -122,4 +123,4 @@ docs/                       this repo's own roadmap, decision log and audit
 - [01. Principles](01-principles.md)
 - [02. Bootstrap playbook](02-bootstrap-playbook.md)
 - [Bootstrap checklist](../checklists/bootstrap.md)
-- [Bootstrap skill](../.claude/skills/bootstrap-project/SKILL.md)
+- [Bootstrap skill](../skills/bootstrap-project/SKILL.md)

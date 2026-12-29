@@ -15,7 +15,7 @@
 ## About
 
 - A **playbook, not a framework**. It describes how to start a project so that people and agents can work on it from the first commit: what to ask, which docs to write, how to shape the code, how changes are reviewed and shipped.
-- **Agent-first.** [`AGENTS.md`](./AGENTS.md) tells an agent what to do when pointed here, and the [`bootstrap-project`](./.claude/skills/bootstrap-project/SKILL.md) skill runs the whole bootstrap as an interview → adapt → generate → verify loop.
+- **Agent-first.** [`AGENTS.md`](./AGENTS.md) tells an agent what to do when pointed here, and the [`bootstrap-project`](./skills/bootstrap-project/SKILL.md) skill runs the whole bootstrap as an interview → adapt → generate → verify loop.
 - **Technology-agnostic.** Principles come first and technology fills slots. The same practices are shown for web, backend, mobile, desktop (Rust) and CLI projects.
 - **Built on real projects.** Every practice records where it came from (for example [frog-devland](https://github.com/niloodev/frog-devland), [magista-rpg](https://github.com/niloodev/magista-rpg), [vee](https://github.com/niloodev/vee) and two private products). Chapter [14](./handbook/14-case-studies.md) shows how the practices evolved and which mistakes to avoid.
 - **Copy-ready.** [`templates/`](./templates) holds the actual files: `AGENTS.md`, `CLAUDE.md`, docs, reviewer subagents, skills, slash commands, hooks, `settings.json`, CI and release workflows. Fill the `{{PLACEHOLDERS}}` and go.
@@ -25,7 +25,9 @@
 - **Starting a new project:** open your agent in the new (empty) project folder and say:
   > Bootstrap this project following `<path or URL to this repo>`. Read its AGENTS.md first.
 - **Retrofitting an existing project:** same prompt, plus "retrofit mode". The skill audits what exists and proposes only what is missing.
-- **Installing the skill globally (Claude Code):** copy [`.claude/skills/bootstrap-project`](./.claude/skills/bootstrap-project) to `~/.claude/skills/` and run `/bootstrap-project` from any project.
+- **Installing as a Claude Code plugin** (2.1.277 or later): `/plugin marketplace add niloodev/tadpole-kit`, then `/plugin install tadpole-kit@niloodev`. Run `/tadpole-kit:bootstrap-project` from any project.
+- **Installing in other agents** (Codex, Cursor and others that load skill folders): `npx skills add niloodev/tadpole-kit`.
+- **Copied the skill by hand before?** Delete `~/.claude/skills/bootstrap-project` and install as above: the skill now carries the handbook and templates with it and no longer clones this repository at run time.
 - **Reading as a human:** start at [`handbook/00-index.md`](./handbook/00-index.md), then [01](./handbook/01-principles.md) and [02](./handbook/02-bootstrap-playbook.md); pick the rest by need.
 
 ## Contents
@@ -62,7 +64,9 @@ One-page checklists live in [`checklists/`](./checklists): bootstrap, definition
 ## Structure
 
 ```
-AGENTS.md / CLAUDE.md     entry point for agents
+AGENTS.md                 entry point for agents
+.claude-plugin/           plugin and marketplace manifests
+skills/                   the installable skills, each with a generated kit/ copy
 handbook/                 the material (00 to 14)
 templates/
   root/                   AGENTS.md, CLAUDE.md, README, LICENSE, editor and git config, env example
@@ -71,8 +75,8 @@ templates/
   github/                 CI, release, PR and issue templates
 checklists/               one-page checklists
 docs/                     this repo's own roadmap, decision log and audit
-.claude/                  the bootstrap-project skill and this repo's own docs reviewer
-scripts/check-docs.sh     link, em dash and privacy checks (also run in CI)
+.claude/                  this repo's own docs reviewer
+scripts/                  check-docs.sh (links, em dash, privacy; also in CI), sync-skills.sh (writes the kit/ copies)
 ```
 
 ## Tools

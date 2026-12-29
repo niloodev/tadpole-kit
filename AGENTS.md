@@ -4,7 +4,7 @@ You were pointed at this repository to **bootstrap a project** (new or existing)
 
 ## What to do
 
-1. **Bootstrapping or retrofitting a project?** Run the `bootstrap-project` skill (`.claude/skills/bootstrap-project/SKILL.md`). If skills are not available in your tool, read that file and follow it step by step.
+1. **Bootstrapping or retrofitting a project?** Run the `bootstrap-project` skill (`skills/bootstrap-project/SKILL.md`). If skills are not available in your tool, read that file and follow it step by step.
 2. **Need one practice only?** Open `handbook/00-index.md`, find the chapter, and read only that chapter.
 3. **Copying files?** Everything copy-ready lives in `templates/`. Replace every `{{PLACEHOLDER}}` and delete the `TEMPLATE:` header comment.
 
@@ -34,6 +34,6 @@ You were pointed at this repository to **bootstrap a project** (new or existing)
 
 ## Editing this repo itself
 
-Keep chapters terse (tables over prose), link with relative paths, and run `bash scripts/check-docs.sh` before committing. The `docs-reviewer` agent in `.claude/agents/` reviews changes here.
+Keep chapters terse (tables over prose), link with relative paths, and run `bash scripts/check-docs.sh` before committing. Edit `handbook/`, `templates/` and `checklists/` at the root only: `skills/*/kit/` is a generated copy (`scripts/sync-skills.sh`). The `docs-reviewer` agent in `.claude/agents/` reviews changes here.
 
 Work on the kit follows `docs/ROADMAP.md` (stages and status) and `docs/DECISIONS.md` (choices made). Open `docs/AUDIT.md` only for the finding a stage names.

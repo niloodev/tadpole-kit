@@ -1,0 +1,17 @@
+{
+  "name": "niloodev",
+  "owner": {
+    "name": "Ezequiel Nilo (niloodev)",
+    "url": "https://github.com/niloodev"
+  },
+  "metadata": {
+    "description": "Plugins by niloodev."
+  },
+  "plugins": [
+    {
+      "name": "tadpole-kit",
+      "source": "./",
+      "description": "Bootstrap any project for AI coding agents, from interview to first commit."
+    }
+  ]
+}

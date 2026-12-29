@@ -318,7 +318,7 @@ Some skills are worth installing instead of writing. Treat them like a dependenc
 | Rule | Why |
 |---|---|
 | Read the `SKILL.md` and its scripts before trusting it | A skill runs with the agent's permissions; it can start servers, write files and call the network |
-| Ask before installing; record the choice in `docs/DECISIONS.md` | Installing tools is a stop-and-ask action in the [bootstrap ground rules](../.claude/skills/bootstrap-project/SKILL.md) |
+| Ask before installing; record the choice in `docs/DECISIONS.md` | Installing tools is a stop-and-ask action in the [bootstrap ground rules](../skills/bootstrap-project/SKILL.md) |
 | Pin the version and note how to update it | A skill changing under you changes the workflow silently |
 | Project scope (`.claude/skills/`) when it is a step of the project's workflow; user scope (`~/.claude/skills/`) only for personal extras | A workflow step must run the same for everyone; project-scoped skills travel with the repo |
 | Name where it sits in the loop (which step, before or after what) in `AGENTS.md` | Otherwise it is "available" but never run |
