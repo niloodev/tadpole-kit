@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# The stamp records which kit version and choices produced a project, and what each generated file
+# looked like when it was written. Upgrading reads it to tell a file you edited from one it can refresh.
+#   bash stamp.sh seal  <target>    complete the draft at <target>/.tadpole-kit.stamp (version, date, hashes)
+#   bash stamp.sh check <target>    validate it and print each file as same, edited or missing
+#
+# The file is plain lines, written by the agent as a draft and completed by "seal":
+#   schema 1
+#   kit 1.2.0                         (seal writes it, from the VERSION beside this kit)
+#   date 2027-01-31                   (seal writes it)
+#   size M                            S, M or L
+#   when ui                           one line per condition of templates/manifest.tsv that holds
+#   set MAIN_BRANCH main              one line per placeholder value worth keeping; the value is the rest
+#   file root/AGENTS.md - AGENTS.md   template, hash ("-" in the draft), then the target path to the end
+# Hashes are git blob hashes (git hash-object), so the same on every platform with LF checkouts.
+set -u
+
+cmd="${1:-}"; target="${2:-.}"
+SELF="$(cd "$(dirname "$0")" && pwd)"
+CDPATH= cd -- "$target" 2>/dev/null || { echo "stamp: cannot open $target"; exit 2; }
+STAMP=".tadpole-kit.stamp"
+[ -f "$STAMP" ] || { echo "stamp: no $STAMP in $(pwd)"; exit 2; }
+command -v git >/dev/null 2>&1 || { echo "stamp: git is needed for hashes"; exit 2; }
+
+errors=0
+err() { echo "stamp: line $n: $1"; errors=$((errors + 1)); }
+
+validate() { # reads the stamp; sets has_schema has_size files; reports grammar errors
+  n=0; has_schema=0; has_size=0; files=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    n=$((n + 1))
+    case "$line" in
+      ""|"#"*) ;;
+      "schema 1") has_schema=1 ;;
+      "schema "*) err "unknown schema: ${line#schema }" ;;
+      "kit "?*|"date "?*) ;;
+      "size S"|"size M"|"size L") has_size=1 ;;
+      "size "*) err "size must be S, M or L" ;;
+      "when "?*) case "${line#when }" in *[!a-z0-9-]*) err "condition must be one lowercase word" ;; esac ;;
+      "set "?*)
+        name="${line#set }"; name="${name%% *}"
+        case "$name" in *[!A-Z0-9_]*|"") err "placeholder name must be UPPER_SNAKE" ;; esac
+        [ "$name" != "${line#set }" ] || err "set needs a value" ;;
+      "file "?*)
+        rest="${line#file }"; tpl="${rest%% *}"; rest="${rest#* }"; hash="${rest%% *}"; path="${rest#* }"
+        if [ -z "$tpl" ] || [ -z "$hash" ] || [ "$path" = "$rest" ] || [ -z "$path" ]; then
+          err "file needs: template, hash and target"
+        else
+          files=$((files + 1))
+          case "$path" in /*|*..*) err "target must be a path inside the project" ;; esac
+          [ "$1" = "sealed" ] && case "$hash" in -|*[!0-9a-f]*) err "file is not sealed (no hash)" ;; esac
+        fi ;;
+      *) err "not a stamp line" ;;
+    esac
+  done < "$STAMP"
+  [ "$has_schema" -eq 1 ] || { n=0; err "missing: schema 1"; }
+  [ "$has_size" -eq 1 ] || { n=0; err "missing: size"; }
+  [ "$files" -gt 0 ] || { n=0; err "no file lines"; }
+}
+
+case "$cmd" in
+  seal)
+    validate draft
+    [ "$errors" -eq 0 ] || exit 1
+    version="$(cat "$SELF/../../VERSION" 2>/dev/null | tr -d '[:space:]')"
+    [ -n "$version" ] || version="unknown"
+    out=""; missing=0
+    while IFS= read -r line || [ -n "$line" ]; do
+      case "$line" in
+        "kit "*|"date "*) continue ;;
+        "schema 1") out="${out}schema 1
+kit $version
+date $(date -u +%Y-%m-%d)
+" ;;
+        "file "*)
+          rest="${line#file }"; tpl="${rest%% *}"; rest="${rest#* }"; path="${rest#* }"
+          if [ -f "$path" ]; then
+            out="${out}file $tpl $(git hash-object -- "$path") $path
+"
+          else
+            echo "stamp: listed but missing: $path"; missing=1
+          fi ;;
+        *) out="${out}${line}
+" ;;
+      esac
+    done < "$STAMP"
+    [ "$missing" -eq 0 ] || exit 1
+    printf '%s' "$out" > "$STAMP"
+    echo "stamp: sealed $(grep -c '^file ' "$STAMP") file(s) at kit $version" ;;
+  check)
+    validate sealed
+    [ "$errors" -eq 0 ] || exit 1
+    grep -q '^kit ' "$STAMP" || { echo "stamp: not sealed (no kit line)"; exit 1; }
+    while IFS= read -r line; do
+      case "$line" in
+        "file "*)
+          rest="${line#file }"; rest="${rest#* }"; hash="${rest%% *}"; path="${rest#* }"
+          if [ ! -f "$path" ]; then echo "missing  $path"
+          elif [ "$(git hash-object -- "$path")" = "$hash" ]; then echo "same     $path"
+          else echo "edited   $path"; fi ;;
+      esac
+    done < "$STAMP"
+    echo "stamp: OK ($(sed -n 's/^kit //p' "$STAMP"), size $(sed -n 's/^size //p' "$STAMP"))" ;;
+  *) echo "usage: stamp.sh seal|check <target>"; exit 2 ;;
+esac

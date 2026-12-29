@@ -1,4 +1,4 @@
-<!-- TEMPLATE: root agent instructions (source of truth for every coding agent). Target: /AGENTS.md. Fill every {{PLACEHOLDER}}, keep it within the router cap (handbook/04-context-engineering.md, context budget), delete this comment. Markers: (M+) = sizes M and L only; (S only); (if services); (UI only); (if contracts/generated code); (if the project uses PRs); (if a design critic). Delete lines whose marker does not apply, then delete the markers. -->
+<!-- TEMPLATE: root agent instructions (source of truth for every coding agent). Target: /AGENTS.md. Fill every placeholder (sources: templates/placeholders.tsv), keep it within the router cap (handbook/04-context-engineering.md, context budget), delete this comment. Markers: (M+) = sizes M and L only; (S only); (if services); (UI only); (if contracts/generated code); (if the project uses PRs); (if a design critic). Delete lines whose marker does not apply, then delete the markers. -->
 # {{PROJECT_NAME}}
 
 {{ONE_LINE_PITCH}} Status: {{STATUS_LINE}}. (M+) Plan in `docs/ROADMAP.md`.
@@ -40,8 +40,8 @@ Read the document for a topic before changing anything in it.
 
 ## Commands
 
-Everything goes through `{{ENTRY_POINT}}` (e.g. `./scripts/dev.sh`, `make`, `just`, root package scripts): `{{BUILD_VERB}}` · `{{TEST_VERB}}` · `{{LINT_VERB}}` · `{{FORMAT_VERB}}` · `{{RUN_VERB}}` · `help`.
-(if services) Also `up` · `down` · `logs` · `migrate <name>`.
+Everything goes through `{{ENTRY_POINT}}`: `{{BUILD_CMD}}` · `{{TEST_CMD}}` · `{{LINT_CMD}}` · `{{FORMAT_CMD}}` · `{{RUN_CMD}}` · `{{HELP_CMD}}`.
+(if services) Also `{{SERVICES_UP_CMD}}` and `{{SERVICES_DOWN_CMD}}`.
 Before finishing any task: {{LINT_CMD}}, {{TYPECHECK_CMD}} (if typed) and {{TEST_CMD}} green. (UI only) If a user flow changed, also {{E2E_CMD}}.
 
 ## Verify (S only)

@@ -74,7 +74,7 @@ The project's own root agent file takes over. Come back here only for a specific
 | 2. Decisions | Seed the decision log | [05](05-documentation-system.md#decision-log) | [DECISIONS.md](../templates/docs/DECISIONS.md), [adr.md](../templates/docs/adr.md) |
 | 3. Architecture | Adapt the stack-agnostic architecture | [03](03-architecture.md) | [ARCH.md](../templates/docs/ARCH.md), [RULES.md](../templates/docs/RULES.md) |
 | 4. Skeleton and tooling | Repo, lint, format, tests, Docker, CI | [09](09-development-workflow.md), [10](10-quality-and-testing.md), [11](11-security-baseline.md) | [root/](../templates/root/AGENTS.md), [ci.yml](../templates/github/workflows/ci.yml) |
-| 5. Agent harness | Agent files, settings, hooks, reviewers, skills | [06](06-agent-harness.md), [07](07-review-agents.md), [08](08-skills.md), [04](04-context-engineering.md) | [claude/](../templates/claude/settings.json) |
+| 5. Agent harness | Agent files, settings, hooks, reviewers, skills | [06](06-agent-harness.md), [07](07-review-agents.md), [08](08-skills.md), [04](04-context-engineering.md) | [claude/](../templates/claude/hooks/format.sh), [make-settings.sh](../tools/make-settings.sh), [manifest](../templates/manifest.tsv) |
 | 6. Docs set | The minimum doc set for the project's size | [05](05-documentation-system.md), [04](04-context-engineering.md), [12](12-design-system.md) | [docs/](../templates/docs/ARCH.md) |
 | 7. Roadmap | Milestones with acceptance criteria | [05](05-documentation-system.md#roadmap), [09](09-development-workflow.md) | [ROADMAP.md](../templates/docs/ROADMAP.md) |
 | 8. First commit | Verify, commit, publish | [09](09-development-workflow.md), [13](13-writing-and-presentation.md) | [README.md](../templates/root/README.md), [LICENSE-MIT](../templates/root/LICENSE-MIT) |
@@ -88,10 +88,12 @@ skills/bootstrap-project/   the playbook as an executable skill, with a generate
 handbook/                   this material
 templates/
   root/                     AGENTS.md, CLAUDE.md, README.md, LICENSE-MIT, editor and git configs, env.example
+  manifest.tsv              which file each size gets; placeholders.tsv: where each value comes from
   docs/                     ARCH, RULES, DESIGN, DOMAIN, SECURITY, DEPLOY, API, ROADMAP, DECISIONS, CHANGELOG, VALIDATE, concept, module-SUMMARY, adr
-  claude/                   settings.json, hooks/, agents/, commands/, skills/
+  claude/                   hooks/, agents/, commands/, skills/
   github/                   workflows/, pull_request_template.md, ISSUE_TEMPLATE/
 checklists/                 bootstrap, definition-of-done, stage-close, new-module, security-change
+tools/                      verify.sh, make-settings.sh, stamp.sh: run by the skills in the target project
 docs/                       this repo's own roadmap, decision log, ADRs and audit
 ```
 

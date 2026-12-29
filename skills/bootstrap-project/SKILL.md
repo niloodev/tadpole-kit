@@ -16,10 +16,12 @@ The **target** is the project being bootstrapped. Never write into this skill's 
 ## Ground rules
 
 - Read the chapter named in each phase before acting on it. Do not load the whole handbook at once.
-- Templates live in `kit/templates/`. Copy, fill every `{{PLACEHOLDER}}`, delete the `TEMPLATE:` comment. Leftover placeholders are a failure.
+- **`kit/templates/manifest.tsv` says which files this project gets**: one row per template with its target and, per size, `yes`, `no`, `optional` or a condition (the conditions are defined at the top of that file). Settle every condition in phase 0. Copy exactly the rows that hold, no more.
+- **`kit/templates/placeholders.tsv` says where each `{{PLACEHOLDER}}` value comes from.** A value used in several files is the same in all of them. Fill every one and delete the `TEMPLATE:` comment.
+- Templates carry markers such as `(M+)`, `(S only)`, `(UI only)`, `(if services)`. Delete the lines whose marker does not apply, then delete the markers themselves.
 - Write in the languages decided in phase 0. Never use the em dash character in generated text.
 - **Size the harness** (phase 0) and copy only what the size calls for. Markers below: **S** solo tool, script, library or CLI; **M** product with users; **L** multi-app monorepo or team. "M+" means M and L.
-- Templates are written web-first. For other stacks, delete lines marked "(UI only)", "(TS)", "(if HTTP API)" and similar when they do not apply, and use the language-native equivalent.
+- Templates are written web-first. Where a line does not fit the stack and has no marker, replace it with the language-native equivalent or delete it.
 - **Stop and ask** before: creating a remote repo, pushing, choosing or changing a license, choosing visibility, deleting or overwriting existing files, installing global tools, spending money (paid services, cloud resources).
 - Never claim a step you did not run. Report "not run" with the reason.
 
@@ -78,27 +80,14 @@ Read `kit/handbook/09-development-workflow.md` and `kit/handbook/10-quality-and-
 
 Read `kit/handbook/06-agent-harness.md`, `kit/handbook/07-review-agents.md`, `kit/handbook/08-skills.md`.
 
-| Copy from the kit | To the target | Size |
-|---|---|---|
-| `kit/templates/root/AGENTS.md` | `AGENTS.md` | S, M, L |
-| `kit/templates/root/CLAUDE.md` | `CLAUDE.md` | S, M, L |
-| `kit/templates/claude/settings.json` | `.claude/settings.json` (adjust the allowlist to the real scripts; no absolute paths; without a gate, drop the Stop hook entry and the `review-gate.sh --mark` allowlist entry) | S, M, L |
-| `kit/templates/claude/hooks/format.sh` | `.claude/hooks/format.sh` (fill the formatter branches; `chmod +x`) | M, L; optional for S |
-| `kit/templates/claude/agents/*-reviewer.md` | `.claude/agents/` (only the lenses chosen below) | S, M, L |
-| `kit/templates/claude/skills/{new-feature,verify,review-change,pr-review}/` | `.claude/skills/` (`pr-review` keeps its `references/checklist.md`) | M+ |
-| `kit/templates/claude/commands/close-stage.md` | `.claude/commands/close-stage.md` | M+ |
-| `kit/templates/claude/hooks/review-gate.sh` | `.claude/hooks/review-gate.sh` (fill reviewers and checks; `chmod +x`) | L; M optional |
+Copy the `root/` agent files and every `claude/` row of the manifest that holds for this size and these conditions.
 
-**S** has no skills: put the verify checklist (checks to run before finishing) as a section in `AGENTS.md`, plus the pre-PR rule line of the template if the project uses PRs.
+- **Settings are generated, not copied:** `bash <absolute path of this skill's folder>/kit/tools/make-settings.sh --allow "<safe command>" ... > .claude/settings.json`, with one `--allow` per safe verb of the entry point (lint, test, build, format, run, logs), `--services` if it runs services, `--format-hook` and `--gate` only for the hooks you installed. Never allow a command that deletes data, migrates, deploys or publishes. An existing `settings.json` is merged by hand.
+- Hooks: fill the formatter branches of `format.sh` and delete the branches of languages the project does not use; fill `REVIEWERS` and `CHECKS` in `review-gate.sh`.
+- Reviewers: fill each one's mandatory context with the docs this project really has; delete the lines that name a doc or command it does not have.
+- **S** has no skills: the template `AGENTS.md` carries a Verify section and a review rule for it, plus the pre-PR rule line if the project uses pull requests.
 
 **Design critic (UI only, if chosen in phase 0):** ask before installing it (project scope, pinned version), record it in `docs/DECISIONS.md`, fill `{{DESIGN_CRITIC}}` (e.g. `impeccable`) in the `AGENTS.md` workflow and keep the critic line of the gitignore snippet (without a critic, delete both). `docs/DESIGN.md` stays the design source. See `kit/handbook/08-skills.md`, section "Third-party skills".
-
-Choosing reviewers (see chapter 07):
-
-| Size | Reviewers |
-|---|---|
-| S | `quality-reviewer`; add `security-reviewer` only if the project touches secrets, the network or untrusted input |
-| M+ | `security-reviewer` + `quality-reviewer`; add `a11y-reviewer` and `visual-reviewer` for UI, `performance-reviewer` when there are budgets or scale, `domain-reviewer` when there are business rules (laws, contracts, money), `docs-reviewer` for doc-heavy projects |
 
 Choosing enforcement (see chapter 07): **S** a rule in `AGENTS.md`; **M** the `/close-stage` command, plus the Stop gate when agents run long autonomous sessions; **L** both. Ask if unsure.
 
@@ -108,17 +97,7 @@ If you installed the gate (a strong nudge, not a hard lock), run its test from `
 
 Read `kit/handbook/04-context-engineering.md` and `kit/handbook/05-documentation-system.md`.
 
-| Doc (from `kit/templates/docs/`) | When |
-|---|---|
-| `DOMAIN.md` | All sizes (already created in phase 1; add business rules if any) |
-| `CHANGELOG.md` (to the repo root) | M+; optional for S |
-| `SECURITY.md` | M+; S only if the project touches secrets, the network or untrusted input |
-| `DEPLOY.md` | When deployed or distributed |
-| `DESIGN.md` | UI only |
-| `API.md` | M+: every interface (HTTP, RPC, events, CLI). S: only if it exposes an interface others consume (public library API, HTTP/RPC, or a CLI with more than ~5 commands); otherwise a Usage section in README |
-| `VALIDATE.md` | L; M when agents work autonomously; not for S |
-| `concepts/{{AREA_SLUG}}.md` from `concept.md` | L; M optional (4+ feature areas); not for S. Plus symlink `.claude/rules/{{AREA_SLUG}}.md -> ../../docs/concepts/{{AREA_SLUG}}.md` and a line in the concept index of `AGENTS.md` |
-| `SUMMARY.md` per package or crate from `module-SUMMARY.md` | L: every package or crate; M optional; not for S (caps: `kit/handbook/04-context-engineering.md`, context budget) |
+Write every `docs/` row of the manifest that holds for this size and these conditions (`docs/DOMAIN.md` exists since phase 1: add the domain rules now). A concept doc also gets its link `.claude/rules/{{AREA_SLUG}}.md -> ../../docs/concepts/{{AREA_SLUG}}.md` and a line in the concept index of `AGENTS.md`.
 
 - Keep the always-loaded core small: `CLAUDE.md` imports `AGENTS.md`, `docs/ARCH.md`, `docs/RULES.md` (and `docs/DESIGN.md` for UI) only.
 
@@ -134,6 +113,21 @@ Verify:
 - Run `verify.sh` on the target (`bash <absolute path of this skill's folder>/kit/tools/verify.sh <target>`) and fix every FAIL: leftover placeholders, `TEMPLATE:` headers and size or stack markers, em dashes, settings that are not valid JSON or name a missing hook, hooks that do not parse, broken rule links, files over their size cap. Report each WARN with your reason for leaving it. Run it again after the README and license below are written. In retrofit mode add the commit the work started from as a second argument, so only files you added are judged.
 - Walk `kit/checklists/bootstrap.md` and tick each item for the chosen size, or say why it does not apply.
 
+Stamp (after the README and license, before the commit): write `.tadpole-kit.stamp` in the target as a draft, then seal it with `bash <absolute path of this skill's folder>/kit/tools/stamp.sh seal <target>` (it adds the kit version, the date and a hash per file).
+
+```
+schema 1
+size M
+when ui
+when github
+set MAIN_BRANCH main
+set ENTRY_POINT npm run
+file root/AGENTS.md - AGENTS.md
+file tools/make-settings.sh - .claude/settings.json
+```
+
+One `when` line per condition that holds, one `set` line per `answer`, `decision` or `command` placeholder you filled, one `file` line per manifest row you used (template, `-`, target). Commit the stamp with the rest.
+
 README and license:
 
 - `README.md` from `kit/templates/root/README.md` (read `kit/handbook/13-writing-and-presentation.md`). `LICENSE` from `kit/templates/root/LICENSE-MIT` only if the user chose MIT; otherwise the user's chosen license text.
@@ -142,7 +136,6 @@ First commit:
 
 - Commit on `main` (bootstrap is the only commit allowed there): `chore: bootstrap repository` with a body listing what was created. Add the agent co-author trailer if your policy uses one.
 - **Ask** before creating the remote and pushing. When approved, e.g. `gh repo create <owner>/<name> --<visibility> --source . --push --description "<What it is. ~ stack>"`.
-- Mark milestone 0 as done in `docs/ROADMAP.md` (S without a ROADMAP: confirm the decisions are recorded and the Verify section is green).
 - From now on, every stage runs on its own branch (`stage-N-<slug>`).
 
 ## Retrofit mode (existing repository)

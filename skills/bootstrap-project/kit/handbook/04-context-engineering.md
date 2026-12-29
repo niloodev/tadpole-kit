@@ -264,7 +264,7 @@ From a reviewer template: "The core usually already comes in your context; read 
 
 | Item | Budget | Enforced by |
 |---|---|---|
-| Root router file (`AGENTS.md`) | 60 lines or less (size S aims for 15-30) | Docs reviewer |
+| Root router file (`AGENTS.md`) | 60 lines or less, every size | `tools/verify.sh` |
 | Nested agent file | 3-6 bullets | Docs reviewer |
 | Always-loaded core (router + imports) | about 30 KB or less | `wc -c` check |
 | `RULES.md` | 40 lines or less (10-15 rules) | Docs reviewer |

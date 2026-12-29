@@ -181,5 +181,5 @@ The doc is read by the security reviewer first, and by the implementer whenever 
 - [09. Development workflow](09-development-workflow.md): env triple rule and Docker
 - [10. Quality and testing](10-quality-and-testing.md): allowed and denied role tests
 - [06. Agent harness](06-agent-harness.md): settings and allowlists
-- Templates: [SECURITY.md](../templates/docs/SECURITY.md), [security reviewer](../templates/claude/agents/security-reviewer.md), [settings.json](../templates/claude/settings.json)
+- Templates: [SECURITY.md](../templates/docs/SECURITY.md), [security reviewer](../templates/claude/agents/security-reviewer.md), [make-settings.sh](../tools/make-settings.sh)
 - Checklist: [security change](../checklists/security-change.md)

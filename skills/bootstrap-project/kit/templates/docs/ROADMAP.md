@@ -13,7 +13,7 @@
 
 | # | Delivery | Acceptance criterion | Status |
 |---|---|---|---|
-| 0 | Bootstrap: repo, docs, harness, CI | `./scripts/dev.sh test all` green on a clean clone | ✅ |
+| 0 | Bootstrap: repo, docs, harness, CI | `{{TEST_CMD}}` green on a clean clone | ✅ |
 | 1 | {{DELIVERY}} | {{MEASURABLE_CRITERION}} | ◐ |
 
 Inserted stages use decimals (e.g. 3.5 "Audit and fixes").

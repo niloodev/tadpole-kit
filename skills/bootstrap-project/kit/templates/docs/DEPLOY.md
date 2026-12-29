@@ -5,7 +5,7 @@
 
 | Env | How it runs | URL |
 |---|---|---|
-| dev | `./scripts/dev.sh up` (Docker for infra) | {{DEV_URL}} |
+| dev | `{{RUN_CMD}}` (if services: `{{SERVICES_UP_CMD}}` first, Docker for infra) | {{DEV_URL}} |
 | prod | {{PROD_HOW}} | {{PROD_URL}} |
 
 ## First publication

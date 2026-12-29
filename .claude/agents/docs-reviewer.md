@@ -20,7 +20,7 @@ You are the documentation reviewer of the tadpole-kit handbook. Work **read-only
 5. **Duplication**: the same explanation in two chapters is a finding; one chapter owns the topic and the others link to it.
 6. **Chapter structure**: each `handbook/NN-*.md` has a title, a one-paragraph summary, a Contents list, the body, and a closing **Related** section with links.
 7. **Agnosticism**: stack-specific advice is labeled as an example and paired with the generic principle.
-8. **Templates**: each starts with a `TEMPLATE:` comment (except JSON files and `LICENSE-MIT`, whose license text must stay clean), placeholders use `{{UPPER_SNAKE}}`, scripts pass `bash -n`, JSON parses.
+8. **Templates**: each starts with a `TEMPLATE:` comment (except `LICENSE-MIT`, whose license text must stay clean, and the two `.tsv` tables), placeholders use `{{UPPER_SNAKE}}`, scripts pass `bash -n`, and `bash scripts/check-manifest.sh` passes (every template is a manifest row, every placeholder is in the map).
 9. **Style**: English, tables and bullets over prose, terse; flag verbose passages.
 
 ## Report

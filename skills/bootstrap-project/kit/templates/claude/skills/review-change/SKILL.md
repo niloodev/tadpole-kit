@@ -30,7 +30,7 @@ Bring up what the owner needs to try it (`{{ENV_UP_CMD}}`), check health, and ke
 
 ## 5. Ask for approval (sign-off after review)
 
-In {{OWNER_LANGUAGE}}, tell the owner:
+In {{AGENT_LANGUAGE}}, tell the owner:
 
 - what changed, in user terms;
 - where to try it and with which demo account ({{DEMO_ACCOUNTS}});

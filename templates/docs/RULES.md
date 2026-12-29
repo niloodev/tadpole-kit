@@ -1,7 +1,7 @@
 <!-- TEMPLATE: terse code and writing rules. Target: /docs/RULES.md (always loaded, keep under 40 lines, see handbook/04 context budget). Rules marked (TS), (UI only) or (if ...) are stack-specific: delete or replace them with the language-native equivalent. Delete this comment. -->
 # Rules
 
-1. Language: identifiers, commits and docs in {{CODE_LANGUAGE}}; UI text in {{UI_LANGUAGE}}; agent replies in {{AGENT_LANGUAGE}}.
+1. Language: identifiers and commits in {{CODE_LANGUAGE}}; docs in {{DOCS_LANGUAGE}}; (UI only) UI text in {{UI_LANGUAGE}}; agent replies in {{AGENT_LANGUAGE}}.
 2. No code comments. Only doc comments (JSDoc, `///`, docstrings) on public API, 1 to 3 lines.
 3. Self-explanatory names over comments. No abbreviations except well-known ones.
 4. Never use the em dash character in generated text (UI, docs, commits, reports).

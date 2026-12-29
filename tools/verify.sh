@@ -220,6 +220,19 @@ else
   row "Size caps" "PASS" "all within caps"
 fi
 
+# 9. The stamp that lets a later kit version upgrade this project.
+if [ -f .tadpole-kit.stamp ]; then
+  if grep -q '^schema 1$' .tadpole-kit.stamp && grep -q '^kit ' .tadpole-kit.stamp \
+    && grep -qE '^size [SML]$' .tadpole-kit.stamp && grep -q '^file ' .tadpole-kit.stamp \
+    && ! grep -qE '^file [^ ]+ - ' .tadpole-kit.stamp; then
+    row "Stamp" "PASS" "sealed, $(grep -c '^file ' .tadpole-kit.stamp) file(s), kit $(sed -n 's/^kit //p' .tadpole-kit.stamp)"
+  else
+    row "Stamp" "FAIL" ".tadpole-kit.stamp is incomplete or not sealed: run tools/stamp.sh seal"
+  fi
+else
+  row "Stamp" "WARN" "no .tadpole-kit.stamp: this project cannot be upgraded by the kit later"
+fi
+
 echo "| Step | Result | Note |"
 echo "|---|---|---|"
 printf '%s' "$rows"

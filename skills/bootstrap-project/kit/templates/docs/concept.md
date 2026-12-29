@@ -5,7 +5,7 @@ paths:
   - "{{SHARED_DIR}}/**/{{AREA_SLUG}}*"
   - "{{E2E_DIR}}/**/{{AREA_SLUG}}*.spec.*"
 ---
-<!-- TEMPLATE: one doc per feature area (rules + implementation + design together). Target: /docs/concepts/{{AREA}}.md, plus symlink .claude/rules/{{AREA_SLUG}}.md -> ../../docs/concepts/{{AREA}}.md so it loads only when matching files are read. Never use @import here. Add one line to the concept index in AGENTS.md. Delete this comment. -->
+<!-- TEMPLATE: one doc per feature area (rules + implementation + design together). Target: /docs/concepts/{{AREA_SLUG}}.md, plus symlink .claude/rules/{{AREA_SLUG}}.md -> ../../docs/concepts/{{AREA_SLUG}}.md so it loads only when matching files are read. Never use @import here. Add one line to the concept index in AGENTS.md. Delete this comment. -->
 # {{AREA_TITLE}}
 
 Concept: {{ONE_SENTENCE}}. Code: `{{CODE_PATHS}}`.

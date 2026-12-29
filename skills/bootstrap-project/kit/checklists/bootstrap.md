@@ -37,7 +37,7 @@ Items are tagged by harness size: **S** solo tool, script, library or CLI; **M**
 ## 5. Agent harness
 
 - [ ] `AGENTS.md` (router, under ~60 lines) + `CLAUDE.md` importing the core
-- [ ] `.claude/settings.json` allowlist (no absolute paths; without a gate, no `review-gate.sh --mark` entry)
+- [ ] `.claude/settings.json` generated with `tools/make-settings.sh` (only safe verbs allowed, only installed hooks wired)
 - [ ] **M+** (S optional): format hook (PostToolUse)
 - [ ] Reviewers: **S** `quality-reviewer` (+ `security-reviewer` only if secrets, network or untrusted input); **M+** `security-reviewer` + `quality-reviewer`, plus a11y/visual (UI), performance (budgets), domain (business rules), docs (doc-heavy)
 - [ ] **S:** verify checklist as a section in `AGENTS.md`, review rule in `AGENTS.md`
@@ -59,7 +59,8 @@ Items are tagged by harness size: **S** solo tool, script, library or CLI; **M**
 
 ## 8. Verify and first commit
 
-- [ ] All checks green on a clean clone; no leftover `{{PLACEHOLDERS}}`; no em dash
+- [ ] All checks green on a clean clone; `tools/verify.sh` reports no FAIL
+- [ ] `.tadpole-kit.stamp` sealed with `tools/stamp.sh` and committed
 - [ ] README in the standard template; LICENSE chosen by the user
 - [ ] `chore: bootstrap repository` commit with a body listing what was created
 - [ ] Milestone 0 checked off in ROADMAP (**S** without a ROADMAP: decisions recorded and Verify green)

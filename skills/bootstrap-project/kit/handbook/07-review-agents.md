@@ -277,7 +277,7 @@ How sure do you want to be that review happens? Three levels, each building on t
 
 ### The Stop hook gate in short
 
-Template: [`../templates/claude/hooks/review-gate.sh`](../templates/claude/hooks/review-gate.sh), wired in [`../templates/claude/settings.json`](../templates/claude/settings.json).
+Template: [`../templates/claude/hooks/review-gate.sh`](../templates/claude/hooks/review-gate.sh), wired in [make-settings.sh](../tools/make-settings.sh).
 
 - On `Stop`, the hook fingerprints the working tree diff and compares it with `.claude/.review-state`.
 - Unreviewed changes: it returns `{"decision":"block","reason":"..."}`, and the reason is the review instruction (reviewers in parallel, fix, re-run checks, `review-gate.sh --mark`, verdicts in the summary).

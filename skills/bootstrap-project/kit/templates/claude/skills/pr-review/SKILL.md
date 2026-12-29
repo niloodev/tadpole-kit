@@ -2,7 +2,7 @@
 name: pr-review
 description: Last pass on the whole branch right before opening or updating a pull request, from a strict reviewer's point of view, so human reviewers and review bots find little left to comment on. Looks only at what tests, CI and the review agents skip (misleading names, unexplained casts, duplicated rules, untested branches and permission paths, fail-open fallbacks, missing limits), reports Warning/Suggestion findings, then fixes the ones the owner approves. Use before every push that opens or updates a PR ("open the PR", "final check", "ready for review"). Not a bug hunt.
 ---
-<!-- TEMPLATE: project skill. Target: .claude/skills/pr-review/SKILL.md (and references/checklist.md next to it). Fill {{MAIN_BRANCH}} and {{OWNER_LANGUAGE}}, add trigger phrases in the owner's language to the description; delete this comment. See handbook/09-development-workflow.md#7-pull-requests. -->
+<!-- TEMPLATE: project skill. Target: .claude/skills/pr-review/SKILL.md (and references/checklist.md next to it). Fill {{MAIN_BRANCH}} and {{AGENT_LANGUAGE}}, add trigger phrases in the owner's language to the description; delete this comment. See handbook/09-development-workflow.md#7-pull-requests. -->
 # PR review: the reviewer's point of view, right before the PR
 
 The goal is a PR that a careful reviewer, human or bot, approves without a round of "please rename this", "this cast hides something", "where is the test for this branch?". Each of those comments costs the reviewer's time and the author a context switch.
@@ -33,7 +33,7 @@ Report only what you verified: open the exact lines, grep to prove duplicates or
 
 ## 5. Report
 
-Write in {{OWNER_LANGUAGE}}. No em dash. Lead with a one-line verdict (ready to open, or N warnings and M suggestions), then the findings, most severe first:
+Write in {{AGENT_LANGUAGE}}. No em dash. Lead with a one-line verdict (ready to open, or N warnings and M suggestions), then the findings, most severe first:
 
 ```text
 **Warning** (quality) `path/to/file.ts:42`

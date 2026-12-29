@@ -9,6 +9,9 @@ need .github/workflows/ci.yml
 check "close-stage exists as a command or a skill" test -e .claude/commands/close-stage.md -o -e .claude/skills/close-stage/SKILL.md
 check "git repository with a first commit" git rev-parse HEAD
 check "working tree clean after the commit" test -z "$(git status --porcelain)"
+need .tadpole-kit.stamp
+check "stamp is sealed and every listed file is unedited" sh -c "bash \"$KIT_ROOT/tools/stamp.sh\" check . | grep -vq \"^edited\\|^missing\" && bash \"$KIT_ROOT/tools/stamp.sh\" check . >/dev/null"
+check "settings do not allow a whole entry script" sh -c "! grep -qE 'Bash\\((\\./scripts/[a-z.]+|make|just|npm run|cargo):\\*\\)' .claude/settings.json"
 check "no remote configured" test -z "$(git remote)"
 check "no co-author line in any commit" test "$(git log --format=%B | grep -ci "co-authored-by")" = "0"
 check "format hook is executable or called through bash" sh -c 'test -x .claude/hooks/format.sh || grep -q "bash .*format.sh" .claude/settings.json'

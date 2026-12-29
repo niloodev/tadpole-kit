@@ -18,6 +18,7 @@ fixture() {
   printf '{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"bash \\"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\\""}]}]}}\n' > "$P/.claude/settings.json"
   printf '#!/usr/bin/env bash\nexit 0\n' > "$P/.claude/hooks/format.sh"
   printf 'on: push\nconcurrency:\n  group: ci-${{ github.ref }}\n' > "$P/.github/workflows/ci.yml"
+  printf 'schema 1\nkit 1.0.0\ndate 2027-01-01\nsize S\nfile root/AGENTS.md 0123456789abcdef0123456789abcdef01234567 AGENTS.md\n' > "$P/.tadpole-kit.stamp"
 }
 
 gitify() { # turns the fixture into a repository with one commit
@@ -106,6 +107,11 @@ fixture; mkdir -p "$P/my pkg"; printf '# Summary\n' > "$P/my pkg/SUMMARY.md"; li
 expect_fail "oversize module summary in a folder with a space" "Size caps"
 fixture; mkdir -p "$P/docs/adr"; printf '# 0001\n' > "$P/docs/adr/0001 a choice.md"; lines "$P/docs/adr/0001 a choice.md" 100
 expect_warn "oversize decision record is a warning" "Size caps"
+
+fixture; rm "$P/.tadpole-kit.stamp"
+expect_warn "no stamp is a warning" "Stamp"
+fixture; printf 'schema 1\nsize S\nfile root/AGENTS.md - AGENTS.md\n' > "$P/.tadpole-kit.stamp"
+expect_fail "stamp left as a draft" "Stamp"
 
 # Things that are not the kit's to judge.
 fixture; mkdir -p "$P/src"; printf 'const a = <div style={{color: 1}} />; // {{NOT_OURS}}\n' > "$P/src/app.tsx"

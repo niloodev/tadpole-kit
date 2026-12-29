@@ -1,5 +1,5 @@
 # TEMPLATE: CI on push to main and on PRs. Target: .github/workflows/ci.yml.
-# Replace every {{PLACEHOLDER}} with the project command (ideally the same ./scripts/dev.sh entry the agents use).
+# Replace every placeholder with the project command (ideally the same entry point the agents use).
 # Split into one job per app in a monorepo (backend / web / mobile). Delete this header.
 name: CI
 

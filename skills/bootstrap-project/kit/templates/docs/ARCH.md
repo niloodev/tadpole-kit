@@ -1,7 +1,7 @@
 <!-- TEMPLATE: project architecture adaptation. Target: /docs/ARCH.md (always loaded, keep it under ~150 lines). Full rationale lives in the handbook (handbook/03-architecture.md); this file states only what this project chose. Sections marked (UI only) or (if HTTP API) are deleted when they do not apply. Delete this comment. -->
 # Architecture
 
-Adapted from the stack-agnostic guide in `{{HANDBOOK_URL}}/handbook/03-architecture.md` (MVC + Atomic Design).
+Adapted from the stack-agnostic guide of [tadpole-kit](https://github.com/niloodev/tadpole-kit) (`handbook/03-architecture.md`).
 Technology slots are filled in the table at the end; everything above it is stack-independent.
 
 ## Layers and dependency rule
@@ -83,6 +83,14 @@ New module: create it, register it, add its `SUMMARY.md` and one line here.
 - Types written separately from validation
 - Permission checked only in the UI
 - Global singleton store for per-instance state
+
+## Budgets (if budgets)
+
+Targets sit next to measured values; re-measure at every stage that could move them.
+
+| Goal | Target | Measured (stage) |
+|---|---|---|
+| {{BUDGET_GOAL}} | {{BUDGET_TARGET}} | {{BUDGET_MEASURED}} |
 
 ## Technology slots
 

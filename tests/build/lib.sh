@@ -1,5 +1,6 @@
 # Helpers for expect.sh files. Source it: . "$(dirname "$0")/../../lib.sh"
 bad=0
+KIT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 need() { [ -e "$1" ] || { echo "FAIL missing $1"; bad=1; }; }
 absent() { [ ! -e "$1" ] || { echo "FAIL should not exist: $1"; bad=1; }; }
 check() { # description, then a command

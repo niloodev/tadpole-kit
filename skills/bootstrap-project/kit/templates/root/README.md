@@ -1,7 +1,6 @@
-<!-- TEMPLATE: public README for humans (English). Target: /README.md. Fill placeholders, remove sections that do not apply, delete this comment. See handbook/13-writing-and-presentation.md. -->
+<!-- TEMPLATE: public README for humans (English). Target: /README.md. Fill placeholders. Markers: (if a logo); (if it runs services); (if it is run by its users: CLI, library, app); (if deployed); (M+). Delete lines and sections whose marker does not apply, then delete the markers and this comment. See handbook/13-writing-and-presentation.md. -->
 <h1 align="center">
-  <img src="{{LOGO_PATH}}" alt="{{PROJECT_NAME}}" width="160" />
-  <br />
+  (if a logo) <img src="{{LOGO_PATH}}" alt="{{PROJECT_NAME}}" width="160" /><br />
   {{PROJECT_NAME}}
 </h1>
 
@@ -10,6 +9,7 @@
 <p align="center">
   <a href="#about">About</a> •
   <a href="#setup">Setup</a> •
+  <a href="#usage">Usage</a> •
   <a href="#production">Production</a> •
   <a href="#architecture">Architecture</a> •
   <a href="#tools">Tools</a> •
@@ -27,19 +27,28 @@
 Requirements: {{REQUIREMENTS}}.
 
 ```bash
-cp .env.example .env
-./scripts/dev.sh up
+{{SETUP_COMMANDS}}
 ```
 
-Run (`./scripts/dev.sh test all`) to run every test suite, and (`./scripts/dev.sh help`) to list all commands.
+Run `{{TEST_CMD}}` to run the tests, and `{{HELP_CMD}}` to list all commands.
+
+(if it runs services)
 
 | Service | URL |
 |---|---|
 | {{SERVICE}} | {{URL}} |
 
+## Usage
+
+(if it is run by its users: CLI, library, app)
+
+```bash
+{{USAGE_EXAMPLE}}
+```
+
 ## Production
 
-{{PRODUCTION_STEPS}}
+(if deployed) {{PRODUCTION_STEPS}}
 
 ## Architecture
 
@@ -69,13 +78,13 @@ Full details in `docs/ARCH.md`.
 ##### Code formatter, and other environment development tools.
 
 - [{{TOOL}}]({{TOOL_URL}}) ({{TOOL_ROLE}})
-- [Claude Code](https://claude.com/claude-code) (parallel review agents and project skills)
+- (M+) [Claude Code](https://claude.com/claude-code) (parallel review agents and project skills)
 
 ## Author
 
 **made by {{AUTHOR_HANDLE}} | {{AUTHOR_NAME}}**
 
-Distributed under the **MIT** license. See `LICENSE` for more information.
+Distributed under the **{{LICENSE_NAME}}** license. See `LICENSE` for more information.
 
 **ANY TIPS OR FEEDBACK IS HIGHLY APPRECIATED! 🐸**
 

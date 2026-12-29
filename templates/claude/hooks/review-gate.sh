@@ -9,8 +9,8 @@
 # Fill REVIEWERS and CHECKS below; delete this header block (keep the shebang).
 set -uo pipefail
 
-REVIEWERS="security-reviewer, quality-reviewer, performance-reviewer"   # {{REVIEWERS}}
-CHECKS="./scripts/dev.sh lint && ./scripts/dev.sh test all"            # {{LINT_CMD}} + {{TYPECHECK_CMD}} + {{TEST_CMD}}
+REVIEWERS="{{REVIEWERS}}"   # the reviewer agents this project installed, comma separated
+CHECKS="{{LINT_CMD}} && {{TEST_CMD}}"            # the project's checks, as one shell command
 
 ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || true)}"
 [ -n "$ROOT" ] || exit 0
