@@ -25,7 +25,7 @@
 
 In numbers, counted by [`scripts/count.sh`](./scripts/count.sh) at each release:
 
-v0.0.0: 15 chapters, 43 template files (7 reviewers, 5 skills, 2 hooks, 2 workflows), 5 checklists, 4 tools and 3 installable skills.
+v1.0.0: 15 chapters, 43 template files (7 reviewers, 5 skills, 2 hooks, 2 workflows), 5 checklists, 4 tools and 3 installable skills.
 
 ## Install
 

@@ -1,0 +1,99 @@
+# Which file each harness size gets. The single source for per-file sizing; tab separated.
+# template: path under templates/ (or a tool under tools/). target: path in the project.
+# S, M, L: yes, no, optional (ask, default no), or a condition; a+b means both must hold.
+# Conditions: most are settled in the interview (phase 0), areas in phase 1 and measured in phase 2.
+# Each one that holds is written to the stamp as "when <condition>":
+#   ui           the project has a user interface
+#   services     it runs a database or another service locally
+#   env          it reads environment variables
+#   sensitive    it holds secrets, talks to the network, stores personal data, or takes input from people
+#                other than the one running it. A local tool reading its own user's files does not count
+#   deployed     it runs somewhere other than the developer's machine, or other people install it
+#   interface    it exposes an interface other programs or people call: HTTP, RPC, events, a public library
+#                API, or a CLI with more than about 5 commands. A user interface alone does not count
+#   budgets      there are budgets or a reference scale
+#   rules        there are domain rules beyond plain data handling: laws, contracts, money, state machines,
+#                or permissions that depend on roles or ownership
+#   docs-heavy   documentation is a deliverable of the project
+#   autonomous   agents work on their own for long stretches
+#   gate         at M: agents run long autonomous sessions and the review gate was chosen
+#   areas        at M: 4 or more feature areas
+#   workspace    several packages, crates or apps in one repository
+#   measured     a decision needs a measurement or a risk table
+#   procedure    the project has a procedure of its own worth a skill
+#   github       the repository is, or will be, hosted on GitHub (the default when the user does not say)
+#   prs          changes land through pull requests
+#   binaries     it ships binaries or installers
+#   mit          the user chose the MIT license
+# Markers used in templates beyond the conditions above, grouped by what decides them. Size markers, "(UI only)"
+# and joins with "and" or "or" follow from these. A marker never asks for more than the interview or the project shows.
+#   A condition under another spelling: (if env vars) env; (if the project uses PRs) prs; (if the review gate is
+#     installed) gate; (if it exposes an interface) interface; (if a workspace or plugins) workspace;
+#     (if the security reviewer is installed) its manifest row holds
+#   Question 2: (if roles); (if roles nest) there is a hierarchy; (if roles and accounts) there are accounts to
+#     sign in with; (if roles and a backend) a server decides, not the browser
+#   Question 3: (if web); (if a CLI); (if a library); (if an HTTP API); (if a browser app with no backend);
+#     (if a CLI or a tool that takes paths) its user names files or folders
+#   Question 4 and the stack chosen: (if a database) a database engine; (if it stores data) anything persistent,
+#     files included; (if a schema tool); (if compiled); (if dependencies); (if a formatter);
+#     (if a separate type check); (if generated code); (if the language has re-export files);
+#     (if units are folders with suffix files) the web and TypeScript form of a unit; (if a composition root)
+#   Phase 4, the entry point: (if there is something to build); (if the entry point has a help command);
+#     (if it has to be running) a server or app must be up before anyone can try or measure it
+#   Question 8 and phase 1: (if personal data); (if laws or contracts apply); (if the domain has states);
+#     (if the domain has its own vocabulary); (if the domain has entities with invariants)
+#   Question 10: (if hosted) it runs on a server or is published as a static site; (if a static site);
+#     (if installed by its users); (if a registry); (if cloned and run);
+#     (if its users run it themselves: CLI, library, script) nobody opens it in a browser
+#   Question 11: (if a logo); (if a license); (if the author handle is known); (if a private repository)
+#   Question 13: (if a design critic); (if a design source); (if the project has a component lab)
+#   Question 14: (if external services)
+#   The code, in docs only (add the row back when the feature appears): (if sessions); (if events);
+#     (if networked); (if it starts processes)
+#   Retrofit: (if retrofit and the code does not follow this file yet)
+# Checked by scripts/check-manifest.sh.
+template	target	S	M	L	note
+root/AGENTS.template.md	AGENTS.md	yes	yes	yes	The router. 60 lines or fewer. The template has another name so no agent loads it as instructions
+root/CLAUDE.template.md	CLAUDE.md	yes	yes	yes	Imports AGENTS.md and the always-loaded docs
+root/README.md	README.md	yes	yes	yes	Written last, in phase 8
+root/LICENSE-MIT	LICENSE	mit	mit	mit	Another license: the text the user chose, no template
+root/.editorconfig	.editorconfig	yes	yes	yes	
+root/.gitattributes	.gitattributes	yes	yes	yes	
+root/gitignore.snippet	.gitignore	yes	yes	yes	Merge into the stack's own ignore file; never replace it
+root/env.example	.env.example	env	env	env	Keep only the groups the project uses
+docs/DOMAIN.md	docs/DOMAIN.md	yes	yes	yes	Holds the Scope section
+docs/DECISIONS.md	docs/DECISIONS.md	yes	yes	yes	
+docs/ARCH.md	docs/ARCH.md	yes	yes	yes	S: keep it short
+docs/RULES.md	docs/RULES.md	yes	yes	yes	S: keep it short
+docs/ROADMAP.md	docs/ROADMAP.md	optional	yes	yes	S without it: a Next list in AGENTS.md
+docs/CHANGELOG.md	CHANGELOG.md	optional	yes	yes	
+docs/SECURITY.md	docs/SECURITY.md	sensitive	yes	yes	Keep only the rows whose marker holds
+docs/DEPLOY.md	docs/DEPLOY.md	deployed	deployed	deployed	One section per way of shipping (served, static site, installed, registry, clone): keep only this project's
+docs/DESIGN.md	docs/DESIGN.md	ui	ui	ui	
+docs/API.md	docs/API.md	interface	interface	interface	S: only an interface others consume; otherwise a Usage section in README. One table per kind of interface: keep only this project's
+docs/VALIDATE.md	docs/VALIDATE.md	no	autonomous	yes	
+docs/adr.md	docs/adr/NNNN-slug.md	measured	measured	measured	One file per decision that needs a measurement or a risk table
+docs/concept.md	docs/concepts/AREA_SLUG.md	no	areas	yes	Plus the link .claude/rules/AREA_SLUG.md and one line in the concept index of AGENTS.md
+docs/module-SUMMARY.md	PACKAGE/SUMMARY.md	no	optional	workspace	One per package or crate, only in a workspace
+tools/make-settings.sh	.claude/settings.json	yes	yes	yes	Not a template: the tool prints the file. See its header for the options
+claude/hooks/format.sh	.claude/hooks/format.sh	optional	yes	yes	With it: pass --format-hook to make-settings.sh
+claude/hooks/review-gate.sh	.claude/hooks/review-gate.sh	no	gate	yes	With it: pass --gate to make-settings.sh
+claude/agents/quality-reviewer.md	.claude/agents/quality-reviewer.md	yes	yes	yes	
+claude/agents/security-reviewer.md	.claude/agents/security-reviewer.md	sensitive	yes	yes	
+claude/agents/a11y-reviewer.md	.claude/agents/a11y-reviewer.md	no	ui	ui	
+claude/agents/visual-reviewer.md	.claude/agents/visual-reviewer.md	no	ui	ui	
+claude/agents/performance-reviewer.md	.claude/agents/performance-reviewer.md	no	budgets	budgets	
+claude/agents/domain-reviewer.md	.claude/agents/domain-reviewer.md	no	rules	rules	
+claude/agents/docs-reviewer.md	.claude/agents/docs-reviewer.md	no	docs-heavy	docs-heavy	
+claude/skills/new-feature/SKILL.md	.claude/skills/new-feature/SKILL.md	no	yes	yes	
+claude/skills/verify/SKILL.md	.claude/skills/verify/SKILL.md	no	yes	yes	S: a Verify section in AGENTS.md instead
+claude/skills/review-change/SKILL.md	.claude/skills/review-change/SKILL.md	no	yes	yes	
+claude/skills/pr-review/SKILL.md	.claude/skills/pr-review/SKILL.md	no	prs	prs	S with pull requests: the pre-PR rule line in AGENTS.md instead
+claude/skills/pr-review/references/checklist.md	.claude/skills/pr-review/references/checklist.md	no	prs	prs	Travels with pr-review
+claude/skills/_skill-template/SKILL.md	.claude/skills/SKILL_NAME/SKILL.md	no	procedure	procedure	Starting point for a skill of the project's own
+claude/skills/close-stage/SKILL.md	.claude/skills/close-stage/SKILL.md	no	yes	yes	Only the user starts it: /close-stage N
+github/workflows/ci.yml	.github/workflows/ci.yml	github	github	github	Jobs by size: see the CI row of the sizing table in handbook/02
+github/workflows/release.yml	.github/workflows/release.yml	github+binaries	github+binaries	github+binaries	
+github/pull_request_template.md	.github/pull_request_template.md	no	github+prs	github+prs	
+github/ISSUE_TEMPLATE/bug.md	.github/ISSUE_TEMPLATE/bug.md	no	github	github	
+github/ISSUE_TEMPLATE/feature.md	.github/ISSUE_TEMPLATE/feature.md	no	github	github	
