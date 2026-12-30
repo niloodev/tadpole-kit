@@ -5,7 +5,7 @@ Status: **accepted** · 2026-12-29
 ## Decision
 
 - The repository root is the plugin and its own marketplace (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` with `source: "./"`).
-- A skill's instructions live in `src/skills/<name>/SKILL.md`. A built skill folder carries `SKILL.md`, `kit/` (a copy of `handbook/`, `templates/`, `checklists/` and `tools/`), `LICENSE` and `VERSION`, and addresses its files by paths relative to its own `SKILL.md`.
+- A skill's instructions live in `src/skills/<name>/SKILL.md`. A built skill folder carries `SKILL.md`, `kit/` (a copy of `handbook/`, `templates/`, `checklists/` and `tools/`), `LICENSE`, `VERSION` and, once a release wrote one, `CHANGELOG.md` (decision #43), and addresses its files by paths relative to its own `SKILL.md`.
 - `skills/` at the root is the released build: `scripts/release.sh` writes it whole, and it changes in release commits only (decision #33, which replaced the first plan of holding back only the `kit/` copy). `scripts/sync-skills.sh --dev` builds the same thing into `build/plugin/` for tests.
 - The root `CLAUDE.md` is removed; `AGENTS.md` is read directly.
 - Releases are prepared locally with `commit-and-tag-version`, with commit and tag creation skipped so the owner commits and signs.

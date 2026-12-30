@@ -1,5 +1,5 @@
 {
-  "header": "# Changelog\n\nWhat changed for people who install tadpole-kit, newest first. Versions follow the policy in [CONTRIBUTING.md](CONTRIBUTING.md#versions). Written by `scripts/release.sh` from the commit titles; do not edit by hand.\n",
+  "header": "# Changelog\n\nWhat changed for people who install tadpole-kit, newest first. Versions follow the policy in [CONTRIBUTING.md](https://github.com/niloodev/tadpole-kit/blob/main/CONTRIBUTING.md#versions). Written by `scripts/release.sh` from the commit titles; do not edit by hand.\n",
   "packageFiles": [{ "filename": ".claude-plugin/plugin.json", "type": "json" }],
   "bumpFiles": [{ "filename": ".claude-plugin/plugin.json", "type": "json" }],
   "types": [

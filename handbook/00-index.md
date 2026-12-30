@@ -90,7 +90,7 @@ src/skills/                 the skills' own instructions: bootstrap-project, tad
 skills/                     the released, installable skills: built by the release script, never edited
 handbook/                   this material
 templates/
-  root/                     AGENTS.md, CLAUDE.md, README.md, LICENSE-MIT, editor and git configs, env.example
+  root/                     AGENTS.template.md, CLAUDE.template.md, README.md, LICENSE-MIT, editor and git configs, env.example
   manifest.tsv              which file each size gets; placeholders.tsv: where each value comes from
   docs/                     ARCH, RULES, DESIGN, DOMAIN, SECURITY, DEPLOY, API, ROADMAP, DECISIONS, CHANGELOG, VALIDATE, concept, module-SUMMARY, adr
   claude/                   hooks/, agents/, skills/

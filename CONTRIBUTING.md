@@ -34,7 +34,7 @@ tadpole-kit is a handbook that also ships as installable skills. This page says 
 | `claude plugin eval build/plugin --ablation none --no-publish` | The skill loads for the right requests | Model calls |
 | `bash tests/build/run.sh` | Full bootstraps on throwaway folders | Model calls; you start it, not an agent |
 
-The free checks run in CI on every push. The two that make model calls run on your machine only.
+The free checks run in CI on every pull request and push to `main`. The two that make model calls run on your machine only.
 
 ## Commit titles
 

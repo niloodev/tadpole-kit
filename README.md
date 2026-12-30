@@ -25,7 +25,7 @@
 
 In numbers, counted by [`scripts/count.sh`](./scripts/count.sh) at each release:
 
-v0.0.0: 15 chapters, 43 template files (7 reviewers, 6 skills, 2 hooks, 2 workflows), 5 checklists, 4 tools and 3 installable skills.
+v0.0.0: 15 chapters, 43 template files (7 reviewers, 5 skills, 2 hooks, 2 workflows), 5 checklists, 4 tools and 3 installable skills.
 
 ## Install
 
@@ -42,7 +42,7 @@ In other agents that load skill folders (Codex, Cursor and others):
 npx skills add niloodev/tadpole-kit
 ```
 
-Each skill carries the handbook, the templates and the tools with it: nothing is fetched at run time. The skills run with your permissions, so read [`SECURITY.md`](./SECURITY.md) first. To stay on one version, install a tag: `npx skills add niloodev/tadpole-kit#v1.0.0`.
+Each skill carries the handbook, the templates and the tools with it: nothing is fetched at run time. The skills run with your permissions, so read [`SECURITY.md`](./SECURITY.md) first. To stay on one version, install a tag: `npx skills add niloodev/tadpole-kit#v1.0.0`. To update: `claude plugin update tadpole-kit@niloodev` or `npx skills update`. What each version changed: [releases](https://github.com/niloodev/tadpole-kit/releases).
 
 ## How to use
 
@@ -99,7 +99,7 @@ src/skills/               the skills' own instructions
 skills/                   the released, installable skills (built by scripts/release.sh; do not edit)
 handbook/                 the material (00 to 14)
 templates/
-  root/                   AGENTS.md, CLAUDE.md, README, LICENSE, editor and git config, env example
+  root/                   AGENTS and CLAUDE templates, README, LICENSE, editor and git config, env example
   docs/                   ARCH, RULES, DESIGN, DOMAIN, SECURITY, DEPLOY, API, ROADMAP, DECISIONS, ...
   claude/                 hooks, reviewer agents, skills
   manifest.tsv            which file each size gets; placeholders.tsv: where each value comes from
@@ -130,7 +130,7 @@ assets/                   the symbol (symbol.txt) and the images scripts/make-as
 ##### Code formatter, and other environment development tools.
 
 - [EditorConfig](https://editorconfig.org/) (Consistent whitespace and line endings)
-- [GitHub Actions](https://github.com/features/actions) (Runs `scripts/check-docs.sh` on every push)
+- [GitHub Actions](https://github.com/features/actions) (Runs the free checks on every pull request and push to `main`)
 
 ## Author
 
