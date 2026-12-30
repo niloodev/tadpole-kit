@@ -342,6 +342,7 @@ The stamp written in phase 8 records, for each file, the template it came from, 
 | Changed | Edited by the project | Show a diff; the user decides |
 | Gone from the kit | Anything | The file stays; the stamp line goes |
 | New in the manifest for this size and these conditions | Absent | Add, or offer when the row is optional |
+| The same | Present, written by the project | Leave it |
 | Any | Deleted by the project | Leave it out |
 
 A file the user chose to keep stays marked as edited, so the next upgrade offers the diff again. A project without a stamp is a [retrofit](#retrofit-mode-the-project-already-exists).

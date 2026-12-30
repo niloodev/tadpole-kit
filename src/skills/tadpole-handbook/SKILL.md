@@ -46,7 +46,8 @@ An answer reads at most **two** kit files. When the question needs more, answer 
 | Settings and the allowlist | `kit/handbook/06-agent-harness.md#settingsjson-the-allowlist` | |
 | A format hook | `kit/handbook/06-agent-harness.md#posttooluse-auto-format` | `kit/templates/claude/hooks/format.sh` |
 | The review gate | `kit/handbook/06-agent-harness.md#stop-the-review-gate` | `kit/templates/claude/hooks/review-gate.sh` |
-| Rule, skill, subagent, hook or memory | `kit/handbook/06-agent-harness.md#choosing-the-right-mechanism` | |
+| Rule, skill, subagent, hook or memory | `kit/handbook/08-skills.md#2-skill-vs-rule-vs-subagent-vs-hook-vs-memory` | |
+| Memory, what goes in it | `kit/handbook/06-agent-harness.md#memory` | |
 | Other agent tools than Claude Code | `kit/handbook/06-agent-harness.md#portability-to-other-tools` | |
 | Which reviewers exist | `kit/handbook/07-review-agents.md#3-the-lens-catalog` | `kit/templates/claude/agents/` |
 | Adding a reviewer | `kit/handbook/07-review-agents.md#14-designing-a-new-lens` | `kit/templates/claude/agents/quality-reviewer.md` |
@@ -54,6 +55,7 @@ An answer reads at most **two** kit files. When the question needs more, answer 
 | Running reviewers, fixing, re-running | `kit/handbook/07-review-agents.md#6-orchestration-the-review-loop` | `kit/templates/claude/skills/review-change/SKILL.md` |
 | Which findings to fix | `kit/handbook/07-review-agents.md#10-triage-rules` | |
 | Writing a skill | `kit/handbook/08-skills.md#6-body-structure` | `kit/templates/claude/skills/_skill-template/SKILL.md` |
+| Skill frontmatter and size caps | `kit/handbook/08-skills.md#4-frontmatter` | |
 | A skill description that triggers | `kit/handbook/08-skills.md#5-writing-descriptions-that-trigger` | |
 | Adopting a third-party skill | `kit/handbook/08-skills.md#15-third-party-skills` | |
 | The stage loop, who validates and when | `kit/handbook/09-development-workflow.md#1-the-stage-loop` | `kit/templates/claude/skills/close-stage/SKILL.md` |
@@ -63,8 +65,10 @@ An answer reads at most **two** kit files. When the question needs more, answer 
 | The one entry point for commands | `kit/handbook/09-development-workflow.md#8-the-single-entry-script` | |
 | Environment variables | `kit/handbook/09-development-workflow.md#9-environment-variables` | `kit/templates/root/env.example` |
 | CI | `kit/handbook/09-development-workflow.md#11-ci` | `kit/templates/github/workflows/ci.yml` |
-| Releases, versions, changelog | `kit/handbook/09-development-workflow.md#12-releases` | `kit/templates/github/workflows/release.yml` |
+| Releases | `kit/handbook/09-development-workflow.md#12-releases` | `kit/templates/github/workflows/release.yml` |
+| Versions and the changelog | `kit/handbook/09-development-workflow.md#6-versioning-and-changelog` | `kit/templates/docs/CHANGELOG.md` |
 | Which tests each layer gets | `kit/handbook/10-quality-and-testing.md#1-test-strategy-by-layer` | |
+| End-to-end tests | `kit/handbook/10-quality-and-testing.md#4-end-to-end-tests` | |
 | Accessibility | `kit/handbook/10-quality-and-testing.md#5-accessibility` | `kit/templates/claude/agents/a11y-reviewer.md` |
 | Performance budgets | `kit/handbook/10-quality-and-testing.md#7-measured-budgets` | `kit/templates/claude/agents/performance-reviewer.md` |
 | Roles and permission checks | `kit/handbook/11-security-baseline.md#1-authorization` | |
@@ -72,18 +76,21 @@ An answer reads at most **two** kit files. When the question needs more, answer 
 | Dependencies and supply chain | `kit/handbook/11-security-baseline.md#7-supply-chain` | |
 | What an agent may run or touch | `kit/handbook/11-security-baseline.md#11-agent-safety` | |
 | The checklist for a security change | `kit/handbook/11-security-baseline.md#12-the-change-checklist` | `kit/checklists/security-change.md` |
-| Design tokens and themes | `kit/handbook/12-design-system.md#3-token-layers` | `kit/templates/docs/DESIGN.md` |
+| Design tokens | `kit/handbook/12-design-system.md#3-token-layers` | `kit/templates/docs/DESIGN.md` |
+| Themes | `kit/handbook/12-design-system.md#4-theme-swaps-with-data-attributes` | |
 | Visual review, what agents can judge | `kit/handbook/12-design-system.md#10-visual-review-agents-vs-humans` | `kit/templates/claude/agents/visual-reviewer.md` |
 | Language and writing rules | `kit/handbook/13-writing-and-presentation.md#2-writing-rules-for-generated-text` | |
 | The README | `kit/handbook/13-writing-and-presentation.md#7-the-readme-template` | `kit/templates/root/README.md` |
-| Why a practice exists, the principle | `kit/handbook/01-principles.md` | |
+| Why a practice exists | `kit/handbook/01-principles.md`: only the numbered principle that fits | |
+| Definition of done | `kit/handbook/03-architecture.md#definition-of-done` | `kit/checklists/definition-of-done.md` |
+| A new module | `kit/handbook/03-architecture.md#recipes` | `kit/checklists/new-module.md` |
 | Mistakes the kit learned from | `kit/handbook/14-case-studies.md#11-mistakes-worth-learning-from` | |
 
 ## Steps
 
 1. **Answer from the section.** Give the rule as the handbook states it, then the reason in one line. Do not add practices the section does not have.
 2. **Check the project.** In a project with its own `AGENTS.md`, `docs/RULES.md` or decision log, look for what they say on the topic. Where the project decided otherwise, the project wins: give both and say which holds here. When the project says nothing different, do not mention the check.
-3. **Adding a piece** (the user asked for the file, not only the answer): copy the template into the project, fill each `{{PLACEHOLDER}}` from the project's own files (search `kit/templates/placeholders.tsv` for the name when its source is unclear), delete the `TEMPLATE:` comment and what each marker that does not apply covers, then the markers. Link the new file from where the section says it is listed (the root agent file, the review skill). Leave `.tadpole-kit.stamp` as it is. The two-file limit is for answers, not for this step.
+3. **Adding a piece** (the user asked for the file, not only the answer): copy the template into the project, fill each `{{PLACEHOLDER}}` from the project's own files (search `kit/templates/placeholders.tsv` for the name when its source is unclear), delete the `TEMPLATE:` comment and what each marker that does not apply covers, then the markers. Link the new file from where the section says it is listed (the root agent file, the review skill). Leave `.tadpole-kit.stamp` as it is: an upgrade sees the new file as the project's own and never overwrites it. The two-file limit is for answers, not for this step.
 
 ## Stop conditions
 

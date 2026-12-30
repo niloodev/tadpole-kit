@@ -8,8 +8,9 @@
 #   deleted   the project removed the file: leave it out unless the user wants it back
 #   retired   this kit no longer has the template: the file stays, the stamp line goes
 #   add       the manifest gives this size and these conditions a file the project does not have
+#   exists    the same, but a file is already at that path and the stamp does not list it: never overwrite
 #   offer     the same, for a row marked optional
-# then a summary. Exit 0 with a plan, 2 when there is no usable stamp.
+# then a summary. Exit 0 with a plan, 2 when there is no usable stamp or the stamp is from a newer kit.
 set -u
 
 target="${1:-.}"
@@ -37,8 +38,21 @@ kit_was="$(sed -n 's/^kit //p' "$STAMP" | tr -d '\r' | head -1)"
 size="$(sed -n 's/^size //p' "$STAMP" | tr -d '\r' | head -1)"
 whens=" $(sed -n 's/^when //p' "$STAMP" | tr -d '\r' | tr '\n' ' ')"
 
+newer() { # is version $1 above $2? Compares the three numbers; anything after them is ignored
+  a="${1%%[!0-9.]*}"; b="${2%%[!0-9.]*}"
+  for i in 1 2 3; do
+    x="$(printf '%s' "$a" | cut -d. -f"$i")"; y="$(printf '%s' "$b" | cut -d. -f"$i")"
+    x="${x:-0}"; y="${y:-0}"
+    [ "$x" -gt "$y" ] 2>/dev/null && return 0
+    [ "$x" -lt "$y" ] 2>/dev/null && return 1
+  done
+  return 1
+}
+if [ -n "$kit_was" ] && [ "$kit_now" != "unknown" ] && newer "$kit_was" "$kit_now"; then
+  echo "upgrade-plan: the stamp is from kit $kit_was, newer than this kit ($kit_now): update the installed kit first"; exit 2
+fi
 echo "kit $kit_was -> $kit_now, size $size, conditions:${whens% }"
-keep=0; refresh=0; merge=0; deleted=0; retired=0; add=0; offer=0; used=""
+exists=0; keep=0; refresh=0; merge=0; deleted=0; retired=0; add=0; offer=0; used=""
 while IFS= read -r line || [ -n "$line" ]; do
   line="${line%"$CR"}"
   case "$line" in "file "*) ;; *) continue ;; esac
@@ -76,8 +90,13 @@ $tpl
        for c in $(printf '%s' "$v" | tr '+' ' '); do case "$whens " in *" $c "*) ;; *) act="" ;; esac; done ;;
   esac
   [ -n "$act" ] || continue
-  if [ "$act" = "add" ]; then add=$((add + 1)); else offer=$((offer + 1)); fi
-  printf '%-8s %s  <- %s  (%s)\n' "$act" "$tgt" "$tpl" "size $size: $v"
+  why="size $size: $v"
+  case "$tgt" in
+    *NNNN*|*AREA_SLUG*|PACKAGE/*|*SKILL_NAME*) why="$why; the path is a pattern, one file per item, never a file with this literal name" ;;
+    *) if [ -e "$tgt" ]; then act="exists"; why="$why; in the project, not in the stamp: leave it, never overwrite"; fi ;;
+  esac
+  case "$act" in add) add=$((add + 1)) ;; offer) offer=$((offer + 1)) ;; exists) exists=$((exists + 1)) ;; esac
+  printf '%-8s %s  <- %s  (%s)\n' "$act" "$tgt" "$tpl" "$why"
 done < "$MANIFEST"
 
-echo "plan: $refresh refresh, $merge merge, $add add, $offer offer, $deleted deleted, $retired retired, $keep keep"
+echo "plan: $refresh refresh, $merge merge, $add add, $exists exists, $offer offer, $deleted deleted, $retired retired, $keep keep"

@@ -122,9 +122,10 @@ kit $version
 date $(date +%Y-%m-%d)
 " ;;
         "base "*)
-          # kept only for a file line this run leaves alone
+          # kept only for a file line this run leaves alone; one whose file line is gone is dropped
           rest="${line#base }"; path="${rest#* }"
-          if [ "$cmd" = "update" ] && ! grep -qxF "file $(tpl_of "$path") - $path" "$STAMP"; then
+          owner="$(tpl_of "$path")"
+          if [ "$cmd" = "update" ] && [ -n "$owner" ] && ! tr -d '\r' < "$STAMP" | grep -qxF "file $owner - $path"; then
             out="${out}${line}
 "
           fi ;;

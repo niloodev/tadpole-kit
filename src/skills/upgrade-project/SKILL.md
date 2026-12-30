@@ -25,7 +25,7 @@ The `kit/` folder next to this file holds the current `templates/` (with `manife
 
 ## Steps
 
-1. **Show the plan** before any change: the summary line and one row per `merge`, `add`, `offer`, `deleted` and `retired` line; `refresh` and `keep` as counts. Nothing but `keep`: say the project is up to date and stop. The final gap table (`Action | File | What changed`) comes at the end, when you know which refreshed files really changed.
+1. **Show the plan** before any change: the summary line and one row per `merge`, `add`, `exists`, `offer`, `deleted` and `retired` line; `refresh` and `keep` as counts. Nothing but `keep`, `exists` and `offer`: say the project is up to date, name the offers in one line and stop. The final gap table (`Action | File | What changed`) comes at the end, when you know which refreshed files really changed.
 2. **Ask to go ahead**, unless the user already said to apply or is away. Work on a branch (`chore/kit-upgrade`, or what the project's branching rule says), never on the main branch.
 3. **Apply each action:**
 
@@ -34,12 +34,13 @@ The `kit/` folder next to this file holds the current `templates/` (with `manife
 | `keep` | Nothing |
 | `refresh` | Write the file again from the new template: every value comes from the current file; a marker holds when the stamp's size and conditions say so, or when the current file already has what it covers. Where the current file and the template say the same thing, keep the current wording. A template line the current file lacks: add it when it is new in the kit or clearly applies; when the bootstrap may have dropped it on purpose, leave it out and list it in the report |
 | `merge` | Prepare the same result but do **not** write it. Show the diff from the current file to the proposal; the user applies all, part or none of it |
-| `add` | Confirm the row's condition still holds, then copy the template as a bootstrap would (`kit/templates/placeholders.tsv` names each value's source) and link it from where its kind is listed in `AGENTS.md` |
+| `add` | Confirm the row's condition still holds, then copy the template as a bootstrap would (`kit/templates/placeholders.tsv` names each value's source) and link it from where its kind is listed in `AGENTS.md`. A path the plan calls a pattern (`AREA_SLUG`, `NNNN`) is one file per item: add none unless the project has the item and lacks its file |
+| `exists` | A file is at that path and the stamp does not list it (the project wrote it, or a retrofit kept it): leave it. Offer a diff against the template only when the user asks |
 | `offer` | Name these in one line; add one only when the user asks |
 | `deleted` | The project removed the file on purpose: leave it out and leave its stamp line, unless the user wants it back. In the files you write, do not name it (a reviewer list, a link) |
 | `retired` | The kit no longer has this template: the file stays, its `file` and `base` lines leave the stamp. Say what the changelog names as its replacement |
 
-4. **Settings** (`tools/make-settings.sh` row): generate again with the `--allow` list read from the current `permissions.allow` and the options for the hooks the project has. Never carry over by hand a rule the tool refuses.
+4. **Settings** (`tools/make-settings.sh` row): generate again with the `--allow` list read from the current `permissions.allow` and the options for the hooks the project has. Never carry over by hand a rule the tool refuses. When the plan calls the settings a `merge`, the generated file is a proposal like any other.
 5. **Docs** (`README.md`, `CHANGELOG.md` and everything under `docs/`) hold the project's own content: bring only the structure and the rules the new template adds or rewords. Every line the project wrote stays, and a section the project keeps somewhere else stays there. A control or practice the new template names and the project does not have yet is written as "planned", never as in place.
 6. **Record:** one entry in the decision log ("Kit upgraded from X to Y", with what was kept by choice).
 7. **Stamp:** for every `refresh` you handled (also one that came out identical), every `merge` the user applied in full and every `add`, set the hash of its `file` line to `-` (for an added file, append `file <template> - <target>`), then run `bash <this skill's folder>/kit/tools/stamp.sh update <target>`. A file the user chose to keep, or applied in part, is not touched in the stamp, so the next upgrade offers its diff again.
@@ -50,12 +51,12 @@ The `kit/` folder next to this file holds the current `templates/` (with `manife
 
 - No stamp, a stamp that does not validate, or a working tree with changes: stop as the preconditions say.
 - A `merge` is never written without a yes given after you showed its diff. With the user away, leave the file as it is and put the diff in the report. When a refreshed file now disagrees with a file waiting as a merge, say which two and what differs.
-- The stamp's kit version is newer than this kit: stop; the installed kit is the one to update.
+- The plan stops because the stamp is from a newer kit: the installed kit is the one to update.
 - A breaking note asks for a product or architecture decision: ask, do not decide.
 
 ## Never
 
-- Overwrite a file the plan calls `merge`, or bring back one it calls `deleted`, without a yes.
+- Overwrite a file the plan calls `merge` or `exists`, or bring back one it calls `deleted`, without a yes.
 - Run `stamp.sh seal` here: it would record every edited file as untouched. Use `update`.
 - Drop content the project wrote, in any file.
 - Bootstrap again, or change the project's size or conditions without the user saying so.

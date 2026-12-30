@@ -83,9 +83,10 @@ for f in [x for part in ('handbook', 'checklists', 'tools') for x in glob.glob(p
             print(f"LINK LEAVES THE KIT  {f} -> {t}")
             bad = 1
 for f in glob.glob('src/skills/*/SKILL.md'):
-    for t in sorted(set(re.findall(r'`(kit/[^`\s]+)`', open(f, encoding='utf-8').read()))):
+    spans = re.findall(r'`([^`\n]+)`', open(f, encoding='utf-8').read())
+    for t in sorted({m.rstrip('.,;:') for span in spans for m in re.findall(r'(?<![\w.-])kit/[^\s`)]*', span)}):
         path, _, anchor = t[4:].partition('#')
-        if path in ('...', ''):
+        if path in ('...', '') or '<' in path or '{' in path:
             continue
         if not os.path.exists(path):
             print(f"MISSING KIT PATH  {f} -> {t}")
