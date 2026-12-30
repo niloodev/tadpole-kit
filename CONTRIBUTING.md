@@ -76,7 +76,7 @@ Releases are prepared on the owner's machine and committed by the owner. CI only
 
 1. On `main`, with a clean tree: `bash scripts/release.sh` (first release or a deliberate jump: `--as 1.0.0`; to preview: `--dry-run`). It runs the free checks, bumps the version, writes `CHANGELOG.md`, rebuilds `skills/` and validates the plugin. It does not commit.
 2. Run the two eval suites on a `--dev` build if the release changes a skill or a template.
-3. Read `git status --short` and `git diff`, then commit, signed: `git add -A && git commit -m "chore: release vX.Y.Z"`.
+3. Read `git status --short` and `git diff`, then commit: `git add -A && git commit -m "chore: release vX.Y.Z"`.
 4. Push `main`. The `release` workflow sees a version without a tag, checks that `skills/` matches the sources and that the changelog has the section, then creates the tag and the GitHub release.
 
 If the `release` workflow fails on the release commit, nothing is tagged. Fix the cause without touching `skills/` (a re-run is enough for a transient failure) or revert the release commit, then prepare the release again: the script refuses to start a new version while the current one has no tag.

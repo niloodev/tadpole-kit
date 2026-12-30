@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepares a release on your machine. It never commits, tags or pushes: you do, with your own signature.
+# Prepares a release on your machine. It never commits, tags or pushes: you do.
 #   bash scripts/release.sh                 next version from the commit titles since the last release
 #   bash scripts/release.sh --as 1.0.0      this exact version (the first release, or a deliberate jump)
 #   bash scripts/release.sh --dry-run       show the next version and changelog, change nothing
@@ -107,6 +107,6 @@ fi
 
 echo
 echo "Ready: v$version ($items change(s) in the changelog). Review with: git status --short && git diff"
-echo "Then commit it yourself (signed), on main:"
+echo "Then commit it yourself, on main:"
 echo "  git add -A && git commit -m \"chore: release v$version\""
 echo "Pushing that commit makes CI create the tag v$version and the GitHub release."
