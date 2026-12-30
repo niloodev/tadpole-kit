@@ -36,7 +36,7 @@ Why tests live next to the code: moving or deleting a unit moves its tests, and 
 
 ## 2. Tests that must always exist
 
-This section owns the list: other chapters and the checklists link here instead of naming a subset. Write the rows whose condition holds into the root agent file under "Always test", and into the quality reviewer checklist.
+This section owns the list: other chapters and the checklists link here instead of naming a subset. Write the rows whose condition holds into the project rules lines of the root agent file, and into the quality reviewer checklist.
 
 | Test | Rule | Required when | Why |
 |---|---|---|---|
@@ -189,7 +189,7 @@ Why: a ban with no exit gets ignored quietly. A ban with a documented exit stays
 
 ## 10. Where the checks run
 
-The set is defined once, as "the checks", in [09](09-development-workflow.md#the-checks).
+The set, and the rule that the agent runs it and reads each output, are defined once, as "the checks", in [09](09-development-workflow.md#the-checks). This section owns only where each one runs.
 
 | Check | Where it runs |
 |---|---|
@@ -200,8 +200,6 @@ The set is defined once, as "the checks", in [09](09-development-workflow.md#the
 | Build | Local command, CI, release |
 | End-to-end (UI, when a user flow changed) | Local command with the app up, CI |
 | Pre-commit hook (optional) | A fast subset: lint and type check. Keep the README in sync with what it really runs |
-
-Before finishing any task the agent runs the checks and reads their output.
 
 ---
 

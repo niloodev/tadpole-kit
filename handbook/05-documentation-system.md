@@ -166,13 +166,16 @@ ADRs can also record **pivots**: a Before / Now table and a "Removed" list ("del
 
 ## Roadmap
 
-One format, the one of the [template](../templates/docs/ROADMAP.md):
+One format, the one of the [template](../templates/docs/ROADMAP.md), which carries the three items of "How a stage closes":
 
 ```markdown
 # Roadmap
 
 ## How a stage closes
-(four numbered lines, kept from the template: checks, user validation, `/close-stage N`, record and commit)
+1. Scope implemented, the checks green.
+2. The user validates it.
+3. The user runs `/close-stage N`, which runs the checks and the reviewers, fixes confirmed findings,
+   records the stage in the roadmap, the decision log and the changelog, asks for approval and commits.
 
 ## Stages
 | # | Delivery | Acceptance criterion | Status |

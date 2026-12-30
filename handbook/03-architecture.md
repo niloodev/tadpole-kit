@@ -42,7 +42,7 @@ Origin: vee (`docs/ARCH.md`, "Software Architecture: a stack-agnostic guide", MV
 | Role | What it is | Example (TS/React) | Example (other UI stacks) | CLI / backend (Go, Rust, Python) |
 |---|---|---|---|---|
 | View | Pure presentation of data it receives | `Button.tsx` | Flutter `Widget.build`, iced `view()` | Output formatter (`text`, `--json`) |
-| Logic unit | State, derived data and handlers for one view | `useButton()` in `Button.hook.ts` | Riverpod provider, ViewModel | Command handler |
+| Logic unit | State, derived data and handlers for one view | `useButton()` in `Button.hook.ts` | Riverpod provider, ViewModel | The function a command calls |
 | Type contract | The unit's input and output types | `Button.types.ts` | Dart class, Rust struct | Go struct, Rust struct, Pydantic model |
 | Barrel | The single public entry of a unit | `index.ts` | `mod.rs`, Dart library export | The package's exported API (Go exported identifiers, Rust `pub use` in `lib.rs`, Python `__init__.py`) |
 | Entry | Route, command, handler or event. Thin: parses input, delegates to a service, maps the result | `route.ts`, `page.tsx` | Screen route, message handler | `cmd/<command>/`, HTTP handler |
@@ -230,7 +230,9 @@ When a feature needs client state, use a store **instantiated per provider**, no
 | Service | Validates input with the schema, checks permission, applies the business rules, calls models through interfaces, returns the envelope, translates exceptions to catalog errors | Touch the DB driver directly; return raw strings |
 | Model | Persistence and other infrastructure (db, storage, mail, queue) behind an interface; returns DTOs (row to DTO mapping in `.utils`) | Hold business rules; leak raw rows |
 
-**Business rules live in the service layer.** Services are factories for testability: `createUserService({ userModel, mailer })`. Tests pass fakes; production passes real implementations.
+**Business rules live in the service layer.** Services are factories for testability: `createUserService({ userModel, mailModel })`. Tests pass fakes; production passes real implementations.
+
+A declared minimum role may be enforced by a guard at the entry; ownership and permission that depends on state are checked in the service.
 
 Model anatomy (example): `user.table.ts`, `user.schemas.ts`, `user.types.ts` (with `IUserModel`), `user.utils.ts` (row to DTO), `user.test.ts`.
 

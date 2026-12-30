@@ -13,7 +13,7 @@
 
 ## Checklist
 
-- [ ] Lint, typecheck, tests and build green
+- [ ] Every check in `AGENTS.md` (Commands) green
 - [ ] E2E run (if a user flow changed)
 - [ ] (UI) Design critique run before validation (if the project uses a design critic)
 - [ ] User validated the observable behavior (browser, device, CLI or API)

@@ -340,7 +340,7 @@ Also:
 | Word cap (around 800 words) | Short reports, faster triage |
 | Narrow tool lists | Static lenses cannot spend time running things |
 | `model` and `effort` in a subagent's frontmatter | A checklist lens can run on a cheaper model than the main agent |
-| Human validation before review | No review of throwaway UI |
+| Human validation before review | No review of a version that is about to change |
 | Re-review only lenses with confirmed findings | Avoids a full second round |
 | Skip with explanation for docs-only work | Zero cost, still visible |
 

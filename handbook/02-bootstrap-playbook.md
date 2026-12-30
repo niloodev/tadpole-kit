@@ -48,7 +48,7 @@ Not every project needs everything. Pick a size in Phase 0 and record it as a de
 
 | Piece | S | M | L |
 |---|---|---|---|
-| Root agent file | 60 lines or fewer | 60 lines or fewer | 60 lines or fewer, plus a nested agent file per app (3-6 bullets) |
+| Root agent file | 60 lines or fewer | 60 lines or fewer | 60 lines or fewer, plus a nested `AGENTS.md` per app (3-6 bullets) with a one-line `CLAUDE.md` |
 | `docs/ARCH.md`, `docs/RULES.md` | Always files, kept short | Yes | Yes, with per-app dependency rules |
 | Decision records | The log; an ADR file when a decision needs a measurement | Same | Same |
 | Budgets table | A section of `docs/ARCH.md`, if there are budgets | Same | Same |
@@ -208,7 +208,7 @@ Never decide alone: repository visibility, the license, a remote. Suggest MIT; f
    - Reviewers: fill each one's context with the docs this project really has; delete the lines that name a doc or command it does not have.
    - Skills (M and L): `new-feature`, `verify`, `review-change`, the user-only `close-stage`, and `pr-review` when changes land through pull requests.
 5. With a design critic chosen in phase 0: ask before installing it (project scope, pinned version), record it, and fill its name in the workflow of `AGENTS.md`.
-6. Size L: a nested agent file (3-6 bullets) in each app folder.
+6. Size L: in each app folder a nested `AGENTS.md` (3-6 bullets) with a one-line `CLAUDE.md` holding `@AGENTS.md` ([04](04-context-engineering.md#nested-agent-files)).
 7. With the gate installed, run its test ([06](06-agent-harness.md#stop-the-review-gate)) on a throwaway change, then revert it.
 
 A reviewer file written in this session is not registered until the agent restarts. To run one now, launch a general agent told to read `.claude/agents/<name>.md`. No reviewer runs on a new project's bootstrap: the first review is of the first change. (A retrofit does run them once, as an audit.)

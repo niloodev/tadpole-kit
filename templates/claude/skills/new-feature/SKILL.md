@@ -44,4 +44,4 @@ What changed in user terms, the tests added per layer, and the report of `verify
 
 ## Next
 
-Before a push that opens or updates a pull request: the `pr-review` skill, on the whole branch.
+(if the project uses PRs) Before a push that opens or updates a pull request: the `pr-review` skill, on the whole branch.

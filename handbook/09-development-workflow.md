@@ -65,7 +65,7 @@ Work is cut into **stages**: the unit of delivery in the roadmap. Each stage has
                                  v
   +-------------------------------------------------------------+
   | 8. record: ROADMAP status + history row with verdicts,      |
-  |    decision log entries, CHANGELOG [Unreleased], memory     |
+  |    decision log entries, CHANGELOG [Unreleased]             |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
@@ -78,13 +78,15 @@ Work is cut into **stages**: the unit of delivery in the roadmap. Each stage has
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 11. PRE-PR PASS: pr-review on the whole branch vs the base, |
-  |     findings to the user, fix the approved ones             |
+  | 11. PRE-PR PASS (with pull requests): pr-review on the      |
+  |     whole branch vs the base, findings to the user, fix the |
+  |     approved ones                                           |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 12. push / open PR only when asked; merge is the human's    |
-  |     every push that updates the PR repeats step 11          |
+  | 12. PR (with pull requests): push / open it only when       |
+  |     asked; merge is the human's. Every push that updates    |
+  |     the PR repeats step 11                                  |
   +-------------------------------------------------------------+
 ```
 
@@ -100,14 +102,16 @@ Work is cut into **stages**: the unit of delivery in the roadmap. Each stage has
 | 8 Record | Agent | Roadmap, decisions, changelog updated in the same change |
 | 9 Approve | **Human** | Explicit approve after seeing verdicts, fixes and follow-ups ([owner approval](#owner-approval)) |
 | 10 Commit | Agent | One logical commit (or a few) on the stage branch |
-| 11 Pre-PR pass | Agent (`pr-review` skill), human picks the fixes | Findings shown, approved ones fixed, "Pre-empt the reviewer" lines ready for the PR |
-| 12 PR | Agent opens it when asked; **human merges** | PR open with the template filled |
+| 11 Pre-PR pass (with pull requests) | Agent (`pr-review` skill), human picks the fixes | Findings shown, approved ones fixed, "Pre-empt the reviewer" lines ready for the PR |
+| 12 PR (with pull requests) | Agent opens it when asked; **human merges** | PR open with the template filled |
+
+After the commit of step 10 the agent gives the user a summary: verdicts, fixes, pending items and the next stage.
 
 Step 4 runs before the human on purpose, and the human keeps the final word on how it looks. Rules in [12](12-design-system.md#10-visual-review-agents-vs-humans). Step 11 is the [`pr-review`](../templates/claude/skills/pr-review/SKILL.md) skill.
 
 ### The checks
 
-"The checks" means one set, here and wherever another chapter or checklist says it: **lint, format check, type check (where the stack has a separate one), tests and build**, plus **end-to-end** when a user flow changed in a project with a UI. They run from the [entry point](#8-the-single-entry-script), and the agent reads each output. Where each one also runs (hook, CI, release): [10](10-quality-and-testing.md#10-where-the-checks-run).
+"The checks" means one set, here and wherever another chapter or checklist says it: **lint, format check, type check (where the stack has a separate one), tests and build**, plus **end-to-end** when a user flow changed in a project with a UI. They run from the [entry point](#8-the-single-entry-script), and the agent reads each output. CI at size S runs a subset (lint, tests, build); the full set runs locally before a change is called done. Where each one also runs (hook, CI, release): [10](10-quality-and-testing.md#10-where-the-checks-run).
 
 ### Human validation
 
@@ -262,7 +266,7 @@ A PR description contains: goal in user terms, stage number, how to test, checks
 | "Pre-empt the reviewer" lines go into the PR description | An intentional decision written down is a comment the reviewer does not need to make |
 | Docs-only PR: may skip, **must say so** | Same rule as the review lenses ([07](07-review-agents.md#8-timing-when-to-review)) |
 
-Sizes: M+ copies the skill (bootstrap phase 5). S projects that use PRs keep the rule as one line in `AGENTS.md`.
+Sizes M and L get the skill when changes land through pull requests (see the manifest). S projects that use PRs keep the rule as one line in `AGENTS.md`.
 
 ## 8. The single entry script
 

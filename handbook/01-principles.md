@@ -98,7 +98,7 @@ Origin: every recent project. blocari-cms is the counterexample: its README said
 
 ## 8. Decisions are recorded, numbered and append-only
 
-Product and architecture decisions go into an append-only log (`#`, date, decision, reason). To change one, add a new entry that says "Supersedes #N"; the only edit allowed to an old row is adding "(superseded by #N)". Code, docs, changelog and `.env.example` cite decisions by number.
+Product and architecture decisions go into an append-only log (`#`, date, decision, reason). How an entry supersedes another: [05](05-documentation-system.md#decision-log). Code, docs, changelog and `.env.example` cite decisions by number.
 
 **Why:** agents (and new teammates) need to know why something is the way it is, or they will "fix" it. The history matters: knowing that a decision was reversed, and why, prevents going back and forth.
 

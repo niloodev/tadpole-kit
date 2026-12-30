@@ -73,21 +73,21 @@ apps/<app>/CLAUDE.md           one line: @AGENTS.md
 ```
 
 - The core is ARCH and RULES; the `@docs/DESIGN.md` line exists only with a UI ([04](04-context-engineering.md#always-loaded-core-vs-on-demand-docs)).
-- Claude Code reads `AGENTS.md` directly when a folder has no `CLAUDE.md` (from version 2.1.277). With a `CLAUDE.md` present it reads only that file, so the kit still generates a `CLAUDE.md` holding `@AGENTS.md` plus the imports of the core. Checked 2026-12-29.
+- Claude Code reads `AGENTS.md` directly when there is no `CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it (from version 2.1.277). With a `CLAUDE.md` present it reads only that file, so the kit still generates a `CLAUDE.md` holding `@AGENTS.md` plus the imports of the core. Checked 2026-12-29.
 - Keep `AGENTS.md` a router (see [04](04-context-engineering.md#the-router-file)): pitch, "Where things are", layout, commands, workflow, hard rules, out of scope.
 - Hard rules use bold lead-ins, one line each:
 
 ```markdown
 ## Project rules
 - **Every change ends with review and approval.** Use `verify`, then `review-change`.
-- **Tests are mandatory.** Every behavior has a test, plus the always-required ones listed under "Always test".
+- **Tests are mandatory.** Every behavior has a test, plus allowed role, role below denied and ownership.
 - **Docs are updated in the same change.** Decisions go to `docs/DECISIONS.md`; user-visible changes to `CHANGELOG.md`.
 - **Business rules live only in the backend.** Clients are generated from OpenAPI, never written by hand.
 - **Language:** code and docs in English; UI in {{UI_LANGUAGE}}; reply to the user in {{AGENT_LANGUAGE}}.
 - **Commits:** Conventional Commits, SemVer. Never push or merge without being asked.
 ```
 
-What goes under "Always test": [10, tests that must always exist](10-quality-and-testing.md#2-tests-that-must-always-exist).
+Which always-required tests to name in the project rules lines of the root agent file: [10, tests that must always exist](10-quality-and-testing.md#2-tests-that-must-always-exist).
 
 Origin: my-portfolio (first `@AGENTS.md` import), a gym-management monorepo (rules section), frog-devland (mandatory per-feature workflow).
 
@@ -293,7 +293,7 @@ Skills chain: `new-feature -> verify -> review-change -> commit -> pr-review`; i
 
 ## User-only skills
 
-Claude Code merged custom commands into skills: a skill is invoked as `/<name> [args]` and, unless told otherwise, the model can also start it on its own. A procedure only a person should start (closing a stage, releasing) is a skill with `disable-model-invocation: true` in its frontmatter. Older projects keep `.claude/commands/<name>.md`, which still works.
+A procedure only a person should start (closing a stage, releasing) is a skill with `disable-model-invocation: true` in its frontmatter: see the note in [08, section 2](08-skills.md#2-skill-vs-rule-vs-subagent-vs-hook-vs-memory).
 
 ```markdown
 ---
@@ -365,7 +365,7 @@ Keep `AGENTS.md` as the single source of truth and point every tool at it.
 
 | Tool | Reads | How to wire it |
 |---|---|---|
-| Claude Code | `CLAUDE.md` (root and nested), `.claude/*`. `AGENTS.md` directly only in a folder with no `CLAUDE.md` (from 2.1.277; checked 2026-12-29) | `CLAUDE.md` contains `@AGENTS.md` plus the imports of the core |
+| Claude Code | `CLAUDE.md` (root and nested), `.claude/*`. `AGENTS.md` directly only as a fallback ([agent files](#agent-files-agentsmd-and-claudemd)) | `CLAUDE.md` contains `@AGENTS.md` plus the imports of the core |
 | OpenAI Codex | `AGENTS.md` (root and nested: the nearest one) | Native |
 | Cursor | `AGENTS.md`, `.cursor/rules/*.mdc` | Native for AGENTS.md; use rules with globs for path-scoped docs |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md` (coding agent) | One-line instructions file pointing to `AGENTS.md` |

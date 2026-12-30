@@ -3,11 +3,10 @@
 
 ## How a stage closes
 
-1. Scope implemented; lint, typecheck, tests and build green.
-   (UI, if a design critic is installed) critique and audit run; clear findings fixed.
-2. User validates it (browser, device or CLI). Agent-done but not yet validated = `✅ (validate)`.
-3. The user runs `/close-stage N`: checks, reviewers in parallel, confirmed findings fixed, checks re-run.
-4. This file updated (status + history row), decisions recorded, commit on the stage branch.
+1. Scope implemented and the checks green.
+   (UI only, if a design critic) Critique and audit run; clear findings fixed.
+2. The user validates it (browser, device, CLI or API). Agent-done but not yet validated = `✅ (validate)`.
+3. The user runs `/close-stage N`: the checks, reviewers in parallel, confirmed findings fixed, this file, the decision log and the changelog updated, approval, commit on the stage branch.
 
 ## Stages
 

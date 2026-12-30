@@ -2,7 +2,7 @@
 
 Executable version: [templates/claude/skills/close-stage/SKILL.md](../templates/claude/skills/close-stage/SKILL.md). Rationale: [handbook/07-review-agents.md](../handbook/07-review-agents.md) and [handbook/09-development-workflow.md](../handbook/09-development-workflow.md).
 
-1. [ ] **Validated**: the user validated the stage's observable behavior in this conversation (browser, device, or running the CLI or API; with a UI, after the optional design critique). If not, stop and ask.
+1. [ ] **Validated**: the user validated the stage's observable behavior in this conversation (browser, device, or running the CLI or API; with a UI, after the optional design critique). If not, stop and ask. (A stage with nothing to observe, such as docs only, says so and skips this.)
 2. [ ] **Checks**: [the checks](../handbook/09-development-workflow.md#the-checks). Each reported; none claimed without running.
 3. [ ] **Reviewers**: launched in parallel in one message, each briefed (goal, changed files, flows, roles, risks).
 4. [ ] **Triage**: confirmed in-scope findings fixed; suspected ones verified or listed; out-of-scope ones become follow-ups.

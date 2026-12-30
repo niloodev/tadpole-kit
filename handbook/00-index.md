@@ -116,7 +116,7 @@ docs/                       this repo's own roadmap, decision log, ADRs and audi
 | **The checks** | One fixed set of automated checks, defined in [09](09-development-workflow.md#the-checks). |
 | **Gate** | The Stop hook review gate ([06](06-agent-harness.md#stop-the-review-gate)): it blocks the end of a turn while changes are unreviewed. Every other stop in this handbook is called a check or an approval. |
 | **Harness** | The agent files, settings, hooks, reviewers and skills of a project. Docs and CI are separate. |
-| **Decision log** | An append-only, numbered record of product and architecture decisions with date and reason. A new entry supersedes an old one; the only edit allowed to an old row is adding "(superseded by #N)". |
+| **Decision log** | An append-only, numbered record of product and architecture decisions with date and reason. How an entry supersedes another: [05](05-documentation-system.md#decision-log). |
 | **Pre-PR pass** | The `pr-review` skill run on the whole branch against the base before every push that opens or updates a PR. Catches what reviewers and CI skip; fixes only what the human approves. |
 | **Design critique** | An optional critic skill (such as Impeccable) run on UI after checks and before human validation. A first pass on taste; the human still decides. |
 | **Validate queue** | `VALIDATE.md`: dated checklists of what a human must try in the running app, collected while agents work on their own. |

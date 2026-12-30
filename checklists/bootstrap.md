@@ -37,7 +37,7 @@ Sizes: **S** solo tool, script, library or CLI; **M** product with users; **L** 
 
 - [ ] Every `docs/` row of the manifest that holds is written, and no other; every doc is linked from `AGENTS.md`
 - [ ] **M and L:** `docs/ROADMAP.md` has stage 0 and the next stages, each with a measurable criterion
-- [ ] **L:** a nested agent file per app
+- [ ] **L:** a nested `AGENTS.md` per app, with a one-line `CLAUDE.md` beside it
 
 ## Phase 8. Verify, first commit, publish
 

@@ -14,7 +14,7 @@ If the change has observable behavior and the owner has not validated it in this
 
 ## 1. Scope
 
-`git diff {{MAIN_BRANCH}}...HEAD --stat` and `git status`. Write a reviewer brief: goal, files, which checks ran and how they ended, flows, roles involved, risky spots.
+`git diff {{MAIN_BRANCH}}...HEAD --stat`, `git diff HEAD --stat` and `git status --short`. Write a reviewer brief: goal, files, which checks ran and how they ended, flows, roles involved, risky spots.
 
 ## 2. Reviewers in parallel
 
@@ -43,4 +43,4 @@ Then ask approve / adjust. **Do not commit or report the change as finished befo
 
 ## Next
 
-After the commit, before any push that opens or updates a PR: the `pr-review` skill.
+(if the project uses PRs) After the commit, before any push that opens or updates a PR: the `pr-review` skill.

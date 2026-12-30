@@ -5,7 +5,7 @@
 name: CI
 
 on:
-  # (if the project uses PRs) keep the branch filter; without pull requests delete the two "branches" lines so every branch is checked
+  # (if the project uses PRs) keep the branch filter; without pull requests delete the "branches" line below so every branch is checked
   push:
     branches: ["{{MAIN_BRANCH}}"]
   pull_request:

@@ -27,7 +27,7 @@ The minimum security posture every project starts with: authorization, input han
 |---|---|---|
 | **Fail closed** | One global guard. Every entry must declare `public` or a minimum role, or it is denied | Forgetting a decorator becomes a 403, not a leak |
 | **Role and ownership come from the database** | Load the user per request; never trust a role claim in the token or the client | Revoked or demoted users lose access immediately |
-| **Checked on the server, in the service layer** | The UI may hide buttons, but the server decides | "Permission checked only in the screen" is a named anti-pattern |
+| **Checked on the server** | The guard at the entry may enforce the declared minimum role; ownership and permission that depends on state are checked in the service ([03](03-architecture.md#the-data-edge-entry-service-model)). The UI may hide buttons, but the server decides | "Permission checked only in the screen" is a named anti-pattern |
 | **Every entry is listed** | The table of `docs/API.md`, its only home: method, path, minimum role, purpose. "Every new route goes in this table" | The security reviewer can diff the table against the code |
 | **Role hierarchy is explicit** | `STUDENT < PROFESSOR < ADMIN` (example) | Tests can check "role just below is denied" |
 | **Server actions are endpoints** | In frameworks with server functions, every exported function is a public endpoint and must check the session | Easy to forget because it looks like a local call |
@@ -42,7 +42,7 @@ The minimum security posture every project starts with: authorization, input han
 
 ## 2. Input at the edge
 
-- Every external input passes a **schema with limits** (lengths, ranges, list sizes, enums) before reaching a service.
+- Every external input is validated by the service with the shared schema, which carries **limits** (lengths, ranges, list sizes, enums), before any rule runs.
 - The schema is the source of truth; types are inferred from it.
 - Whitelist DTOs: unknown fields are rejected or stripped.
 - Config files are input too: validate paths, ranges and list sizes; nothing from config becomes a command without validation.

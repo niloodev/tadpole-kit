@@ -24,7 +24,8 @@ If the brief names a base commit, use it in place of `{{MAIN_BRANCH}}`; if it sa
 
 The brief says which checks ran on this exact diff and how they ended. Trust a result it reports; run a check yourself only when the brief does not cover it:
 
-- `{{LINT_CMD}}` and `{{TEST_CMD}}`.
+- `{{LINT_CMD}}`, `{{TEST_CMD}}` and `{{BUILD_CMD}}`.
+- (if a formatter) `{{FORMAT_CHECK_CMD}}`.
 - (if a separate type check) `{{TYPECHECK_CMD}}`.
 - (UI only) `{{E2E_CMD}}` only if the app is already up (`{{HEALTH_URL}}` responds). If it is not up, do not start it: report that e2e was not run and why.
 - A failure only counts as a bug after you read the error and confirm it; if the test is wrong, say so.
@@ -34,7 +35,7 @@ The brief says which checks ran on this exact diff and how they ended. Trust a r
 1. **Architecture**: dependency rule, folder per unit, barrels, thin entries, envelope and error catalog (see `docs/ARCH.md`).
 2. **Rules**: the code follows `docs/RULES.md` (comments, untyped escapes, naming, import order).
 3. **Correctness**: races, stale state, error paths, off-by-one, time zones, empty and extreme values.
-4. **Tests**: every behavior covered, including the denied permission path; say exactly which test is missing. Flag tests that only measure layout (visual fidelity is human-validated).
+4. **Tests**: every behavior covered (with roles, also the denied path of every permission); say exactly which test is missing. Flag tests that only measure layout (visual fidelity is human-validated).
 5. **Dead code and lies**: unused exports, comments or docs that no longer match the code.
 6. **Business rules leaking** into clients or entry layers.
 7. **Docs changed with the behavior**: the docs that describe what changed, and the decision log, are in the same change. Wording, size and duplication belong to the docs reviewer when one is installed.

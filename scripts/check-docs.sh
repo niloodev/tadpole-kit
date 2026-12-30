@@ -78,19 +78,25 @@ def check(path, start, lines):
         if re.search(r':(\s|$)', value) or ' #' in value:
             print(f"BAD FRONTMATTER  {path}:{start + offset}: quote or fold the value of '{m.group(1)}'")
             bad = 1
-files = [f for f in glob.glob('**/*.md', recursive=True) if not f.startswith(('skills/', 'build/'))]
+files = [f for f in glob.glob('**/*.md', recursive=True) + glob.glob('.claude/**/*.md', recursive=True)
+         if not f.startswith(('skills/', 'build/'))]
 for f in files:
     lines = open(f, encoding='utf-8').read().split('\n')
     if lines and lines[0] == '---' and '---' in lines[1:]:
         end = lines.index('---', 1)
         check(f, 2, lines[1:end])
     i = 0
+    fenced = False
     while i < len(lines):
-        if re.match(r'^\s*```', lines[i]) and i + 1 < len(lines) and lines[i + 1].strip() == '---':
+        if re.match(r'^\s*```', lines[i]):
+            fenced = not fenced
+        if fenced and re.match(r'^\s*```', lines[i]) and i + 1 < len(lines) and lines[i + 1].strip() == '---':
             j = i + 2
             while j < len(lines) and lines[j].strip() != '---' and not re.match(r'^\s*```', lines[j]):
                 j += 1
             check(f, i + 3, lines[i + 2:j])
+            if j < len(lines) and re.match(r'^\s*```', lines[j]):
+                fenced = False
             i = j
         i += 1
 sys.exit(bad)

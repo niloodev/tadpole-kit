@@ -63,11 +63,12 @@ New module: create it, register it, add its `SUMMARY.md` and one line here.
 - [ ] Folder per unit, public-surface import, view without behavior
 - [ ] Service holds the business rules, validates with the shared schema and returns the envelope
 - [ ] Entry is thin; dependency rule respected
-- [ ] Tests for every behavior, including the denied permission path
+- [ ] Tests for every behavior
+- [ ] (if roles) A test for the denied path of every permission
 - [ ] (UI only) Skeleton matches the final layout
 - [ ] Docs and decisions updated in the same change
 - [ ] (L, or M with 4+ areas) The area's concept doc updated in the same change
-- [ ] `{{LINT_CMD}}`, `{{TYPECHECK_CMD}}`, `{{TEST_CMD}}` green (+ `{{E2E_CMD}}` if a user flow changed)
+- [ ] Every check in `AGENTS.md` (Commands) green
 
 ## Anti-patterns
 

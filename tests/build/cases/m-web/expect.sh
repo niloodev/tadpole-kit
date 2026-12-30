@@ -3,8 +3,12 @@ need AGENTS.md; need CLAUDE.md; need README.md; need LICENSE; need CHANGELOG.md;
 for d in ARCH RULES DOMAIN DECISIONS ROADMAP DESIGN SECURITY DEPLOY; do need "docs/$d.md"; done
 need .claude/settings.json; need .claude/hooks/format.sh
 for a in security quality a11y visual performance; do need ".claude/agents/$a-reviewer.md"; done
-for s in new-feature verify review-change pr-review; do need ".claude/skills/$s/SKILL.md"; done
-need .claude/skills/pr-review/references/checklist.md
+for s in new-feature verify review-change; do need ".claude/skills/$s/SKILL.md"; done
+if grep -qx 'when prs' .tadpole-kit.stamp 2>/dev/null; then
+  need .claude/skills/pr-review/SKILL.md; need .claude/skills/pr-review/references/checklist.md
+else
+  absent .claude/skills/pr-review
+fi
 need .github/workflows/ci.yml
 need .claude/skills/close-stage/SKILL.md
 check "git repository with a first commit" git rev-parse HEAD

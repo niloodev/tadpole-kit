@@ -7,7 +7,7 @@ disable-model-invocation: true
 <!-- TEMPLATE: project skill that only the user starts (disable-model-invocation). Target: .claude/skills/close-stage/SKILL.md, invoked as /close-stage N. Fill the reviewer list and commands; delete this comment. See handbook/09-development-workflow.md. -->
 Close stage $ARGUMENTS of {{PROJECT_NAME}}.
 
-**Validation first**: only run this flow if the user already validated this stage in this conversation (in a browser, on a device, or by running the CLI or API). If they did not, stop and ask for the validation. Do not spend review on a version that will still change.
+**Validation first**: only run this flow if the user already validated this stage in this conversation (in a browser, on a device, or by running the CLI or API). If they did not, stop and ask for the validation. Do not spend review on a version that will still change. A stage with nothing to observe (docs only) says so and goes on.
 
 ## 1. Checks
 
@@ -18,7 +18,7 @@ Report each result; never claim a step you did not run.
 ## 2. Reviewers
 
 Launch NOW, in parallel (in the same message), the agents: {{REVIEWERS}} (e.g. `security-reviewer`, `quality-reviewer`, `a11y-reviewer`, `domain-reviewer`).
-In each prompt describe: the stage goal, the changed files (`git diff {{MAIN_BRANCH}}...HEAD --stat`), which checks ran and how they ended, the flows and roles involved, and what deserves attention. They start without the context of this conversation.
+In each prompt describe: the stage goal, the changed files (`git diff {{MAIN_BRANCH}}...HEAD --stat` for what is committed, `git diff HEAD --stat` and `git status --short` for what is not), which checks ran and how they ended, the flows and roles involved, and what deserves attention. They start without the context of this conversation.
 
 ## 3. Fixes
 
@@ -35,7 +35,7 @@ In each prompt describe: the stage goal, the changed files (`git diff {{MAIN_BRA
 
 ## 5. Approval
 
-Show the user the verdicts, what the fixes changed (`git diff --stat`), the record and the follow-ups, then ask approve / adjust. The earlier validation covered the stage, not the reviewer fixes. **Commit only after an explicit approve.**
+Show the user the verdicts, the files the fixes touched, the record and the follow-ups, then ask approve / adjust. The earlier validation covered the stage, not the reviewer fixes. **Commit only after an explicit approve.**
 
 ## 6. Commit
 
@@ -43,4 +43,5 @@ Conventional Commits on the stage branch (`stage-N-<slug>`), body as bullets end
 
 ## 7. Summary
 
-Verdicts, what was fixed, what is pending, and the next stage. If a PR comes next, say that the `pr-review` skill runs on the whole branch before the push that opens it (and before every push that updates it).
+Verdicts, what was fixed, what is pending, and the next stage.
+(if the project uses PRs) Say that the `pr-review` skill runs on the whole branch before the push that opens a pull request, and before every push that updates it.

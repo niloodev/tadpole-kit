@@ -153,9 +153,9 @@ ln -s ../../docs/concepts/SHEET.md .claude/rules/sheet.md
 Notes:
 
 - A doc that should load only when explicitly needed (a large catalog) gets **no** `paths:` and a line like "Read only when creating or adjusting the effect in question."
-- A rule loads when the agent reads, writes or edits a matching file **with its file tools**. A shell edit (`sed`) or a search over the folder does not load it.
+- A rule loads when the agent reads, writes or edits a matching file (reading it with a shell command such as `cat` also counts). It does not load when a shell command edits the file (`sed`), nor on a search over the folder.
 - Invalid YAML in the frontmatter makes the rule load **always**: check it after every edit of `paths:`.
-- A symlink whose target is outside the working directory needs an approval before it loads.
+- Keep the symlink's target inside the repository. A target outside the working directory needs an approval, and a rule with `paths:` behind such a link does not load even then.
 - On Windows, symlinks need **both** `core.symlinks=true` and Developer Mode; otherwise git writes a text file holding the path. If symlinks are not an option, copy the file and add a CI check that the copies match.
 - Template: [templates/docs/concept.md](../templates/docs/concept.md).
 
@@ -292,7 +292,7 @@ Claude Code's own documentation targets about 200 lines per `CLAUDE.md`, imports
 | Concept doc | about 150 lines or less; split when larger | Docs reviewer |
 | Module `SUMMARY.md` | 40 lines or less | Docs reviewer |
 | Reviewer report | under about 800 words | Reviewer prompt |
-| Agent / skill file | 15-150 lines | Review |
+| Agent file (`.claude/agents/`) | 15-150 lines. Skill caps: [08, section 4](08-skills.md#4-frontmatter) | Review |
 
 Which files exist at all depends on the harness size: see the [sizing table in 02](02-bootstrap-playbook.md#sizing-minimal-vs-full-harness).
 

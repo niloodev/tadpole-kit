@@ -40,7 +40,7 @@ How the practices in this handbook evolved across real projects: what each one c
 
 - The README structure (centered header, one-line pitch, `•` nav, About, Setup, Tools with roles, Author) already existed.
 - The GitHub description pattern "What it is. ~ stack".
-- ESLint and Prettier as the only quality gates.
+- ESLint and Prettier as the only quality checks.
 
 **Avoid**
 

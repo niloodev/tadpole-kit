@@ -26,7 +26,7 @@ How to write skills: reusable, on-demand procedures an agent loads only when a t
 
 ## 1. What a skill is
 
-A skill is a folder with a `SKILL.md` file. Its frontmatter (`name`, `description`) is always visible to the agent. Its body is loaded **only when the agent decides the current task matches the description**, or when the user invokes it by name (`/new-feature`).
+A skill is a folder with a `SKILL.md` file. Its frontmatter (`name`, `description`) is always visible to the agent, except for a skill with `disable-model-invocation: true`, which loads nothing until the user invokes it. Its body is loaded **only when the agent decides the current task matches the description**, or when the user invokes it by name (`/new-feature`).
 
 | Property | Consequence |
 |---|---|
@@ -51,7 +51,7 @@ Why skills matter for token economy: a 300-line checklist in the root agent file
 
 Rule of thumb: if you find yourself writing "always remember to..." in the root agent file for a multi-step process, it should be a skill. If the agent keeps forgetting the skill, add a hook.
 
-> Note: Claude Code merged custom commands into skills, and the model can start any skill unless its frontmatter says `disable-model-invocation: true`. Use that field for "only the human starts this" and leave it out for "the agent should recognize when to do this".
+> Note: Claude Code merged custom commands into skills: a skill is invoked as `/<name> [args]`, and the model can also start it on its own unless its frontmatter says `disable-model-invocation: true`. Use that field for "only the human starts this" (closing a stage, releasing) and leave it out for "the agent should recognize when to do this". Older projects keep `.claude/commands/<name>.md`, which still works.
 
 ## 3. Folder structure
 
@@ -93,7 +93,7 @@ description: >-
 | Field | Rule |
 |---|---|
 | `name` | Kebab-case, a verb or verb-noun (`verify`, `review-change`, `close-stage`). Unique in the project |
-| `description` | What it does + when to use it (with example phrases) + when not to use it. This is the only part always loaded, so it decides triggering |
+| `description` | What it does + when to use it (with example phrases) + when not to use it. This is the only part always loaded (except for a skill with `disable-model-invocation: true`, which loads nothing until the user invokes it), so it decides triggering |
 | `disable-model-invocation` | `true` for a skill only the user starts (`/close-stage N`, a release). Leave it out when the agent should recognize the moment itself |
 | `argument-hint` | What the user types after the name, e.g. `"[stage number]"`. Quote it: brackets are YAML syntax |
 | `user-invocable` | Leave it out. `true` is the default: every skill can be typed as `/name` |
@@ -101,12 +101,12 @@ description: >-
 
 The frontmatter must be valid YAML: a plain value must not contain `: ` (a colon followed by a space). Quote the value or fold it with `>-`, as above. A skill with broken frontmatter loads without its description.
 
-Limits, documented by Claude Code and stricter in this handbook:
+Limits: one set documented by the open Agent Skills spec and by Claude Code, and a stricter one in this handbook:
 
 | | Documented limit | House cap |
 |---|---|---|
-| `description` | 1,024 characters; the skill listing truncates `description` plus `when_to_use` at 1,536 | 400 characters or fewer |
-| Body of `SKILL.md` | Recommended under 500 lines | 150 lines or fewer |
+| `description` | 1,024 characters in the open Agent Skills spec. Claude Code cuts the skill listing (`description` plus `when_to_use`) at 1,536 characters | 400 characters or fewer |
+| Body of `SKILL.md` | Claude Code: under 500 lines | 150 lines or fewer |
 
 The house caps are a style choice: a smaller skill costs less context every time it loads.
 
@@ -230,7 +230,7 @@ When to use `review-change` and when `close-stage` is stated once, in [09](09-de
 | `new-feature` | Build layer by layer | Each layer's tests pass before the next. Ends in `/close-stage` inside a roadmap stage, in `review-change` outside one | [new-feature](../templates/claude/skills/new-feature/SKILL.md) |
 | `verify` | Run every automated check and consistency check, report a table | "Run every step, even if an earlier one fails. Never claim success for a step you did not run. Report, do not fix." | [verify](../templates/claude/skills/verify/SKILL.md) |
 | `review-change` | One change. First check that the owner validated it (if not: bring up the environment, ask, adjust). Then scope the diff, launch reviewers in parallel, fix confirmed findings, prepare the environment for the owner, ask for approval | "Do not commit or report the change as finished before the owner approves." | [review-change](../templates/claude/skills/review-change/SKILL.md) |
-| `close-stage` | A roadmap stage, started only by the user (`/close-stage N`, `disable-model-invocation: true`): the checks, reviewers in parallel, fixes, roadmap record, approval, commit | "Only run this if the user already validated the stage in this conversation." The agent never starts it: it asks the user to | [close-stage](../templates/claude/skills/close-stage/SKILL.md) |
+| `close-stage` | Closing a roadmap stage. Its sequence and who starts it: [09](09-development-workflow.md#one-change-or-a-whole-stage) | "Only run this if the user already validated the stage in this conversation." | [close-stage](../templates/claude/skills/close-stage/SKILL.md) |
 | `pr-review` | Last reviewer's-eye pass on the whole branch before each push that opens or updates a PR; fix only what the owner approves | "Do not edit before the owner answers. Push or open the PR only when asked." | [pr-review](../templates/claude/skills/pr-review/SKILL.md) |
 
 Why `verify` reports instead of fixing: if it fixed silently, the caller would not know the change had problems, and the fix would bypass review. The caller decides.

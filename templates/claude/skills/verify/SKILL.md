@@ -23,7 +23,8 @@ Run every step, even if an earlier one fails, then report. **Never claim success
 
 Use `git status --short` and `git diff {{MAIN_BRANCH}}...HEAD`:
 
-- Every new behavior has a test; every permission has an allowed-role and a role-below test.
+- Every new behavior has a test.
+- (if roles) Every permission has a test for an allowed role and one for the role below.
 - No business rules in clients or entry layers.
 - (if contracts/generated code) Generated files regenerated and committed.
 - Docs updated in the same change: `docs/DECISIONS.md`, `docs/ROADMAP.md`, `CHANGELOG.md` `[Unreleased]`, and where the project has them `docs/API.md` and the concept doc.
