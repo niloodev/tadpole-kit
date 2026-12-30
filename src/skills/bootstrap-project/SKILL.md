@@ -44,7 +44,7 @@ Run the playbook's phases in order. Before each phase, read the sections its **R
 
 Rules that hold in every phase:
 
-- **Copy exactly the manifest rows that hold** for the size and conditions, no more. Fill every placeholder from the source `placeholders.tsv` names, the same value in every file. Delete the `TEMPLATE:` comment, the lines whose marker (`(M+)`, `(S only)`, `(UI only)`, `(if ...)`) does not apply (on a heading, the whole section), then the markers.
+- **Copy exactly the manifest rows that hold** for the size and conditions, no more. Fill every placeholder from the source `placeholders.tsv` names, the same value in every file. Delete the `TEMPLATE:` comment, what each marker that does not apply covers (`(M+)`, `(S only)`, `(UI only)`, `(if ...)`: the line or table row it starts, or the whole section when it stands alone under a heading), then the markers.
 - Templates are written web-first. Where a line does not fit the stack and has no marker, write what this project does or delete it. Never leave a statement that is false for the project.
 - Settings are generated: `make-settings.sh --allow "<safe command, exactly as run>" ... > .claude/settings.json`.
 - Write in the languages decided in phase 0. Never use the em dash character in generated text.
@@ -57,13 +57,11 @@ schema 1
 size M
 when ui
 when github
-set MAIN_BRANCH main
-set ENTRY_POINT npm run
 file root/AGENTS.template.md - AGENTS.md
 file tools/make-settings.sh - .claude/settings.json
 ```
 
-One `when` line per condition that holds. One `file` line per manifest row you used (template, `-`, target); files the manifest does not list (source code, the entry point) are not in the stamp. One `set` line per `answer`, `decision` or `command` placeholder whose value is in a generated file and fits one line.
+One `when` line per condition that holds. One `file` line per manifest row you used (template, `-`, target); files the manifest does not list (source code, the entry point) are not in the stamp. Nothing else is needed: an upgrade reads the project's values from its files.
 
 ## Stop conditions
 

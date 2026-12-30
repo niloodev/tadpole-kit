@@ -1,6 +1,6 @@
 # 11. Security baseline
 
-The minimum security posture every project starts with: authorization, input handling, secrets, containers, supply chain, privacy, and the safety rules for the agents themselves.
+The minimum security posture every project starts with: authorization, input handling, secrets, containers, supply chain, privacy, and the safety rules for the agents themselves. Each section says at its top which projects it applies to; [the SECURITY doc](#13-the-security-doc) lists the sections per project shape.
 
 ## Contents
 
@@ -23,43 +23,47 @@ The minimum security posture every project starts with: authorization, input han
 
 ## 1. Authorization
 
+With roles, or with resources that belong to a user. A project with one user and no server skips this section.
+
+**No server, data only in the browser** (a single-page app with roles): role checks there keep the UI consistent, but they are not a security boundary. Anyone can edit the stored data or the code. Say so in the SECURITY doc, and keep nothing in the browser that one user of the device must not see or change.
+
 | Rule | How | Why |
 |---|---|---|
 | **Fail closed** | One global guard. Every entry must declare `public` or a minimum role, or it is denied | Forgetting a decorator becomes a 403, not a leak |
 | **Role and ownership come from the database** | Load the user per request; never trust a role claim in the token or the client | Revoked or demoted users lose access immediately |
 | **Checked on the server** | The guard at the entry may enforce the declared minimum role; ownership and permission that depends on state are checked in the service ([03](03-architecture.md#the-data-edge-entry-service-model)). The UI may hide buttons, but the server decides | "Permission checked only in the screen" is a named anti-pattern |
-| **Every entry is listed** | The table of `docs/API.md`, its only home: method, path, minimum role, purpose. "Every new route goes in this table" | The security reviewer can diff the table against the code |
+| **Every entry is listed** | The table of `docs/API.md`, its only home ([format](05-documentation-system.md#api)). "Every new route goes in this table" | The security reviewer can diff the table against the code |
 | **Role hierarchy is explicit** | `STUDENT < PROFESSOR < ADMIN` (example) | Tests can check "role just below is denied" |
 | **Server actions are endpoints** | In frameworks with server functions, every exported function is a public endpoint and must check the session | Easy to forget because it looks like a local call |
 | **Interfaces share one service** | REST, MCP, CLI and sockets call the same service that enforces rules | No interface can bypass a rule |
 
-```markdown
-| Method | Path | Min role | Purpose |
-|---|---|---|---|
-| GET | /plans | STUDENT | List own plans |
-| POST | /plans/:id/duplicate | PROFESSOR | Duplicate a plan for another member |
-```
-
 ## 2. Input at the edge
+
+Every project. For a tool without a server the edge is arguments, files, stdin and environment: see [section 8](#8-native-code-and-processes).
 
 - Every external input is validated by the service with the shared schema, which carries **limits** (lengths, ranges, list sizes, enums), before any rule runs.
 - The schema is the source of truth; types are inferred from it.
 - Whitelist DTOs: unknown fields are rejected or stripped.
 - Config files are input too: validate paths, ranges and list sizes; nothing from config becomes a command without validation.
-- File uploads: size limit, type check by content, stored outside the web root, served with safe headers.
+- With file uploads to a server: size limit, type check by content, stored outside the web root, served with safe headers.
 
 ## 3. Injection
+
+Keep the rows whose vector the project has.
 
 | Vector | Rule |
 |---|---|
 | SQL | Only parameterized queries or the query builder's template. Never string concatenation |
-| Shell | Never `cmd /c` or `sh -c` with built strings. Start processes with an argv array and an absolute path resolved by the OS API |
+| Shell | Never `cmd /c` or `sh -c` with built strings, and never a command line built from user input. Start processes with an argv array and an absolute path resolved by the OS API |
+| Paths | A path from input is data: resolve it, and where the tool is confined to a folder, reject one that leaves it (`..`, absolute paths, symlinks) |
 | HTML | No raw HTML injection (`dangerouslySetInnerHTML`, `v-html`, `innerHTML`) without sanitizing |
 | Code | No `eval` or dynamic code from data |
 | CSV / spreadsheet export | Escape cells starting with `= + - @` (formula injection) |
 | Library loading (native) | Load system libraries only from the system directory |
 
 ## 4. Sessions and tokens
+
+With a server that keeps sessions or issues tokens. A tool, a library and a backend-less static site skip this section.
 
 | Rule | Why |
 |---|---|
@@ -74,6 +78,8 @@ The minimum security posture every project starts with: authorization, input han
 
 ## 5. Secrets and environment
 
+With secrets or env vars. A project that reads neither keeps only the first rule, as "no secrets in the repository".
+
 - Secrets only in `.env` (gitignored) or the platform's secret store. Never in code, images or logs.
 - Every new variable follows the [env triple rule](09-development-workflow.md#9-environment-variables).
 - The env schema **refuses insecure production defaults** (a dev secret in production fails boot).
@@ -81,6 +87,8 @@ The minimum security posture every project starts with: authorization, input han
 - `.env.example` marks dev-only values: "never reuse them in production".
 
 ## 6. Containers and deploy
+
+With containers or a served product. For a static site only the HTTPS and Content Security Policy rows apply (the policy goes in a `<meta>` tag or the host's headers file).
 
 | Rule | How |
 |---|---|
@@ -94,8 +102,11 @@ The minimum security posture every project starts with: authorization, input han
 
 ## 7. Supply chain
 
+With dependencies. A standard-library project keeps the CI toolchain row and records "no dependencies" as a control.
+
 | Rule | How |
 |---|---|
+| A published package ships only what it must | An allowlist of published files (`files`, `include`, `MANIFEST.in`); a publish dry run in CI; publish credentials only in the release job |
 | Audit when the dependency manifest changes | `npm audit --omit=dev`, `cargo audit`, `pip-audit`, `govulncheck` |
 | Restrict install scripts | An allowlist of packages allowed to run install scripts (recorded as a decision) |
 | Lockfiles committed | Reproducible builds |
@@ -105,7 +116,18 @@ The minimum security posture every project starts with: authorization, input han
 
 ## 8. Native code and processes
 
-For desktop and systems projects:
+**Tools without a server** (command-line tool, script, library). Their input is untrusted even when the user is the only one running them: a file may come from someone else.
+
+| Risk | Rule |
+|---|---|
+| Arguments and file contents | Validate with limits (size, count, depth) before use; a malformed file is a catalog error, not a crash or a hang |
+| Paths | Never join an input path without resolving it; do not follow symlinks out of the working folder; write through a temporary file and a rename; never overwrite without the user asking |
+| Shell | Never build a shell command from user input. Run a child process with an argv array and no shell, and put `--` before file arguments so a name starting with `-` is not read as a flag |
+| Child processes | A fixed program name or absolute path, a timeout, the exit code checked, no secrets on the command line (they show in the process list) |
+| Dependencies | The audit of [section 7](#7-supply-chain) when the manifest changes |
+| Library | Never read env vars, files or the network unless the caller asked; no global state the caller cannot see |
+
+**Desktop and systems projects**, with native code:
 
 - `unsafe` / FFI isolated in **one** module, forbidden elsewhere by the compiler, each block with a `// SAFETY:` comment.
 - RAII owners for OS handles (windows, icons, file handles, COM objects): no use-after-free, no stale handles.
@@ -126,9 +148,9 @@ For desktop and systems projects:
 
 ## 10. Errors and logs
 
-- User-facing errors come from an **error catalog** per service (`xErrors`), never raw exceptions.
+- User-facing errors come from an **error catalog** per service (`xErrors`, or the language's error type), never raw exceptions or stack traces.
 - Logs never contain secrets, tokens, passwords or full personal identifiers.
-- Errors map to status codes in one place (constants), not ad hoc.
+- Errors map to status codes, or to exit codes, in one place (constants), not ad hoc.
 
 ## 11. Agent safety
 
@@ -150,9 +172,13 @@ Your coding agent has a shell. Treat its permissions like a CI token.
 
 Keep this in the SECURITY doc and in the security reviewer. Checklist file: [`../checklists/security-change.md`](../checklists/security-change.md).
 
+Keep the rows for what the project has.
+
 | You added | You must |
 |---|---|
-| A route, action, tool or handler | Declare who can use it, check it in the service layer, add it to `docs/API.md`, test allowed and denied |
+| A route, action, tool or handler | Add it to `docs/API.md`. With roles: declare who can use it, check it in the service layer, test allowed and denied |
+| A command, a flag or a file format (CLI) | Validate it with limits, handle the path rules of [section 8](#8-native-code-and-processes), test the invalid case |
+| A child process | Argv array, no shell, timeout, exit code checked |
 | An input | Schema with limits in the shared contracts |
 | A socket or realtime event | Typed in the contracts file, authorized handler, rate limited, no cross-user leaks |
 | An env var | Schema, `.env.example`, deploy doc |
@@ -162,16 +188,26 @@ Keep this in the SECURITY doc and in the security reviewer. Checklist file: [`..
 
 ## 13. The SECURITY doc
 
-Template: [`../templates/docs/SECURITY.md`](../templates/docs/SECURITY.md). Sections:
+Template: [`../templates/docs/SECURITY.md`](../templates/docs/SECURITY.md). Its sections and rows carry markers: delete the ones whose marker does not apply, so what remains describes this project.
 
 | Section | Content |
 |---|---|
-| Controls | Table: area, control, where in code |
+| Controls | Table: area, control, where in code. One row per control the project really has |
 | Known points (accepted) | Risks consciously accepted, with reason and date |
-| Policies | CSP reasoning, privacy approach, data sources |
-| Checklist for changes | The table above |
+| Policies | CSP reasoning, privacy approach, data sources, when the project has them |
+| Checklist for changes | The rows of [the change checklist](#12-the-change-checklist) that apply |
 
-The doc is read by the security reviewer first, and by the implementer whenever the change touches sessions, permissions, routes, actions or exports.
+Which controls a project has, by shape:
+
+| Project | Control rows | Read |
+|---|---|---|
+| Server web app with roles, database, HTTP API | Auth, authorization, input, session, secrets, containers, supply chain, privacy | Sections 1 to 7, 9, 10 |
+| Single-page app, no backend, static hosting | Input, HTML injection, Content Security Policy, supply chain, what is stored in the browser; with roles, the line "role checks in the browser are not a security boundary" | Sections 1 (top), 2, 3, 6 (two rows), 7, 9 |
+| Command-line tool | Input from arguments and files, paths, child processes, supply chain; secrets only if it handles any | Sections 2, 3, 7, 8 |
+| Library on a registry | Input validation at the public API, no hidden I/O, supply chain, what the package ships | Sections 2, 3, 7, 8 |
+| Dependency-free script | Input from arguments and files, paths, child processes; "no dependencies" as the supply-chain control | Sections 2, 3, 8 |
+
+The doc is read by the security reviewer first, and by the implementer whenever the change touches what the doc lists (sessions, permissions, routes, actions, exports; for a tool: input parsing, paths, child processes).
 
 ---
 

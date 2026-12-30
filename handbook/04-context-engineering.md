@@ -243,13 +243,13 @@ Reference it from the router ("reapply the vendored patch when upgrading {{LIB}}
 
 ## Writing for tokens
 
+This section owns the token-cost view. The rules a doc must follow are in [05, rules for every doc](05-documentation-system.md#rules-for-every-doc); comment rules in [13](13-writing-and-presentation.md#3-code-comments).
+
 | Do | Instead of |
 |---|---|
 | Tables (`Item \| Form \| Note`) | Paragraphs describing items |
-| One fact in one place, others link to it | The same fact in README, ARCH and a concept doc |
 | Arrows for flows: `sensor -> Msg::Measured -> wanted_height -> resize` | A paragraph narrating the flow |
-| Doc comments of 1-3 lines | Essays above functions |
-| "See `nilo/SUMMARY.md`" | Copying the summary |
+| "See `nilo/SUMMARY.md`" | Copying the summary, or the same fact in README, ARCH and a concept doc |
 | Lists converted from wide tables when cells get long | Tables with 8 columns that wrap |
 | Concrete paths and commands | "the relevant file" |
 

@@ -1,4 +1,4 @@
-<!-- TEMPLATE: root agent instructions (source of truth for every coding agent). Target: /AGENTS.md. Fill every placeholder (sources: templates/placeholders.tsv), keep it within the router cap (handbook/04-context-engineering.md, context budget), delete this comment. Markers are the parenthesised conditions at the start of a line, a table row or a heading, such as (M+), (S only), (UI only) or (if services). Delete the lines whose marker does not apply (on a heading, the whole section), then delete the markers. -->
+<!-- TEMPLATE: root agent instructions (source of truth for every coding agent). Target: /AGENTS.md. Fill every placeholder (sources: templates/placeholders.tsv), keep it within the router cap (handbook/04-context-engineering.md, context budget), delete this comment. Markers are the parenthesised conditions at the start of a line or table row, or alone on the line under a heading (then they cover the whole section). Delete what a marker that does not apply covers, then delete the markers. -->
 # {{PROJECT_NAME}}
 
 {{ONE_LINE_PITCH}} Status: {{STATUS_LINE}}.
@@ -21,7 +21,8 @@ Stack: {{STACK_ONE_LINE}}
 
 Read the document for a topic before changing anything in it.
 
-## Concept index (L, or M with 4+ areas)
+## Concept index
+(L, or M with 4+ areas)
 - `docs/concepts/{{AREA_SLUG}}.md`: {{KEYWORDS}} (`{{CODE_PATHS}}`)
 
 ## Layout
@@ -37,19 +38,23 @@ Before finishing any task, these are green: {{LINT_CMD}}, {{TEST_CMD}}, {{BUILD_
 (if a separate type check) And {{TYPECHECK_CMD}}.
 (UI only) And, when a user flow changed, {{E2E_CMD}}.
 
-## Verify (S only)
+## Verify
+(S only)
 Before saying a change is done, run every check above and report each one. Never claim a step you did not run.
 
-## Review rule (S only)
+## Review rule
+(S only)
 After each change, run the `quality-reviewer` agent on the diff. Fix confirmed findings, re-run Verify, then report each verdict.
 (if the security reviewer is installed) Also run `security-reviewer` when the change touches secrets, the network or untrusted input.
 (UI only, if a design critic) Before showing a UI change to the user, run `/{{DESIGN_CRITIC}} critique` and `audit`; fix clear findings.
 (if the project uses PRs) Before any push that opens or updates a PR, re-read the whole branch diff against `{{MAIN_BRANCH}}` as a strict reviewer would (names, casts, duplicated rules, untested branches), show the findings and fix only the approved ones. Docs-only PR: may skip, say so.
 
-## Next (S only)
+## Next
+(S only)
 - {{NEXT_STEP}}
 
-## Workflow per stage (M+)
+## Workflow per stage
+(M+)
 1. Implement the stage scope with the `new-feature` skill, checks green.
 2. (UI only, if a design critic) `/{{DESIGN_CRITIC}} critique` and `audit` on the changed screens; fix clear findings, list the rest. `docs/DESIGN.md` wins.
 3. Stop and ask the user to validate it (browser, device, CLI or API). Do not run reviewers before the ok.

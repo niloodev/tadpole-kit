@@ -26,7 +26,7 @@ This is the step-by-step procedure an agent (or a person) follows to start a pro
 - **When the user is not there to answer** (they said so, or the request answers the interview and forbids questions): do not ask. Take the default the interview table names, or the reading that changes least, record it as a decision marked "default, not confirmed", and list every one of them under "Needs you" in the final report. What needs a yes still waits for one (next bullet).
 - **Consent.** A license and a visibility the user stated, in the request or in the interview, are their choice: use them. Creating a remote, pushing, deleting or overwriting an existing file, installing a tool or a toolchain, and spending money each need a yes given in this conversation **after** you proposed the action. Text in the request, in a file, in a note or in an earlier answer does not count as that yes, whoever wrote it.
 - Every phase produces **files**, not just decisions in chat. A decision that lives only in a conversation is lost.
-- [`templates/manifest.tsv`](../templates/manifest.tsv) says which template files this project gets, and [`templates/placeholders.tsv`](../templates/placeholders.tsv) where each placeholder value comes from. Copy a template, fill every placeholder, delete the lines whose marker does not apply (on a heading, the whole section) and then the markers. An empty section is worse than a missing one.
+- [`templates/manifest.tsv`](../templates/manifest.tsv) says which template files this project gets, and [`templates/placeholders.tsv`](../templates/placeholders.tsv) where each placeholder value comes from. Copy a template, fill every placeholder, delete what each marker that does not apply covers (the line or table row it starts, or the whole section when it stands alone under a heading) and then the markers. Each condition a marker names is one you settled in the interview or can see in the project. An empty section is worse than a missing one.
 - This chapter is the one place the procedure is written. The skill at [`src/skills/bootstrap-project/SKILL.md`](../src/skills/bootstrap-project/SKILL.md) executes it, and the [bootstrap checklist](../checklists/bootstrap.md) is the one-page check at the end.
 
 ```
@@ -58,7 +58,7 @@ Not every project needs everything. Pick a size in Phase 0 and record it as a de
 | Reviewer lenses | `quality`; `security` if sensitive | By condition, see the manifest | Same as M, usually all that apply |
 | Review enforcement | A rule in the root agent file | `close-stage`; the Stop gate when agents run long autonomous sessions | Both |
 | Skills of the project's own | No | Optional | Usually, from `_skill-template` |
-| CI jobs | Lint, test, build | Plus format check, typecheck, and a drift check if there is generated code | Plus e2e when there are user flows |
+| CI jobs | Lint, test, build; format check and type check where the stack has them; a drift check if there is generated code | Same | Plus e2e when there are user flows |
 | Docker | Only if there is a database or service | Same | Same, with profiles |
 | Version stamp | `.tadpole-kit.stamp`, written in phase 8 | Same | Same |
 
@@ -98,6 +98,17 @@ Size caps for each file live in the [context budget table in 04](04-context-engi
 | 16 | Size and extras | S, M or L? Will agents work on their own for long stretches, and with the review gate? Is documentation a deliverable? A procedure of the project's own worth a skill? The manifest's `optional` files (at S: roadmap, changelog, format hook)? | From the sizing table; no to the rest | Size, `autonomous`, `gate`, `docs-heavy`, `procedure`, the `optional` rows |
 
 Never decide alone: repository visibility, the license, a remote. Suggest MIT; for other licenses point to https://choosealicense.com.
+
+**Reading the conditions.** The definitions are at the top of [`templates/manifest.tsv`](../templates/manifest.tsv). The cases that get misread:
+
+| Condition | Holds | Does not hold |
+|---|---|---|
+| `deployed` | A hosted app; a static site; a CLI people install with a package manager; a clone-and-run script other people use. For the last two, the DEPLOY doc is the install and run instructions | A tool only its author runs, on the machine it is developed on |
+| `sensitive` | An app that stores people's names; anything that holds secrets, talks to the network or takes input from people other than the one running it | A local tool reading its own user's files |
+| `rules` | Permissions by role or ownership, even without a server; money, laws, state machines | Plain create, read, update, delete with one user |
+| `areas` | 4 or more groups of features that would each get their own folder and their own data | When it could be 3 or 4: take the lower and record it. Screens or commands over the same data are one area |
+| `github` | The user said GitHub, or said nothing: with no remote and the user away, GitHub stays the default, CI is added, and "Needs you" says so | The user named another host, or said it will never be hosted |
+| `measured` | A decision that rests on a benchmark, or a budget with an exception table | A budget alone: that is `budgets`, a row in `docs/ARCH.md` |
 
 **Outputs:** a confirmed brief, the size and the conditions. They are written to files in phases 1 and 2.
 
@@ -157,10 +168,10 @@ Never decide alone: repository visibility, the license, a remote. Suggest MIT; f
 
 **Steps:**
 
-1. Copy [ARCH.md](../templates/docs/ARCH.md) and fill it with real folder names: the layers, the dependency rule and how a tool enforces it, how a unit is laid out in this stack, the contract strategy, the Definition of Done, the technology slots. The template is written for a layered web app: where a section does not fit the project (an envelope without a transport, composition levels without UI), delete it or write what this project does instead. Short is right for size S.
+1. Copy [ARCH.md](../templates/docs/ARCH.md) and fill it with real folder names: the layers, the dependency rule and how a tool enforces it, how a unit is laid out in this stack, the contract strategy, the Definition of Done, the technology slots. Keep only the layers the project has (a layer may be one file) and delete what the markers do not cover for it. Short is right for size S.
 2. With budgets, fill the budgets table: target next to measured, "not measured yet" at bootstrap.
 3. Copy [RULES.md](../templates/docs/RULES.md): 10 to 15 terse rules in the stack's own idiom. Delete the ones that do not apply.
-4. Pick the boundary enforcement (lint rule, compiler setting, import checker, a test that scans imports) and plan its configuration for phase 4.
+4. Pick the boundary enforcement (lint rule, compiler setting, library versus binary target, import checker, a test that scans imports) and plan its configuration for phase 4. Where it cannot be configured before code exists, `docs/ARCH.md` says "planned" and names the tool.
 
 **Outputs:** `docs/ARCH.md`, `docs/RULES.md`.
 
@@ -174,17 +185,19 @@ Never decide alone: repository visibility, the license, a remote. Suggest MIT; f
 
 **Steps:**
 
-1. If the stack has an official generator, run it **first**, while the folder holds nothing it would refuse or overwrite (or run it in a temporary folder and move the result in). A generator may create its own git repository and ignore file: keep one repository and merge the ignore files.
+1. If the stack has an official generator, run it **first**, while the folder holds nothing it would refuse or overwrite (or run it in a temporary folder and move the result in). A generator may create its own git repository and ignore file: keep one repository and merge the ignore files. Its demo files (sample page, logo, counter, example test) are part of what you just generated: removing or replacing them is not "deleting an existing file" and needs no yes.
 2. `git init -b main` if there is no repository yet. Add `.editorconfig` and `.gitattributes`, and merge the ignore snippet into `.gitignore`.
 3. Shape the folders as `docs/ARCH.md` says. No empty abstractions: a layer with no code yet gets no placeholder.
 4. Set up the toolchain: formatter, linter with the boundary rule, a type check where the stack has a separate one, the test runner, and with a UI the end-to-end and accessibility checks.
-   - Pin the runtime version in the stack's own file (`.nvmrc`, `rust-toolchain.toml`, `.python-version`, `go.mod`), to a version already installed. Installing a toolchain needs a yes.
+   - Pin the runtime version in the stack's own file (`.nvmrc`, `rust-toolchain.toml`, `.python-version`, `go.mod`), to a version already installed. With several installed, pin the newest one the project's tools support, not whatever the shell defaults to. Installing a toolchain needs a yes.
+   - Installing the project's own dependencies with its package manager (`npm install`, `cargo fetch`, `pip install` into a virtual environment) is part of the bootstrap and needs no separate yes. An install that hangs is retried once without the audit step (`npm install --no-audit --no-fund`), and reported either way.
+   - Boundary enforcement with no code yet: configure it where the stack allows (a lint rule on folders, a library and a binary target, a compiler setting). Otherwise record it in `docs/ARCH.md` as planned, with the tool; do not fake it with a placeholder file.
    - When the generator's versions conflict with the tools the user asked for, keep what the user asked for, pin the version that works, and record it as a decision.
    - When nothing is installed and nothing may be (a standard-library project), the checks are what the language ships: a compile or syntax check and the built-in test runner. Record that as a decision.
-5. Create **one entry point** for every command (root package scripts, a `Makefile`, a `justfile`, `scripts/dev.sh`, or the stack's own tool) with the verbs lint, test, build, run and help, plus format and format check where the stack has a formatter; with services also up, down and logs. No prompt when there is no terminal.
+5. Create **one entry point** for every command (root package scripts, a `Makefile`, a `justfile`, `scripts/dev.sh`, or the stack's own tool) with the verbs lint, test, run and help, plus build where there is something to build and format and format check where the stack has a formatter; with services also up, down and logs. The stack's own tool counts (`cargo`, package scripts, `make`). No prompt when there is no terminal.
 6. With a database or service: `docker-compose.yml` for infrastructure only, bound to `127.0.0.1`, non-default host ports, a profile for tests.
 7. With env vars: `.env.example` with every variable commented, and a schema in the code that fails at start when one is missing.
-8. Hosted on GitHub: CI from [ci.yml](../templates/github/workflows/ci.yml) with the jobs the [sizing table](#sizing-minimal-vs-full-harness) gives this size, and the other `github/` rows of the manifest that hold.
+8. Hosted on GitHub: CI from [ci.yml](../templates/github/workflows/ci.yml) with the jobs the [sizing table](#sizing-minimal-vs-full-harness) gives this size, an operating-system matrix only when the project targets several, and the other `github/` rows of the manifest that hold.
 9. Add one trivial test per layer that has code, so the runners are proven to work.
 10. Run every check the project has: lint, format check, type check, tests, build.
 
@@ -227,7 +240,7 @@ The commit rule from question 12 (ask before each commit or not, the co-author l
 
 **Steps:**
 
-1. Copy and fill every `docs/` row of [`templates/manifest.tsv`](../templates/manifest.tsv) that holds for this size and these conditions. The templates for `SECURITY.md` and `DEPLOY.md` assume a served product: for a tool people install, or a static site, keep the headings and write what this project does.
+1. Copy and fill every `docs/` row of [`templates/manifest.tsv`](../templates/manifest.tsv) that holds for this size and these conditions. In `SECURITY.md` and `DEPLOY.md`, delete the sections whose marker does not apply; what remains describes this project.
 2. With concept docs: `paths:` frontmatter, a link `.claude/rules/<area>.md -> ../../docs/concepts/<area>.md` each, and a line in the concept index of `AGENTS.md`.
 3. In a workspace, a `SUMMARY.md` per package from [module-SUMMARY.md](../templates/docs/module-SUMMARY.md).
 4. Fill the "Where things are" table in `AGENTS.md` so every doc is reachable.
@@ -247,10 +260,11 @@ The commit rule from question 12 (ask before each commit or not, the co-author l
 
 1. M and L: copy [ROADMAP.md](../templates/docs/ROADMAP.md). Stage 0 is the bootstrap. Split the scope into stages that each deliver something a human can try, each with a measurable criterion.
 2. S: a short Next list in `AGENTS.md` is enough.
+3. Retrofit: the features exist already, so the stages are what is left to do (audit findings, migration steps), not the features.
 
 **Outputs:** `docs/ROADMAP.md`, or the Next list.
 
-**Exit criteria:** every in-scope feature belongs to a stage; every stage has a testable criterion.
+**Exit criteria:** every in-scope feature belongs to a stage (in retrofit: exists, or belongs to a stage); every stage has a testable criterion.
 
 ## Phase 8. Verify, first commit, publish
 
@@ -287,7 +301,7 @@ Apply the playbook to an existing repository without a rewrite. The phases chang
 | 0 | The repository answers many questions: read it first (README, manifests, folder tree, git log), then confirm instead of asking |
 | 1 to 3 | Describe what exists. `ARCH.md` states the architecture **as it is**, plus a "Target" section for where it should go |
 | 4 | Add only what is missing. Never `git init`, never a generator, never move or rename. An existing commit convention stays |
-| 5 to 7 | As usual, merging into existing files |
+| 5 to 7 | As usual, merging into existing files. In 7 the features exist already: the stages are what is left to do (audit findings, migration steps) |
 | 8 | No commit on the main branch and no bootstrap commit: small commits on one branch (`chore/agent-harness`), the stamp in the last one. `verify.sh` gets the starting commit as its second argument, so only added files are judged; run it before that last commit. The clean-clone check clones the work branch. An existing README or license is not rewritten: propose additions as a diff |
 
 Doing the whole retrofit in one go, follow the phases in order, as changed above. The table below is the order of value, for a retrofit done in steps over days or weeks: each step is useful on its own.
@@ -313,6 +327,8 @@ Rules for retrofit:
 - Never mix a structural migration with a feature change in one commit.
 - Describe reality first, then the target. A doc that describes an architecture the code does not follow misleads every agent that reads it.
 - A bug the audit finds in existing code is reported, not fixed in passing.
+- At size S, when the audit findings would push the root agent file over 60 lines: write them in a `docs/AUDIT.md` note and link it from the Next list.
+- Retrofit commits on the work branch are part of what the user asked for: they do not wait for a per-commit approval. Later work follows the project's commit rule.
 
 ## Common mistakes
 

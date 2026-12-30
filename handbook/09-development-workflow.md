@@ -111,7 +111,7 @@ Step 4 runs before the human on purpose, and the human keeps the final word on h
 
 ### The checks
 
-"The checks" means one set, here and wherever another chapter or checklist says it: **lint, format check, type check (where the stack has a separate one), tests and build**, plus **end-to-end** when a user flow changed in a project with a UI. They run from the [entry point](#8-the-single-entry-script), and the agent reads each output. CI at size S runs a subset (lint, tests, build); the full set runs locally before a change is called done. Where each one also runs (hook, CI, release): [10](10-quality-and-testing.md#10-where-the-checks-run).
+"The checks" means one set, here and wherever another chapter or checklist says it: **lint, format check, type check (where the stack has a separate one), tests and build**, plus **end-to-end** when a user flow changed in a project with a UI. A check the stack does not have is left out: no format check without a formatter, no build when there is nothing to build. They run from the [entry point](#8-the-single-entry-script), and the agent reads each output. CI runs them at every size, except end-to-end, which joins at L ([CI](#11-ci)). The full set runs locally before a change is called done. Where each one also runs (hook, CI, release): [10](10-quality-and-testing.md#10-where-the-checks-run).
 
 ### Human validation
 
@@ -151,18 +151,40 @@ Two skills pack the end of the loop, from review to the approval before the comm
 
 ## 3. Implementing layer by layer
 
-Build from the inside out. Each layer's tests pass before the next one starts. Layer names are those of [03](03-architecture.md#the-data-edge-entry-service-model).
+Build from the inside out. Each layer's tests pass before the next one starts. Layer names are those of [03](03-architecture.md#the-data-edge-entry-service-model). Take the order of the project's shape and skip the rows it does not have.
+
+**Server app or API (with a UI or clients):**
 
 | Order | Layer | Tests at this layer |
 |---|---|---|
 | 1 | Schema and model (contract, migration, persistence) | Migration applies on a clean DB |
-| 2 | Service (business rules, permissions) | Unit tests of the rules and their edge cases |
+| 2 | Service (business rules; permissions, with roles) | Unit tests of the rules and their edge cases |
 | 3 | Entry (route, command, handler, event) | Integration through the real entry |
 | 4 | Second entry over the same service (MCP, CLI, events) | Integration through that entry |
 | 5 | Generated clients / contracts | Drift check (regenerate, `git diff --exit-code`) |
 | 6 | UI | Component tests; loading, empty and error states; skeletons |
 | 7 | E2E for the user flow | One spec per flow |
 | 8 | Docs | Updated in the same change |
+
+**Command-line tool or library:**
+
+| Order | Layer | Tests at this layer |
+|---|---|---|
+| 1 | Types and pure functions | Unit tests, edge cases |
+| 2 | Service: the rules, with I/O (files, network, clock) behind a function or interface | Unit tests with fakes or temporary files |
+| 3 | Command or public function (the entry) | CLI: run the built tool, assert exit code, stdout and stderr. Library: tests through the public API only |
+| 4 | Docs and usage: help text, README usage, `docs/API.md`, doc examples | Doc examples run as tests where the stack supports it |
+
+**UI without a backend (single-page app):**
+
+| Order | Layer | Tests at this layer |
+|---|---|---|
+| 1 | Schema, types and pure rules | Unit tests |
+| 2 | Storage adapter (the model: browser storage or a remote API) behind an interface | Unit tests against a fake or an in-memory store |
+| 3 | Service (rules; role checks, with roles) | Unit tests with a fake adapter |
+| 4 | UI: logic unit, then view | Component tests; loading, empty and error states |
+| 5 | E2E for the user flow, with the accessibility check | One spec per flow |
+| 6 | Docs | Updated in the same change |
 
 Which tests a layer must always have (and under which condition): [10, tests that must always exist](10-quality-and-testing.md#2-tests-that-must-always-exist).
 
@@ -222,7 +244,9 @@ Docs: docs/API.md, docs/DECISIONS.md (#62), CHANGELOG.md, docs/ROADMAP.md
 | `Docs:` line | Every doc touched | Proves docs moved with the code |
 | Agent co-author trailer | The project's policy, default off: added only when the commit rule from the interview (question 12) asks for one | Attribution is the owner's choice, recorded per project |
 | One logical change per commit | Split unrelated changes | Easy revert and bisect |
-| No em dashes in messages | Writing rule (see [13](13-writing-and-presentation.md)) | Consistency |
+| No em dashes in messages | Writing rule (see [13](13-writing-and-presentation.md#2-writing-rules-for-generated-text)) | Consistency |
+
+This section owns the commit rules; [13](13-writing-and-presentation.md#5-commit-and-pr-text) keeps only the writing style.
 
 ## 6. Versioning and changelog
 
@@ -270,20 +294,43 @@ Sizes M and L get the skill when changes land through pull requests (see the man
 
 ## 8. The single entry script
 
-One command for everything: `./scripts/dev.sh <command>`, a `Makefile`, or root package scripts. Agents and humans use the same commands, and the allowlist in `settings.json` names its safe verbs one by one.
+One place for every command. Agents and humans use the same commands, and the allowlist in `settings.json` names its safe verbs one by one.
 
-| Command | Does |
+**The stack's own tool counts as the entry point.** Write a wrapper only when the project needs verbs the tool lacks.
+
+| Project | Entry point | Notes |
+|---|---|---|
+| Rust | `cargo` (`cargo test`, `cargo clippy`, `cargo fmt --check`, `cargo build`, `cargo run`) | A verb cargo lacks may be an alias in `.cargo/config.toml` |
+| Node, with or without a UI | The `scripts` of the root `package.json` | In a workspace, root scripts delegate to the packages |
+| Python, Go, mixed stacks | A `Makefile`, a `justfile` or `scripts/dev.sh` | |
+| With services (database, storage) | `scripts/dev.sh` or root scripts with `up`, `down`, `logs` | The anatomy below |
+| Dependency-free script | A `Makefile` or `scripts/dev.sh` of a few lines, or the commands listed in the root agent file | |
+
+Verbs, by condition:
+
+| Verb | Exists when |
 |---|---|
-| `up` / `down` / `reset` | Start, stop, wipe the local stack |
-| `logs` / `ps` / `shell` | Inspect |
-| `migrate <name>` / `seed` | DB changes and demo data |
-| `gen` | Regenerate clients and contracts |
-| `test [part\|all]` | Run tests for one part or all |
-| `lint` / `format` | Quality |
-| `build` / `preview` | Production build locally |
-| `help` | List commands |
+| `lint`, `test`, `run`, `help` | Always. Where the tool has no help verb, the list of commands in the root agent file is the help |
+| `format`, `format check` | The stack has a formatter. No formatter (a standard-library project that installs nothing): no format verbs, recorded as a decision |
+| `build` | There is something to build. An interpreted script has no build verb; a syntax or compile check takes its place in [the checks](#the-checks) |
+| `typecheck` | The stack has a type check separate from the build |
+| `up` / `down` / `reset`, `logs` / `ps` / `shell` | With services |
+| `migrate <name>` / `seed` | With a database |
+| `gen` | With generated clients or contracts |
+| `preview` | With a production build to try locally |
 
-Anatomy:
+Rules for every entry point:
+
+| Rule | Why |
+|---|---|
+| Detects no TTY and takes a non-interactive path | Agents and CI never hang on an interactive prompt |
+| Exits non-zero on failure and prints the failing step | A caller can trust the result without reading everything |
+| The `run` verb of a command-line tool keeps the caller's working directory | The tool acts on the folder the user is in: do not `cd` to the repository root before running the user's command |
+| With env vars: creates `.env` from `.env.example` on first run | Clone, run, works |
+| With services: prints URLs and demo logins after `up`; non-default host ports | The human can try things immediately; runs next to other projects |
+| With a toolchain that is heavy to install: runs it in a container | No local SDK install needed (a mobile SDK can run in a container for analyze and test) |
+
+Anatomy of a wrapper script (a project with services and a database):
 
 ```bash
 #!/usr/bin/env bash
@@ -310,24 +357,17 @@ case "${1:-help}" in
 esac
 ```
 
-| Feature | Why |
-|---|---|
-| Creates `.env` on first run | Clone, run, works |
-| Prints URLs and demo logins after `up` | The human can try things immediately |
-| Detects no TTY | Agents and CI never hang on an interactive prompt |
-| Runs toolchains in containers | No local SDK install needed (a mobile SDK can run in a container for analyze and test) |
-| The `run` verb of a command-line tool keeps the caller's working directory | The tool acts on the folder the user is in: do not `cd` to the repository root before running the user's command |
-| Non-default host ports | Runs next to other projects without conflicts |
-
-> Origin: a gym-management monorepo (`dev.sh`), magista-rpg and a public-transparency portal (root package scripts with `prod:*` and `docker:*` groups), blocari-cms (`run-dev.sh` with `trap` cleanup).
+> Origin: a gym-management monorepo (`dev.sh` with 17 subcommands and TTY detection), magista-rpg and a public-transparency portal (root package scripts with `prod:*` and `docker:*` groups), blocari-cms (`run-dev.sh` with `trap` cleanup).
 
 ## 9. Environment variables
 
+Only with env vars. A project that reads none has no `.env.example` and no env schema: skip this section.
+
 **Triple rule**: every new variable goes into
 
-1. the **validation schema** (the app fails fast on boot if it is missing or insecure in production),
+1. the **validation schema** (the program fails fast at start if it is missing or insecure in production),
 2. **`.env.example`**, with a comment and how to generate it (`openssl rand -base64 48`),
-3. the **deploy doc** variable table.
+3. the **deploy doc** variable table (without a deploy doc: the README).
 
 ```bash
 # --- Session -------------------------------------------------------------
@@ -339,6 +379,8 @@ SESSION_SECRET=dev-only-change-me
 The security reviewer checks the triple rule on every diff. Template: see [`../templates/claude/agents/security-reviewer.md`](../templates/claude/agents/security-reviewer.md).
 
 ## 10. Docker patterns
+
+Only with services (a database, storage, a cache, or a server that ships as an image). A tool, a library or a static site with nothing to start has no Docker files.
 
 | Pattern | Snippet / note | Why |
 |---|---|---|
@@ -359,15 +401,41 @@ The security reviewer checks the triple rule on every diff. Template: see [`../t
 
 ## 11. CI
 
-Template: [`../templates/github/workflows/ci.yml`](../templates/github/workflows/ci.yml).
+Template: [`../templates/github/workflows/ci.yml`](../templates/github/workflows/ci.yml). One `checks` job runs [the checks](#the-checks) through the entry point; split it only when the project has parts with different toolchains.
 
-| Job | Steps | Notes |
+| Project | Jobs | Notes |
 |---|---|---|
-| `backend` (or `core`) | [The checks](#the-checks), with integration tests against a real DB service | Integration uses a DB service container, no mocks |
-| Drift check | `{{GENERATE_CMD}} && git diff --exit-code` | Generated specs and clients are committed and must be current |
-| `web` / `ui` | The checks | |
-| `mobile` / other clients | The checks, in the client's toolchain | Can run inside a container image |
-| `e2e` | needs the other jobs; build prod image, `compose up --wait`, run e2e, dump logs on failure | One worker if tests share state |
+| Command-line tool, library, script | One job: lint, format check, tests, build (or the syntax check) | No services. A library adds a packaging dry run (`npm pack --dry-run`, `cargo publish --dry-run`, `python -m build`) |
+| Single-page app, static site | One job: the checks. With user flows, e2e and the accessibility checks against the built site | No service container; serve the build output |
+| Server app with a database | `backend` (or `core`): the checks, integration tests against a real DB service container, no mocks | |
+| With generated code | Drift check: `{{GENERATE_CMD}} && git diff --exit-code` | Generated specs and clients are committed and must be current |
+| Several apps (web, mobile, other clients) | One job per app, each in its own toolchain | Can run inside a container image |
+| Full `e2e` (L, or when the project asks for it) | Needs the other jobs; build the production image, `compose up --wait`, run e2e, dump logs on failure | One worker if tests share state |
+
+What runs at which size:
+
+| Step | S | M | L |
+|---|---|---|---|
+| Lint, tests, build | Yes | Yes | Yes |
+| Format check | Yes, when the project has a formatter | Same | Same |
+| Type check | Yes, when the stack has a separate one | Same | Same |
+| Drift check | With generated code | Same | Same |
+| Accessibility checks (with a UI) | Local only | Worth a small job of their own, even without the full e2e job ([10](10-quality-and-testing.md#5-accessibility)) | Yes, in the e2e job |
+| Full e2e | Local only | Local only, unless the project asks for it | With user flows |
+
+**Operating-system matrix.** Add it when the project targets several systems (a tool people install on Linux, macOS and Windows), not by default. The template carries it commented out:
+
+```yaml
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+```
+
+Keep lint and format check on one system (`if: matrix.os == 'ubuntu-latest'`); run tests and build on all. A shell step on Windows needs `shell: bash` when it uses the entry script.
 
 Settings worth copying:
 
@@ -386,7 +454,18 @@ concurrency:
 
 ## 12. Releases
 
-Template: [`../templates/github/workflows/release.yml`](../templates/github/workflows/release.yml).
+How a release leaves the repository depends on how people get the project.
+
+| Distribution | Release is | Notes |
+|---|---|---|
+| Binaries or installers | A tag that triggers [`release.yml`](../templates/github/workflows/release.yml): checks, build, package, checksums, GitHub release | The flow below |
+| Registry package (npm, crates.io, PyPI) | The version bump in the manifest, a tag, then the publish command (`npm publish`, `cargo publish`, `twine upload` or the registry's trusted publishing from CI) | Publishing cannot be undone: it needs a yes each time, and a dry run first. Prefer trusted publishing (OIDC) over a long-lived token in secrets |
+| Static site | The build output deployed by the host: GitHub Pages (an Actions workflow that uploads the build folder), Netlify, Cloudflare Pages, Vercel. A deploy workflow of its own, not part of `ci.yml` | GitHub Pages on a **private** repository needs a paid plan: on a free plan make the repository public or pick another host. Set the base path when the site is served from a subfolder |
+| Cloned script | A tag and a changelog entry; users pull | Nothing to build or upload |
+| Server | A `deploy.sh` or `prod:*` scripts with `init`, `up`, `update`, `backup`, `restore`, `logs` | Steps in `docs/DEPLOY.md` |
+| App stores | A separate manual pipeline (for example a mobile build service triggered on demand) | |
+
+Binaries, with the template:
 
 ```text
 git tag vX.Y.Z && git push origin vX.Y.Z
@@ -399,8 +478,6 @@ git tag vX.Y.Z && git push origin vX.Y.Z
 ```
 
 Why checksums: users and package managers can verify downloads. Why generated notes: the Conventional Commits history already says what changed.
-
-For apps distributed through stores, a separate manual pipeline (for example a mobile build service triggered on demand) is fine. For servers, a `deploy.sh` or `prod:*` scripts with `init`, `up`, `update`, `backup`, `restore`, `logs`.
 
 > Origin: frog-devland (`release.yml`, pinned toolchain, checksums), magista-rpg (`prod:*` scripts sharing a `common.sh` with `require_env` and `wait_healthy`).
 
@@ -415,7 +492,8 @@ For apps distributed through stores, a separate manual pipeline (for example a m
 | Framework version newer than the agent's training | The "this is NOT the framework you know, read the installed docs" block (see [04](04-context-engineering.md)) |
 | Settings with absolute paths | Use `$CLAUDE_PROJECT_DIR` or relative paths. See [14](14-case-studies.md) |
 | README describes hooks that changed | The docs reviewer checks README claims against reality |
-| Interactive CLIs hang the agent | No-TTY fallback in the entry script |
+| Interactive CLIs hang the agent | No-TTY fallback in the [entry point](#8-the-single-entry-script) |
+| A dependency install hangs in an agent session | Retry once without the audit step (`npm install --no-audit`), then report it |
 | Session opened from a parent folder | Project agents and skills are not registered; open the session at the repo root |
 
 ---

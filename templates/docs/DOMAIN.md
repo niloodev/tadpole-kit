@@ -1,28 +1,36 @@
-<!-- TEMPLATE: scope, domain rules and vocabulary. Target: /docs/DOMAIN.md. Sections marked (optional), or opening with an (if ...) line, exist only when the project has them: delete the whole section otherwise. Delete this comment. -->
+<!-- TEMPLATE: scope, domain rules and vocabulary. Target: /docs/DOMAIN.md. Delete the lines whose marker does not apply (on a heading, the whole section), then the markers. A project with one user and no roles has no Roles subsection. Delete this comment. -->
 # Domain
 
 ## Scope
 
 The single home for scope. Building anything listed under "Out of scope" needs a recorded decision in `docs/DECISIONS.md`.
 
+- **In scope (v1):** {{IN_SCOPE_LIST}}
+- **Out of scope:** {{OUT_OF_SCOPE_LIST}}
+
+### Roles
+
+(if roles)
+
 | Role | Can |
 |---|---|
 | {{ROLE}} | {{CAPABILITIES}} |
 
-Hierarchy (if roles nest): `{{ROLE_LOW}} < {{ROLE_MID}} < {{ROLE_HIGH}}`; higher roles inherit lower permissions. A tool with a single user keeps one row.
-
-- **In scope (v1):** {{IN_SCOPE_LIST}}
-- **Out of scope:** {{OUT_OF_SCOPE_LIST}}
+(if roles nest) Hierarchy: `{{ROLE_LOW}} < {{ROLE_MID}} < {{ROLE_HIGH}}`; higher roles inherit lower permissions.
 
 ## Glossary
 
-(if the domain has them) Terms the code and the UI must use.
+(if the domain has them)
+
+Terms the code, the docs and any text shown to users must use.
 
 | Term | Meaning | Code name |
 |---|---|---|
 | {{TERM}} | {{MEANING}} | `{{IDENTIFIER}}` |
 
-## Sources of truth (optional: laws, policies, external specs)
+## Sources of truth
+
+(if laws or contracts apply)
 
 | Rule source | What it defines | Where enforced |
 |---|---|---|
@@ -30,15 +38,18 @@ Hierarchy (if roles nest): `{{ROLE_LOW}} < {{ROLE_MID}} < {{ROLE_HIGH}}`; higher
 
 ## Entities and invariants
 
-(if the domain has them) What must always hold for each entity.
+(if the domain has them)
+
+What must always hold for each entity.
 
 - `{{ENTITY}}`: {{INVARIANT}} (e.g. `authorized >= released >= paid`).
 
-## State machine (optional: entities with a lifecycle)
+## State machine
+
+(if the domain has states)
 
 | From | To | Requirement | Who |
 |---|---|---|---|
 | {{STATE_A}} | {{STATE_B}} | {{REQUIREMENT}} | {{ROLE}} |
 
-Transitions are pure functions in `{{SHARED_DIR}}/domain` and are enforced in the service layer.
-
+Transitions are pure functions in `{{CODE_PATH}}` and are enforced in the service layer.

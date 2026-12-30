@@ -18,11 +18,11 @@ Stop and ask if the feature is listed as out of scope, contradicts `docs/DECISIO
 
 Work layer by layer. **Each layer's tests pass before moving to the next.**
 
-1. **Data and contract**: the types or schema this feature needs, in `{{SHARED_DIR}}`, as the single source of truth.
+1. **Data and contract**: the types or schema this feature needs, defined once, where `docs/ARCH.md` puts contracts.
 2. (if a database) **Migration**: `{{MIGRATE_CMD}}`.
 3. **Rules**: the business rules in the service layer, with unit tests for the rules and their edge cases.
 4. (if roles) **Permissions**: who may do it, enforced in the service layer, with a test for an allowed role and one for the role below.
-5. **Entry** (route, command, handler, event): thin; it parses input and delegates. Tests for the happy path and for invalid input.
+5. **Entry** (route, command, handler, event, exported function): thin; it parses input and delegates. Tests for the happy path and for invalid input.
 6. (if it exposes an interface twice) **Parity**: the second channel reuses the same service; assert the same input gives the same result.
 7. (if contracts/generated code) **Generated code**: `{{GENERATE_CMD}}`; commit the result; never edit it by hand.
 8. (UI only) **UI**: units following `docs/ARCH.md`; every state designed (empty, loading, error).
@@ -34,7 +34,7 @@ Work layer by layer. **Each layer's tests pass before moving to the next.**
 
 ## Never
 
-- Put a business rule in an entry or a client.
+- Put a business rule outside the service layer.
 - Edit generated code by hand.
 - Commit before approval, or mix a refactor into the feature commit.
 

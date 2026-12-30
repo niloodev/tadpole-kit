@@ -246,34 +246,9 @@ Some lenses are left to the human on purpose (visual design: "there is no agent 
 
 ## Subagents
 
-Files in `.claude/agents/*.md`. Each one is a specialist with its own prompt and tool set, launched by the main agent.
+Files in `.claude/agents/*.md`. Each one is a specialist with its own prompt and tool set, launched by the main agent. A reviewer file has frontmatter (`name`, a `description` that says **when** to use it, the narrowest `tools` list) and a body with a read-only clause, the docs to read, the scope via git, a checklist and a report that ends in a verdict line. The anatomy part by part is in [07, section 4](07-review-agents.md#4-anatomy-of-a-reviewer-file); the files are in [templates/claude/agents/](../templates/claude/agents/).
 
-```markdown
----
-name: security-reviewer
-description: >-
-  Reviews the current diff for security issues (authorization, validation,
-  secrets, injection). Use when finishing any change that touched code.
-  Read-only: never edits files.
-tools: Read, Grep, Glob, Bash
----
-
-You review the diff of the current change. You work read-only: never edit, create or delete files, never commit.
-
-## Mandatory context
-...
-## Scope
-`git status --short`, `git diff <main>...HEAD` plus `git diff HEAD`, `git ls-files --others --exclude-standard`
-## Checklist
-...
-## Report
-Findings by severity with file:line, scenario and fix. Separate confirmed from suspected.
-End with exactly one line: `VERDICT: approved` or `VERDICT: fix before finishing`.
-```
-
-- **Scope tools by job.** A visual reviewer that only reads code gets `Read, Grep, Glob` (no Bash).
-- The `description` says **when** to use it; the main agent matches on it. A description with `: ` inside must be quoted or folded (`>-`), or the YAML is invalid and the file loads without it.
-- Full guide: [07. Review agents](07-review-agents.md).
+A `description` with `: ` inside must be quoted or folded (`>-`), or the YAML is invalid and the file loads without it.
 
 ## Skills
 
@@ -295,35 +270,19 @@ Skills chain: `new-feature -> verify -> review-change -> commit -> pr-review`; i
 
 A procedure only a person should start (closing a stage, releasing) is a skill with `disable-model-invocation: true` in its frontmatter: see the note in [08, section 2](08-skills.md#2-skill-vs-rule-vs-subagent-vs-hook-vs-memory).
 
-```markdown
+```yaml
 ---
 name: close-stage
-description: Close a roadmap stage after the user validated it - checks, reviewers in parallel, fixes, record, commit.
 argument-hint: "[stage number]"
 disable-model-invocation: true
 ---
-
-Only run this if the user already validated stage $ARGUMENTS (browser, device or CLI) in this conversation.
-If not, stop and ask for validation.
-
-1. Checks: the verify skill; e2e (UI only) with the app up.
-2. Reviewers: launch NOW, in parallel (in one message) ...
 ```
 
 Template: [templates/claude/skills/close-stage/SKILL.md](../templates/claude/skills/close-stage/SKILL.md). Origin: a public-transparency portal.
 
 ## Choosing the right mechanism
 
-| Need | Use | Why |
-|---|---|---|
-| A rule that applies to every change | Line in `AGENTS.md` | Always loaded, cheap |
-| Knowledge about one area | Concept doc with `paths:` | Loads only when relevant |
-| A multi-step procedure | Skill | Loaded on demand, can chain |
-| A procedure only the user starts | Skill with `disable-model-invocation: true` | Explicit trigger with arguments |
-| An independent perspective on a diff | Subagent | Own context, scoped tools, parallel |
-| Something that must always happen | Hook | Runs even when the agent forgets |
-| Permission to run safe commands | `settings.json` allowlist | Removes prompts for safe actions |
-| A fact about the user or a past decision | Memory | Persists across sessions, per user |
+Rule, path-scoped doc, skill, user-only skill, subagent, hook or memory: the table that picks one is in [08, section 2](08-skills.md#2-skill-vs-rule-vs-subagent-vs-hook-vs-memory). One row it does not have: permission to run safe commands is the [`settings.json` allowlist](#settingsjson-the-allowlist).
 
 The three levels for enforcing review, from weakest to strongest: a rule in AGENTS.md, then a skill, then a Stop hook. See [07](07-review-agents.md#9-enforcement-levels).
 
@@ -351,11 +310,7 @@ Rules:
 
 ## Agent-friendly scripts
 
-- **One entry point** (`scripts/dev.sh`, `Makefile`, root package scripts) with `help`.
-- **Detect missing TTY** and take a non-interactive path. Example: a `migrate` command that, "without a terminal (CI, agents)", writes the SQL diff instead of prompting.
-- Print URLs and demo accounts after `up`, so the agent can hand the running app to a human.
-- Create `.env` from `.env.example` on first run.
-- Exit non-zero on failure; print the failing step.
+The rules for the project's commands (one entry point, a non-interactive path when there is no terminal, non-zero exit on failure) are owned by [09, the single entry script](09-development-workflow.md#8-the-single-entry-script). What the harness needs from them: every safe verb can be written as one literal allowlist rule, and none of them ever waits for input.
 
 Origin: a gym-management monorepo (`dev.sh` with 17 subcommands, TTY detection).
 

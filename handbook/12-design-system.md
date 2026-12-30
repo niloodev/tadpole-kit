@@ -1,6 +1,6 @@
 # 12. Design system
 
-How to go from a written brief to a token-driven design system that agents can follow, and how to keep the implementation faithful to it: prototype as a skill, token layers, adherence lint, skeletons, design-tool mapping, and the visual review split between agents and humans.
+**Skip this chapter without a UI.** How to go from a written brief to a token-driven design system that agents can follow, and how to keep the implementation faithful to it: prototype as a skill, token layers, adherence lint, skeletons, design-tool mapping, and the visual review split between agents and humans.
 
 ## Contents
 
@@ -22,6 +22,8 @@ How to go from a written brief to a token-driven design system that agents can f
 
 ## 1. Design first, code second
 
+With a design source (a design file, a prototype, a written brief), the order is the table below. When "the agent designs" with no source, steps 1 and 2 shrink to a short brief and a token table written straight into `docs/DESIGN.md`, and the rest holds.
+
 | Order | Output | Why |
 |---|---|---|
 | 1. Written brief | Voice, audience, vibe, constraints | Everything else derives from it |
@@ -34,30 +36,20 @@ How to go from a written brief to a token-driven design system that agents can f
 
 ## 2. The prototype package
 
-Package the prototype as a **skill** so any agent can generate on-brand UI from it (see [08](08-skills.md#14-design-system-skills-from-a-prototype)).
+With a design source that is a prototype: package it as a **skill**, so any agent can generate on-brand UI from it. This section owns the layout; there is no template file, since the package is generated from the brief.
 
-```text
-{{PROJECT}}-design/
-  SKILL.md                    # anchors: vibe, accents, fonts, voice, icon set
-  readme.md                   # content fundamentals + visual foundations
-  tokens/
-    colors.css  type.css  spacing.css  motion.css
-  guidelines/*.card.html      # spec cards (do and do not)
-  components/<group>/
-    Button.jsx  Button.d.ts  Button.prompt.md   # usage notes for agents
-  ui_kits/app/index.html      # every screen, clickable
-  templates/app-shell/        # starting point to fork
-  _adherence.lintrc.json      # lint that enforces the system
-```
-
-`readme.md` sections that work:
-
-| Section | Content |
+| Part | What it is for |
 |---|---|
-| Content fundamentals | Voice, casing, example copy, terminal touches like `[ ENTER ]`, "no emoji" |
-| Visual foundations | Color, type ramp, 4 px spacing grid, borders, cards, hover/press/focus, motion |
-| Iconography | One icon set, sizes, stroke |
-| Domain model | The nouns the UI shows |
+| `SKILL.md` | Name, description and the "key facts to anchor on": vibe, accents, fonts, voice (such as "no emoji"), icon set. It says: "If the user invokes this skill without other guidance, ask them what they want to build." |
+| `readme.md` | The brief: content fundamentals (voice, casing, example copy), visual foundations (color, type ramp, 4 px spacing grid, borders, hover/press/focus, motion), iconography (one set, sizes, stroke), the domain nouns the UI shows |
+| `tokens/*.css` | The token source: colors, type, spacing, motion |
+| `guidelines/*.card.html` | Spec cards with do and do not |
+| `components/<group>/` | Per component: `X.jsx`, `X.d.ts` and `X.prompt.md`, the usage notes for agents |
+| `ui_kits/app/index.html` | Every screen, clickable |
+| `templates/app-shell/` | Starting point to fork |
+| `_adherence.lintrc.json` | Lint that warns on raw hex, raw px and foreign fonts ([section 6](#6-adherence-lint)) |
+
+Why it is worth copying: the design system exists before the code, so the first screens already use tokens; each component carries its usage notes; the lint turns "use tokens" from a request into a check. Origin: vee (`vee-design/`).
 
 ## 3. Token layers
 
@@ -144,7 +136,7 @@ Implement with whatever the stack has: an oxlint or ESLint rule set, stylelint, 
 
 ## 8. Mapping the design tool to code
 
-When a design file exists, keep a map in DESIGN.md or a reference doc:
+With a design source that has addressable nodes (a design file), keep a map in DESIGN.md or a reference doc. Without one, delete the node map section of the template.
 
 ```markdown
 | Design node | Screen / component | Code path | Stage |
@@ -173,6 +165,7 @@ Atomic levels in code mirror the design library (atoms, molecules, organisms, pa
 | Type ramp, radii, grid, motion curves | Visual reviewer (static) | Compares with DESIGN.md |
 | Contrast in light and dark | Visual reviewer + a11y e2e | Token table + axe |
 | DPI scaling, layout at sizes | Robustness e2e | 320/768/1280 px |
+| New components under stress data | A11y reviewer, with a component lab | The lab page ([10](10-quality-and-testing.md#6-robust-data)); without a lab, the stress cases go into component tests |
 | Hierarchy, spacing rhythm, UX heuristics, generic "template" look (first pass on taste) | Design critic skill (optional), e.g. [Impeccable](https://impeccable.style) `critique` + `audit` | Main agent runs it after checks, before the human; renders the page and scores it |
 | Does it look right, feel right, match the design | **Human** | Runs the app; checklist in `docs/VALIDATE.md` |
 
@@ -200,8 +193,8 @@ Template: [`../templates/docs/DESIGN.md`](../templates/docs/DESIGN.md). Always l
 
 | Section | Content |
 |---|---|
-| Source | Design file link or prototype package path |
-| Node map | Design node, screen, code path, stage |
+| Source | With a design source: the design file link or prototype package path. Without one: "designed in this doc" |
+| Node map | With a design source: design node, screen, code path, stage. Otherwise a screen map: screen, code path, stage |
 | Tokens | Table: token, value, use, contrast notes |
 | Recipes | Card, list row, form field, empty state |
 | Charts | Palette, never color alone, table alternative |

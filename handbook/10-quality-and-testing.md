@@ -5,6 +5,8 @@ What to test at each layer, which tests must always exist, how accessibility and
 ## Contents
 
 - [1. Test strategy by layer](#1-test-strategy-by-layer)
+  - [Command-line tools](#command-line-tools)
+  - [Libraries](#libraries)
 - [2. Tests that must always exist](#2-tests-that-must-always-exist)
 - [3. Real dependencies, no mocks at the edges](#3-real-dependencies-no-mocks-at-the-edges)
 - [4. End-to-end tests](#4-end-to-end-tests)
@@ -20,19 +22,47 @@ What to test at each layer, which tests must always exist, how accessibility and
 
 ## 1. Test strategy by layer
 
+Keep the rows the project has. Examples name tools; the test type is what matters.
+
 | Layer | Test type | Location | Example |
 |---|---|---|---|
-| Pure domain rules (shared) | Unit | Next to the unit (`x.test.ts`, `x_test.go`, `#[cfg(test)]`) | Stage transitions, dice math, value invariants |
-| Services (business rules) | Unit with fake dependencies | Next to the service | Services built as factories `createXService(deps)` so tests pass fakes |
-| Entries (HTTP, actions, CLI, MCP) | Integration against a real DB | `test/integration/` | Supertest, httptest, reqwest against the running handler |
+| Pure domain rules (shared) | Unit | Where the stack's convention puts unit tests (`x.test.ts` beside the file, `x_test.go`, `#[cfg(test)]` in the module, `tests/test_x.py`) | Stage transitions, dice math, value invariants |
+| Services (business rules) | Unit with fake dependencies | Same | Services built as factories `createXService(deps)` so tests pass fakes |
+| Entries of a server (HTTP, actions, MCP) | Integration through the real entry; with a database, against a real one | `test/integration/` | Supertest, httptest, reqwest against the running handler |
+| Entry of a command-line tool | Run the built tool as a child process | The stack's integration folder (`tests/` in Rust and Python) | See [command-line tools](#command-line-tools) |
+| Public API of a library | Tests that import only what a user can import | The stack's integration folder | See [libraries](#libraries) |
 | Generated contracts | Drift check | CI | Regenerate spec and clients, `git diff --exit-code` |
-| UI components | Component tests, queried by role and accessible name | Next to the component | Testing Library, widget tests |
-| User flows | E2E, one spec per flow | `e2e/` | Playwright, integration tests on a device or emulator |
-| Accessibility | Automated axe checks + manual | `e2e/a11y.spec.*` | Every route, several modes |
-| Robustness | Overflow and extreme-data checks | `e2e/robustness.spec.*` | 320/768/1280 px, 125% font |
-| Performance | Measurement script against budgets | `scripts/measure-*` | Idle memory, CPU, longtasks |
+| UI components | Component tests, queried by role and accessible name | Beside the component | Testing Library, widget tests |
+| User flows (with a UI) | E2E, one spec per flow | `e2e/` | Playwright, integration tests on a device or emulator |
+| Accessibility (with a UI) | Automated axe checks + manual | `e2e/a11y.spec.*` | Every route, several modes |
+| Robustness (with a UI) | Overflow and extreme-data checks | `e2e/robustness.spec.*` | 320/768/1280 px, 125% font |
+| Performance (with budgets) | Measurement script against budgets | `scripts/measure-*` | Idle memory, CPU, longtasks |
 
-Why tests live next to the code: moving or deleting a unit moves its tests, and agents find them without searching.
+**Where tests live: where the stack's convention puts them.** Beside the unit in TypeScript and Go, inside the module for Rust unit tests, in a `tests/` folder for Rust integration tests and for Python. Following the convention means the test runner finds them with no configuration, and agents find them without searching. Write the location once in `docs/ARCH.md`.
+
+One trivial test per layer that has code proves each runner works before the first real test.
+
+### Command-line tools
+
+Test the tool the way a user and a script meet it: run the built binary or the entry module as a child process.
+
+| Test | Asserts |
+|---|---|
+| Exit codes | `0` on success; one documented non-zero code per kind of failure (usage error, not found, I/O); never `0` after an error |
+| stdout versus stderr | Data on stdout only, so a pipe gets clean output; messages, progress and errors on stderr |
+| Golden output | The exact text of `--help` and of each output format (`--json`) against a committed file. Updating the file is a reviewed change |
+| No terminal | With stdin and stdout not a TTY: no prompt, no color codes, no progress animation; a missing answer is an error, not a hang |
+| Invalid arguments | Unknown flag, missing value, bad path, a file that is not what was expected: catalog message on stderr and the usage exit code |
+| Files | Work in a temporary folder; never touch the user's home or the repository |
+
+### Libraries
+
+| Test | Asserts |
+|---|---|
+| Public API | Tests import only the public surface, as a user would. A test that reaches into internals does not count here |
+| Doc examples that run | Every example in the docs compiles and passes: Rust doc tests, Python `doctest`, Go `Example` functions, a README example run in CI |
+| Errors | Each public error is produced by a test; no panic or uncaught exception on invalid input |
+| Compatibility | The oldest supported runtime version is in the CI matrix when the library claims one |
 
 ## 2. Tests that must always exist
 
@@ -52,6 +82,8 @@ This section owns the list: other chapters and the checklists link here instead 
 
 ## 3. Real dependencies, no mocks at the edges
 
+With a database or another service the project runs. Without one, the rule is the same in small: real files in a temporary folder, a real child process, and fakes only for what the project does not own.
+
 | Rule | How | Why |
 |---|---|---|
 | Integration tests hit a real database | A `db-test` service on tmpfs, recreated per run | Mocks drift from real SQL, constraints and migrations |
@@ -61,6 +93,8 @@ This section owns the list: other chapters and the checklists link here instead 
 | Deterministic randomness in tests | Intercept the socket or inject a seeded RNG | Dice, shuffles and IDs become assertable |
 
 ## 4. End-to-end tests
+
+With a UI. For a command-line tool, the child-process tests of [section 1](#command-line-tools) play this part.
 
 | Rule | Why |
 |---|---|
@@ -77,7 +111,9 @@ This section owns the list: other chapters and the checklists link here instead 
 
 ## 5. Accessibility
 
-Target **WCAG 2.2 AA** for every user-facing UI. Treat it as a requirement, not a polish item.
+Applies with a UI; skip this section without one. Target **WCAG 2.2 AA** for every user-facing UI. Treat it as a requirement, not a polish item.
+
+Where the automated checks run: locally at every size, as part of [the checks](09-development-workflow.md#the-checks) when a user flow changed. In CI at L, inside the e2e job. At M, where the full e2e job is usually off, give them a small CI job of their own (build, serve, run `a11y.spec`): otherwise nothing runs them and they rot.
 
 Automated checks:
 
@@ -115,7 +151,7 @@ Queries in component tests use **role and accessible name**, so a test fails whe
 
 ## 6. Robust data
 
-The UI must survive real data, not only the happy fixture.
+With a UI: it must survive real data, not only the happy fixture. Without one, the same cases are inputs for the unit and child-process tests.
 
 | Case | Example |
 |---|---|
@@ -128,9 +164,8 @@ The UI must survive real data, not only the happy fixture.
 
 Techniques:
 
-- A **lab page** (for example `/lab`) with stress fixtures for every component, excluded from production builds.
+- With a component lab: a **lab page** (for example `/lab`) with stress fixtures for every component, excluded from production builds. The a11y reviewer checks new components against it.
 - A robustness e2e spec that checks for horizontal overflow at 320, 768 and 1280 px with 125% font.
-- The a11y reviewer checks new components against the lab page.
 
 ## 7. Measured budgets
 
@@ -160,15 +195,16 @@ Architecture rules that a tool can check should be checked by a tool.
 
 | Rule | Mechanism (examples) |
 |---|---|
-| Layer dependency direction | ESLint `no-restricted-imports` per folder; `depguard` in Go; Cargo crate graph; import-linter in Python |
+| Layer dependency direction | ESLint `no-restricted-imports` per folder; `depguard` in Go; Cargo crate graph, or the library and binary targets of one crate; import-linter in Python; a test that scans imports |
+| No printing or exiting in the core of a command-line tool | Clippy `print_stdout`, `print_stderr` and `exit` denied in the library; Ruff `T20` |
 | Unsafe code only in one module | Rust: `unsafe_code = "forbid"` at workspace level, opt-out in one crate with `deny(unsafe_op_in_unsafe_fn, clippy::undocumented_unsafe_blocks)` |
-| Type-only imports from shared | `consistent-type-imports: error` |
-| No `any` | `no-explicit-any: error` |
-| No floating promises | `no-floating-promises: error` |
+| Type-only imports from shared (TypeScript) | `consistent-type-imports: error` |
+| No untyped escape hatch | TypeScript: `no-explicit-any: error`. Rust: no `unwrap` outside tests (`clippy::unwrap_used`). Python: a strict type checker setting |
+| No floating promises (TypeScript) | `no-floating-promises: error` |
 | Design tokens only | Adherence lint warns on raw hex and raw px (see [12](12-design-system.md)) |
 | Generated files not hand-edited | Drift check in CI; nested agent file "never edit generated.ts" |
 
-The full ESLint `no-restricted-imports` example for layer rules lives in [03. Enforcement](03-architecture.md#enforcement).
+The full ESLint `no-restricted-imports` example for layer rules, and what to do at bootstrap when there is no code to check yet, live in [03. Enforcement](03-architecture.md#enforcement).
 
 ## 9. Exceptions registry
 
@@ -193,12 +229,13 @@ The set, and the rule that the agent runs it and reads each output, are defined 
 
 | Check | Where it runs |
 |---|---|
-| Formatter | Editor hook after every agent edit (never blocks), CI check |
+| Formatter (when the stack has one) | Editor hook after every agent edit (never blocks); format check in CI at every size |
 | Linter with warnings as errors | Local command, CI, release |
-| Type check (strict, unchecked index access on) | Local command, CI |
+| Type check, where the stack has a separate one (strict; in TypeScript, `noUncheckedIndexedAccess` on) | Local command, CI |
 | Tests | Local command, CI |
-| Build | Local command, CI, release |
-| End-to-end (UI, when a user flow changed) | Local command with the app up, CI |
+| Build (when there is something to build) | Local command, CI, release |
+| End-to-end (UI, when a user flow changed) | Local command with the app up; CI at L |
+| Accessibility checks (UI) | Local command; CI at L in the e2e job, at M in a job of their own ([5](#5-accessibility)) |
 | Pre-commit hook (optional) | A fast subset: lint and type check. Keep the README in sync with what it really runs |
 
 ---

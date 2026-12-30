@@ -1,6 +1,6 @@
 # TEMPLATE: CI on push to main and on PRs. Target: .github/workflows/ci.yml.
 # Replace every placeholder with the project command (ideally the same entry point the agents use).
-# Steps and jobs carry a marker comment such as "# (M+)": delete the ones that do not apply to this
+# Steps and jobs carry a marker comment such as "# (if a formatter)": delete the ones that do not apply to this
 # project, then delete the marker comments. Split into one job per app in a monorepo. Delete this header.
 name: CI
 
@@ -20,6 +20,11 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    # (if it targets more than one operating system) uncomment the matrix and replace the line above with: runs-on: ${{ matrix.os }}
+    # strategy:
+    #   fail-fast: false
+    #   matrix:
+    #     os: [ubuntu-latest, macos-latest, windows-latest]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,12 +59,12 @@ jobs:
         run: |
           {{LINT_CMD}}
 
-      # (M+) delete this step at size S
+      # (if a formatter) delete this step when the stack has no formatter
       - name: Format check
         run: |
           {{FORMAT_CHECK_CMD}}
 
-      # (M+) delete this step at size S, or when the stack has no separate type check
+      # (if a separate type check) delete this step when the stack has none
       - name: Typecheck
         run: |
           {{TYPECHECK_CMD}}
@@ -103,3 +108,7 @@ jobs:
       - name: Stop the stack
         if: always()
         run: docker compose --profile test down -v
+
+# (if a static site) Publishing the site is not part of this workflow: it needs a deploy workflow of its own,
+# written for the host the project chose. GitHub Pages on a private repository needs a paid plan: check that
+# before choosing it. Delete this note otherwise.

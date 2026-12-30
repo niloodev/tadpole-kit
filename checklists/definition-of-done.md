@@ -4,22 +4,22 @@ Generic version. Each project keeps its own copy in `docs/ARCH.md`. Rationale: [
 
 ## Code
 
-- [ ] Follows the unit anatomy (folder per unit, barrel, view without behavior)
+- [ ] Follows the unit anatomy of `docs/ARCH.md` (web: folder per unit, barrel, view without behavior; elsewhere: the stack's own unit, reached through its public surface)
 - [ ] Dependency rule respected; entry layers thin
 - [ ] Business rules only in the service layer (or shared pure functions); validation with the shared schema
 - [ ] No untyped escape hatches, no stray comments, no em dash in generated text
 
 ## Tests
 
-- [ ] Every new behavior tested, next to the unit
+- [ ] Every new behavior tested, where the stack's convention puts tests
 - [ ] The [tests that must always exist](../handbook/10-quality-and-testing.md#2-tests-that-must-always-exist) whose condition holds
-- [ ] E2E updated when a user flow changed (functionality only; visuals are human-validated)
+- [ ] With a UI: E2E updated when a user flow changed (functionality only; visuals are human-validated). Command-line tool: exit code, stdout and stderr asserted for the changed command
 - [ ] [The checks](../handbook/09-development-workflow.md#the-checks) green
 
 ## Docs (same commit)
 
 - [ ] In a project that uses concept docs (size L, or M with 4 or more feature areas): the concept doc of the area and its `paths:` globs
-- [ ] `docs/API.md`, the only permission table (with roles and no API doc: the roles table of `docs/DOMAIN.md`)
+- [ ] `docs/API.md` when the interface changed (route, command, public function, event). With roles it is the only permission table (with roles and no API doc: the roles table of `docs/DOMAIN.md`)
 - [ ] `docs/DECISIONS.md` for any decision taken
 - [ ] `CHANGELOG.md` `[Unreleased]` for user-visible changes
 - [ ] `docs/ROADMAP.md` status

@@ -41,10 +41,10 @@ docs/ARCH.md	docs/ARCH.md	yes	yes	yes	S: keep it short
 docs/RULES.md	docs/RULES.md	yes	yes	yes	S: keep it short
 docs/ROADMAP.md	docs/ROADMAP.md	optional	yes	yes	S without it: a Next list in AGENTS.md
 docs/CHANGELOG.md	CHANGELOG.md	optional	yes	yes	
-docs/SECURITY.md	docs/SECURITY.md	sensitive	yes	yes	
-docs/DEPLOY.md	docs/DEPLOY.md	deployed	deployed	deployed	
+docs/SECURITY.md	docs/SECURITY.md	sensitive	yes	yes	Keep only the rows whose marker holds
+docs/DEPLOY.md	docs/DEPLOY.md	deployed	deployed	deployed	One section per way of shipping (served, static site, installed, registry, clone): keep only this project's
 docs/DESIGN.md	docs/DESIGN.md	ui	ui	ui	
-docs/API.md	docs/API.md	interface	interface	interface	S: only an interface others consume; otherwise a Usage section in README
+docs/API.md	docs/API.md	interface	interface	interface	S: only an interface others consume; otherwise a Usage section in README. One table per kind of interface: keep only this project's
 docs/VALIDATE.md	docs/VALIDATE.md	no	autonomous	yes	
 docs/adr.md	docs/adr/NNNN-slug.md	measured	measured	measured	One file per decision that needs a measurement or a risk table
 docs/concept.md	docs/concepts/AREA_SLUG.md	no	areas	yes	Plus the link .claude/rules/AREA_SLUG.md and one line in the concept index of AGENTS.md

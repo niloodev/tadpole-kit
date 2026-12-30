@@ -25,13 +25,16 @@ Which documents a project has, what each one holds, who reads it, and how big it
 
 ## Rules for every doc
 
+This section owns the rules for docs. Why they save tokens, with do and do-not pairs: [04, writing for tokens](04-context-engineering.md#writing-for-tokens). Wording rules for any generated text: [13](13-writing-and-presentation.md#2-writing-rules-for-generated-text).
+
 1. **Docs change in the same commit as the code they describe.** A commit body ends with a `Docs:` line listing them.
-2. **One fact, one place.** Other docs link to it.
-3. **Tables over prose.** Short bullets when a table does not fit.
+2. **One fact, one place.** Other docs link to it ("details in `x/SUMMARY.md`").
+3. **Tables over prose.** Short bullets when a table does not fit; a wide table becomes a list when its cells get long.
 4. **Each doc has a cap**, listed in the [context budget table in 04](04-context-engineering.md#context-budget). When a doc grows past it, split by concept.
 5. **Every doc is reachable** from the router's "Where things are" table.
 6. **Describe reality.** A "Target" or "Backlog" section is fine; presenting plans as current facts is not.
 7. **Cite decisions by number** ("decision #22") instead of re-explaining them.
+8. **A template section that does not apply is deleted**, not left empty. Templates mark such sections; what remains describes this project.
 
 ## The catalog
 
@@ -43,9 +46,9 @@ Which documents a project has, what each one holds, who reads it, and how big it
 | `docs/RULES.md` | Terse code and writing rules | Agents | [RULES.md](../templates/docs/RULES.md) |
 | `docs/DESIGN.md` | Tokens, recipes, a11y, skeletons, design file map | Both | [DESIGN.md](../templates/docs/DESIGN.md) |
 | `docs/DOMAIN.md` | `## Scope` (roles, features, out of scope), domain rules, state machines, invariants | Both | [DOMAIN.md](../templates/docs/DOMAIN.md) |
-| `docs/API.md` | Routes, tools and events with minimum role: the only permission table | Both | [API.md](../templates/docs/API.md) |
-| `docs/SECURITY.md` | Controls, known accepted risks, change checklist | Both | [SECURITY.md](../templates/docs/SECURITY.md) |
-| `docs/DEPLOY.md` | Dev, prod, env table, backup, scaling | Humans, agents on trigger | [DEPLOY.md](../templates/docs/DEPLOY.md) |
+| `docs/API.md` | The interface other programs or people call: routes, commands, public functions, events. With roles, the only permission table | Both | [API.md](../templates/docs/API.md) |
+| `docs/SECURITY.md` | The controls this project has, known accepted risks, change checklist | Both | [SECURITY.md](../templates/docs/SECURITY.md) |
+| `docs/DEPLOY.md` | How it reaches its users: install, publish, host or serve; env table; operations | Humans, agents on trigger | [DEPLOY.md](../templates/docs/DEPLOY.md) |
 | `docs/DECISIONS.md` | Append-only numbered decision log | Both | [DECISIONS.md](../templates/docs/DECISIONS.md) |
 | `docs/adr/NNNN-slug.md` | Decisions that need measurement or a long argument | Both | [adr.md](../templates/docs/adr.md) |
 | `docs/ROADMAP.md` | Stages, acceptance criteria, history | Both | [ROADMAP.md](../templates/docs/ROADMAP.md) |
@@ -66,6 +69,7 @@ One file for every project: `docs/ARCH.md`. Its sections depend on the project.
 | Project | Sections |
 |---|---|
 | Layered app (web, mobile, API) | Layers + dependency rule, data edge and envelope, unit anatomy table, composition levels (UI), DoD, anti-patterns, slots |
+| Command-line tool, library, script | What the layers collapse to, the unit, where rules live, the boundary and how it is enforced (or "planned"), DoD, slots. No envelope or composition sections ([03](03-architecture.md#adapting-to-other-shapes)) |
 | Native or workspace project | Scope line, Goals table (Goal / Target / Measured), crates or packages table, threads table (thread / waits on / when it exists), flows as arrow chains, invariants, slots |
 
 Both adapt [03. Architecture](03-architecture.md). Who may use which route or command is not in ARCH: see [API](#api). Example flow line (frog-devland): `sensor -> nilo::Msg::Measured -> Nilo::wanted_height -> resize`.
@@ -80,17 +84,21 @@ Optional. Use a `## Modules index` section inside ARCH for most projects, or a s
 
 ## RULES
 
-10-15 terse, testable rules. Typical set (from vee, magista-rpg and a public-transparency portal):
+10-15 terse, testable rules, in the stack's own idiom. Typical set (from vee, magista-rpg and a public-transparency portal), with the condition for each:
 
-- No code comments except doc comments (JSDoc, `///`, docstrings) on public API.
-- Never use the em dash in generated text (UI, docs, commits).
-- No `any` (or the stack's equivalent escape hatch).
-- Fixed import order.
-- Identifiers in English; UI text in the users' language.
-- Secrets only in `.env`; never in code or docs.
-- Skeletons shaped like the final layout; no bare spinners or "Loading..." text.
-- Every new route declares who can use it.
-- Named exports only.
+| Rule | Applies |
+|---|---|
+| The comment rule of [13](13-writing-and-presentation.md#3-code-comments), in one line | Always |
+| Never use the em dash in generated text (UI, docs, commits) | Always |
+| No untyped escape hatch (`any`, `unwrap` outside tests, an untyped `dict`) | Always, in the stack's form |
+| Fixed import order | Where the formatter does not already fix it |
+| Identifiers in English; UI text in the users' language | Always |
+| Secrets only in `.env`; never in code or docs | With secrets |
+| Skeletons shaped like the final layout; no bare spinners or "Loading..." text | With a UI |
+| Every new route declares who can use it | With roles |
+| Named exports only, in source code | TypeScript and JavaScript |
+| The core never prints and never exits; only the entry does | Command-line tool |
+| Every public item has a doc comment; a public change follows SemVer | Library |
 
 ## DOMAIN
 
@@ -107,35 +115,54 @@ A domain reviewer checks the diff against this doc ([07](07-review-agents.md)).
 
 ## API
 
-One table, one row per route: `| Method | Path | Min role | Purpose |`. Every new route adds a row in the same commit. This is the only home of the permission table; a project with roles and no API doc keeps who may do what in the roles table of [DOMAIN](#domain). The example table and the permission rules behind it (fail-closed default, minimum role per route, denied-path tests) live in [11. Authorization](11-security-baseline.md#1-authorization).
+The catalog of the interface other programs or people call, one row per item, added in the same commit as the item. Keep the table for what the project exposes and delete the others. Template: [API.md](../templates/docs/API.md).
 
-Add sections for realtime events (event, direction, payload schema, who may emit) and MCP or RPC tools (tool, min role, maps to service).
+| Interface | Columns | Notes |
+|---|---|---|
+| HTTP routes; RPC methods and MCP tools, by name | `Method`, `Path / name`, `Min role`, `Purpose` | With roles this is the only home of the permission table. Without roles, drop the role column |
+| Command-line tool | `Command`, `Flags`, `Effect`, `Exit codes` | Errors go to stderr with a non-zero exit code from the table |
+| Library | `Item`, `Signature`, `Purpose` | Only what the package exports: anything not listed is private. Where the stack generates reference docs (rustdoc, typedoc, pdoc), the table lists the entry points and links to them |
+| Events | `Event`, `Direction`, `Payload contract`, `Who may emit` | |
+
+A project with roles and no API doc keeps who may do what in the roles table of [DOMAIN](#domain). The permission rules behind the role column (fail-closed default, minimum role per route, denied-path tests) live in [11. Authorization](11-security-baseline.md#1-authorization).
 
 ## SECURITY
 
-Three sections:
+Three sections, each holding only what this project has:
 
-1. **Controls:** `| Area | Control | Where |`.
+1. **Controls:** `| Area | Control | Where |`. The rows depend on the project: a server app lists auth, sessions and containers; a command-line tool lists input from arguments and files, paths and child processes. The per-shape list is in [11](11-security-baseline.md#13-the-security-doc).
 2. **Known points (accepted):** risks consciously accepted, with the decision number.
-3. **Checklist for changes:** what to do when adding a route, an input, an event, an env var, an upload. Both the implementer and the security reviewer use it. See [11](11-security-baseline.md) and [checklists/security-change.md](../checklists/security-change.md).
+3. **Checklist for changes:** what to do when adding a route, an input, a command, an event, an env var, an upload. Both the implementer and the security reviewer use it. See [checklists/security-change.md](../checklists/security-change.md).
 
 ## DEPLOY
 
-Dev setup, production setup, first publication, env var table (`| Variable | Default | Required in prod | Purpose |`), backup and restore, scaling notes, cache purge. A new variable follows the [env triple rule](09-development-workflow.md#9-environment-variables).
+How the project reaches its users, and how it is operated if something runs. The [template](../templates/docs/DEPLOY.md) has a marked section per way of distributing: delete the ones that do not apply.
+
+| Project | Sections kept | They hold |
+|---|---|---|
+| Hosted product (server, database) | Environments, First publication, Environment variables, Backup and restore | How each environment runs and its URL, the first publish steps, the variable table (`Variable`, `Default`, `Required`, `Purpose`), backup and restore commands |
+| Static site | Environments, First publication, Static site | The build command and output folder, who publishes it; nothing in the published files is secret |
+| Tool installed by its users | Install; Release with binaries | Per platform: install and update commands; the listed platforms are the supported ones |
+| Library on a registry | Publishing a version; Install when it has an install command | Version bump, changelog, the publish command (it cannot be taken back: ask first), the tag |
+| Cloned script | Run from a clone | Requirements, clone, `git pull` to update, the run command |
+
+At bootstrap an install or publish command may name a repository or registry entry that does not exist yet: write the command the project will have and say in one line that it is not published yet.
+
+A new variable follows the [env triple rule](09-development-workflow.md#9-environment-variables). Release mechanics per distribution: [09, releases](09-development-workflow.md#12-releases).
 
 ## Decision log
 
-One file, one table, append-only:
+One file, one table, append-only. Template: [DECISIONS.md](../templates/docs/DECISIONS.md).
+
+| Part | What it is for |
+|---|---|
+| Header lines | The rule itself: every decision goes here; change one by adding an entry, never by deleting |
+| `#` | Stable number, cited everywhere |
+| `Date` | When it was decided |
+| `Decision` | One line. A changed decision says "Supersedes #N" |
+| `Reason` | One line of why; link an ADR when it needs more |
 
 ```markdown
-# Decisions
-
-Every product or architecture decision goes here with its date and reason.
-To change a decision, add a new entry that supersedes the old one; do not delete history.
-
-| # | Date | Decision | Reason |
-|---|---|---|---|
-| 1 | 2026-03-02 | Monorepo with backend/, app/, web/ | One repo, one CI, shared docs |
 | 16 | 2026-04-10 | Uploads go to S3-compatible storage | Container disk is ephemeral |
 | 52 | 2026-09-01 | Uploads limited to images; supersedes #16 (upload part) | PDFs were never used |
 ```
@@ -166,33 +193,23 @@ ADRs can also record **pivots**: a Before / Now table and a "Removed" list ("del
 
 ## Roadmap
 
-One format, the one of the [template](../templates/docs/ROADMAP.md), which carries the three items of "How a stage closes":
+One format, the one of the [template](../templates/docs/ROADMAP.md).
+
+| Part | What it is for |
+|---|---|
+| How a stage closes | Three items: scope implemented with the checks green; the user validates; the user runs `/close-stage N`, which reviews, records, asks for approval and commits |
+| Stages table | `#`, `Delivery`, `Acceptance criterion`, `Status`. Stage 0 is the bootstrap. Each stage delivers something a human can try, with a criterion that can be checked |
+| Release acceptance (optional) | A checklist for the next version |
+| History table | `Date`, `Stage`, `Reviewer verdicts`, `Pending / follow-ups`: one row per closed stage |
 
 ```markdown
-# Roadmap
-
-## How a stage closes
-1. Scope implemented, the checks green.
-2. The user validates it.
-3. The user runs `/close-stage N`, which runs the checks and the reviewers, fixes confirmed findings,
-   records the stage in the roadmap, the decision log and the changelog, asks for approval and commits.
-
-## Stages
 | # | Delivery | Acceptance criterion | Status |
 |---|---|---|---|
 | 0 | Bootstrap: repo, docs, harness, CI | Tests green on a clean clone | ✅ |
-| 1 | System island | Data matches the OS task manager | ✅ |
 | 2 | Docker island | Start/stop reflects within 1 s | ✅ (validate) |
-| 2.5 | Audit and fixes | All high findings closed | ◐ |
-
-## v1.0.0 acceptance
-- [ ] ...
-
-## History
-| Date | Stage | Reviewer verdicts | Pending / follow-ups |
-|---|---|---|---|
-| 2026-11-02 | 2 | security: fix -> fixed · a11y: approved · domain: approved | contrast in high-contrast mode |
 ```
+
+In a retrofit the features already exist, so the stages are what is left to do: audit findings, migration steps ([02](02-bootstrap-playbook.md#retrofit-mode-the-project-already-exists)).
 
 - Status symbols and numbering conventions: [09, Roadmap and stages](09-development-workflow.md#2-roadmap-and-stages).
 - The history table records each reviewer's verdict per stage. It is the audit trail.

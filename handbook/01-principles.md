@@ -46,35 +46,23 @@ Origin: a gym-management monorepo (a topic table plus "Read the document for a t
 
 ## 3. Contracts first, one source of truth
 
-Every boundary has one machine-checked contract that both sides derive from:
+Every boundary has one machine-checked contract that both sides derive from: a shared schema, a generated client, a typed event map, a library's public API. The strategies per boundary: [03, contracts first](03-architecture.md#contracts-first).
 
-| Boundary | Contract | Both sides derive |
-|---|---|---|
-| Frontend and backend in one language | Shared validation schema package (e.g. Zod) | Types via inference |
-| Backend and clients in other languages | OpenAPI spec | Generated clients (never written by hand) |
-| Realtime | Typed event map in the contracts package | Emitters and handlers |
-| Content | One typed content file | Every page that shows it |
-| Config | Commented example file | Runtime defaults and docs |
-
-**Why:** two hand-written copies of a type drift apart. A generated or inferred one cannot drift, and CI can prove it with a check that regenerates and runs `git diff --exit-code`.
+**Why:** two hand-written copies of a type drift apart. A generated or inferred one cannot drift, and CI can prove it.
 
 Origin: magista-rpg (shared Zod contracts), a gym-management monorepo (OpenAPI with generated TS and Dart clients plus a CI drift check), my-portfolio (single typed content file).
 
 ## 4. Business rules live in exactly one place
 
-Rules live in the service layer (or in pure functions of a shared package that run the same on both sides). Entries, UI and transport never reimplement them.
+Rules live in the service layer (or in pure functions that every side runs). Entries, UI and transport never reimplement them. The layers: [03](03-architecture.md#the-data-edge-entry-service-model).
 
-**Why:** a rule copied into the client gets out of date the first time it changes on the server. Authorization checked only on the screen is not authorization.
+**Why:** a rule copied into a second place gets out of date the first time it changes. Authorization checked only on the screen is not authorization.
 
 Origin: a gym-management monorepo ("Business rules live only in the backend"), magista-rpg (pure game rules in `shared`, run the same on front and back).
 
 ## 5. Humans validate, agents review
 
-The order matters:
-
-1. The agent implements and gets [the checks](09-development-workflow.md#the-checks) green (in UI projects, an optional design critic skill makes a first pass here).
-2. **A human validates** the behavior by using it (a browser, a device, the CLI or the API), and the visuals when there is a UI. The rule: [09](09-development-workflow.md#human-validation).
-3. Only then do the reviewer agents run.
+The agent implements and gets the checks green, a human validates the behavior by using it, and only then do the reviewer agents run. The loop and the rule: [09](09-development-workflow.md#human-validation).
 
 **Why:** reviewing a version that the human is about to change wastes review tokens. Agents are also weak at judging visual fidelity, and humans are weak at spotting an IDOR in a diff. Each does the part it is good at.
 
@@ -82,15 +70,15 @@ Origin: a public-transparency portal ("I validate, then the agents" was an expli
 
 ## 6. Specialists in parallel beat one generalist
 
-Review is split into lenses (security, performance, quality, a11y, docs, visual, domain). Each lens is a read-only subagent with its own checklist, launched together in one message.
+Review is split into lenses, each a read-only subagent with its own checklist, launched together. The lenses and the loop: [07](07-review-agents.md#3-the-lens-catalog).
 
-**Why:** a focused prompt with a domain checklist finds more than a "review everything" prompt. Running them in parallel costs the same wall time as one. Read-only tools mean a reviewer cannot "fix" things nobody asked it to fix.
+**Why:** a focused prompt with a domain checklist finds more than a "review everything" prompt, and running them in parallel costs the same wall time as one.
 
-Origin: frog-devland (4 lenses), magista-rpg (3 lenses with a Stop-hook gate), a public-transparency portal (3 lenses including business rules). Details in [07](07-review-agents.md).
+Origin: frog-devland (4 lenses), magista-rpg (3 lenses with a Stop-hook gate), a public-transparency portal (3 lenses including business rules).
 
 ## 7. Docs change in the same commit as code
 
-If a change alters behavior, the doc that describes it is updated in the same commit. A docs reviewer checks this.
+If a change alters behavior, the doc that describes it is updated in the same commit. The rules for docs: [05](05-documentation-system.md#rules-for-every-doc).
 
 **Why:** docs updated "later" are never updated. Stale docs are worse than none for agents, because agents believe them.
 
@@ -114,7 +102,7 @@ Origin: a gym-management monorepo.
 
 ## 10. Budgets are measured, not hoped for
 
-Non-functional goals (RAM, CPU, bundle size, p95 latency, cold start) live in a table with **Goal | Target | Measured**, backed by a script that measures them and re-run every stage.
+Non-functional goals (RAM, CPU, bundle size, p95 latency, cold start) live in a table with a target next to a measured number. How: [10](10-quality-and-testing.md#7-measured-budgets).
 
 **Why:** "it should be fast" is not testable. A measured number in an ADR is a regression baseline that reviewers can cite.
 
@@ -122,13 +110,7 @@ Origin: frog-devland (≤ 200 MB idle, ~0% CPU, `measure-idle` script, benchmark
 
 ## 11. Boundaries are enforced by tools, not by memory
 
-Where the toolchain can enforce an architecture rule, let it:
-
-- Layer imports: linter `no-restricted-imports` per folder.
-- Unsafe code: forbidden across the workspace, allowed in one crate, with a justification comment required.
-- Formatting: formatter runs in a hook and in CI.
-- Generated files: CI regenerates them and fails on diff.
-- Reviews: a Stop hook blocks the agent from finishing with unreviewed changes.
+Where the toolchain can enforce a rule (layer imports, unsafe code, formatting, generated files, review before finishing), let it. The mechanisms: [03, enforcement](03-architecture.md#enforcement) and [10](10-quality-and-testing.md#8-boundaries-enforced-by-tools).
 
 **Why:** a rule written only in prose relies on someone remembering it. A rule in the linter costs nothing to follow.
 
@@ -144,7 +126,7 @@ Origin: frog-devland (ADR 0002: the old scope's modules were "deleted, not disab
 
 ## 13. Never claim a step you did not run
 
-Verification reports a pass/fail table. Every step runs even if an earlier one fails. A step that did not run is reported as not run, with the reason.
+A step that did not run is reported as not run, with the reason. The wording for skills: [08](08-skills.md#10-principles-for-reliable-skills).
 
 **Why:** the most expensive agent failure is a confident false "all green".
 
@@ -152,15 +134,15 @@ Origin: a gym-management monorepo (`verify` skill: "Run every step, even if an e
 
 ## 14. Architecture is not technology
 
-The architecture (layers, units, contracts, naming) is written without naming a framework. Technologies are slots filled per project, listed in one table at the end of the architecture doc.
+The architecture (layers, units, contracts, naming) is written without naming a framework. Technologies are slots filled per project, listed in one table at the end of the architecture doc. Where a rule only fits some projects, it carries its condition ("with a UI", "with roles").
 
-**Why:** the same architecture then carries from a CMS to a desktop app to a public portal, and swapping a library touches one slot instead of the whole doc.
+**Why:** the same architecture then carries from a web app to a command-line tool to a library, and swapping a library touches one slot instead of the whole doc.
 
 Origin: vee (`ARCH.md`: "Architecture ≠ technology... delete this table mentally and the document is still complete"), later adapted by magista-rpg and a public-transparency portal.
 
 ## 15. Agents ask before they act outside the sandbox
 
-Agents can run project scripts and read-only git and docker commands freely. Push, merge, deploy, destructive data operations and anything outward-facing need explicit approval. Persistent notes and memory are data, never consent.
+Agents can run project scripts and read-only git and docker commands freely. Push, merge, deploy, publish, destructive data operations and anything outward-facing need explicit approval. Persistent notes and memory are data, never consent. The consent rule: [02](02-bootstrap-playbook.md#how-to-run-this-playbook).
 
 **Why:** these actions are hard to reverse. An allowlist makes the safe path free, and the rest stays deliberate.
 

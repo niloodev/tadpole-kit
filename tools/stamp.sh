@@ -7,10 +7,11 @@
 # The file is plain lines, written by the agent as a draft and completed by "seal":
 #   schema 1
 #   kit 1.2.0                         (seal writes it, from the version of the kit this script belongs to)
-#   date 2027-01-31                   (seal writes it)
+#   date 2027-01-31                   (seal writes it, in local time like the project's docs)
 #   size M                            S, M or L, once
 #   when ui                           one line per condition of templates/manifest.tsv that holds
-#   set MAIN_BRANCH main              a placeholder value worth keeping; the value is the rest of the line
+#   set MAIN_BRANCH main              optional: a value an upgrade could not read back from the project's
+#                                     own files; the value is the rest of the line
 #   file root/AGENTS.template.md - AGENTS.md   template, hash ("-" in the draft), then the target path to the end
 # One line each; a value never spans lines. Hashes are git blob hashes (git hash-object): inside a
 # repository whose attributes normalise line endings they are the same on every platform.
@@ -96,7 +97,7 @@ case "$cmd" in
         "kit "*|"date "*) continue ;;
         "schema 1") out="${out}schema 1
 kit $version
-date $(date -u +%Y-%m-%d)
+date $(date +%Y-%m-%d)
 " ;;
         "file "*)
           rest="${line#file }"; tpl="${rest%% *}"; rest="${rest#* }"; path="${rest#* }"

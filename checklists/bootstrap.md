@@ -13,12 +13,12 @@ Sizes: **S** solo tool, script, library or CLI; **M** product with users; **L** 
 ## Phase 3. Adapt the architecture
 
 - [ ] `docs/ARCH.md` and `docs/RULES.md` describe this project in its own stack's terms; nothing in them is false for it
-- [ ] One boundary is enforced by a tool
+- [ ] One boundary is enforced by a tool, or recorded in `docs/ARCH.md` as planned where the stack needs code to exist first
 
 ## Phase 4. Repository skeleton and tooling
 
 - [ ] (new) One git repository on `main`; `.editorconfig`, `.gitattributes` and `.gitignore` in place
-- [ ] Formatter, linter, type check (where the stack has one) and test runner run from one entry point; the runtime version is pinned
+- [ ] Formatter and type check (where the stack has them), linter and test runner run from one entry point (the stack's own tool counts); the runtime version is pinned
 - [ ] One trivial test per layer that has code
 - [ ] With env vars: `.env.example` commented and the env checked at start
 - [ ] With services: Docker for infrastructure only, non-default ports

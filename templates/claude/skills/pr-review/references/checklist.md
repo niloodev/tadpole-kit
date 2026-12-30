@@ -1,4 +1,4 @@
-<!-- TEMPLATE: reference of the pr-review skill. Target: .claude/skills/pr-review/references/checklist.md. Swap the TypeScript examples for the project's language and drop items the linter already enforces. Delete this comment. -->
+<!-- TEMPLATE: reference of the pr-review skill. Target: .claude/skills/pr-review/references/checklist.md. Swap the TypeScript examples for the project's language and drop items the linter already enforces. Delete the items whose marker does not apply, then the markers. Delete this comment. -->
 # Reviewer checklist
 
 Go through every lens on the diff. Each item says what to look for and how to confirm it cheaply. The examples are TypeScript-flavored, but the ideas hold in any language: swap in the local equivalent (`# type: ignore`, `unsafe`, `interface{}`, `@SuppressWarnings`).
@@ -24,22 +24,23 @@ Go through every lens on the diff. Each item says what to look for and how to co
 ## requirements: does it do everything it claims, on every path?
 
 - **Every guard on every path**: for each new permission check, validation or feature flag, list all the states, roles and entries that reach the code.
-  - Early returns before the guard, alternate entries (REST against admin UI, a bulk action, an API key against a session) and status-specific branches are where holes live.
+  - Early returns before the guard, alternate entries (a second command or route to the same action, a bulk action, another kind of credential) and status-specific branches are where holes live.
   - Flag a path left open, or note it under "Pre-empt the reviewer" if it is intentional.
-- **Allowed and denied tests**: every permission needs at least one test proving it is allowed and one proving it is denied.
+- (if roles) **Allowed and denied tests**: every permission needs at least one test proving it is allowed and one proving it is denied.
 - **Docs, comments and instructions match the code**: README, docs folder, JSDoc, prompts sent to an LLM, error messages, PR description.
   - A doc describing the old behavior is a Warning.
   - So is a comment that contradicts the code right below it.
-- **Config surface complete**: a new env var or setting must be in the env validation, in `.env.example` and in the docs. New user-facing strings follow the project's language and i18n rules.
-- **Schema changes complete**: migration present, generated types regenerated, seed or fixtures updated when they depend on the shape.
+- (if env vars) **Config surface complete**: a new env var or setting must be in the env validation, in `.env.example` and in the docs.
+- **User-facing text**: new strings, messages and help text follow the project's language and i18n rules.
+- (if a database) **Schema changes complete**: migration present, generated types regenerated, seed or fixtures updated when they depend on the shape.
 
 ## performance: limits and cost
 
 - **Unbounded sizes from users or clients**: arrays, page sizes, file sizes, string lengths, batch counts with no maximum (`maxRows`, `limit`, `max`, pagination, request body limits).
   - Flag any new collection or input that a user can grow without bound.
-- **Queries in loops (N+1)**, sequential `await` in a loop where the items are independent, and repeated reads of the same data inside one request.
-- **New query patterns without an index**: filtering or sorting on a new column, or a new foreign key, in a table that grows.
-- **Work on the hot path that could be lazy**: imports, heavy computation or network calls on every request or render when they are needed only sometimes.
+- **Repeated work in loops**: a query or a file read per item (N+1), sequential waits where the items are independent, and the same data read twice inside one operation.
+- (if a database) **New query patterns without an index**: filtering or sorting on a new column, or a new foreign key, in a table that grows.
+- **Work on the hot path that could be lazy**: imports, heavy computation or network calls on every request, render or run when they are needed only sometimes.
 
 ## quality: what the next reader trips on
 
@@ -57,7 +58,7 @@ Go through every lens on the diff. Each item says what to look for and how to co
 
 - **Reimplemented helpers**: new code doing what an existing utility already does (role checks, date formatting, fetch wrappers, validation).
   - Grep before accepting it. Fix by exporting and reusing the existing helper, or extracting a shared one.
-- **Wrong layer**: business rules in a UI component or HTTP handler, I/O inside a pure module, a framework type leaking into domain code.
+- **Wrong layer**: business rules in a view or an entry (a handler, a command), I/O inside a pure module, a framework type leaking into domain code.
   - Follow the layering the project describes in its docs.
 - **One function, several jobs**: a new function longer than about 60 lines, or one that both decides and performs side effects, usually wants splitting. Suggest it, don't insist.
 - **Needless abstraction**: a new interface, factory or config option with a single use and no planned second one.

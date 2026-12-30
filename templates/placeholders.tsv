@@ -5,13 +5,14 @@
 #   repeat the row as needed, delete the row or section when it does not apply.
 # A value used in several files is the same in all of them. Checked by scripts/check-manifest.sh.
 name	kind	source
-A11Y_E2E_CMD	command	Command that runs the accessibility checks (UI only)
+A11Y_E2E_CMD	command	Command that runs the accessibility checks (UI only); none: delete the step. Configured but no spec or no browser yet: say so in the file instead of naming a command that checks nothing
 AGENT_LANGUAGE	answer	Language the agent replies and reports in
-API_DIR	decision	Backend folder; the same folders docs/ARCH.md names
 APP_PORT	decision	Non-default host port of the app
 ARCH_RULE_1	local	root/README.md
 ARCH_RULE_2	local	root/README.md
+AREA_GLOB	local	docs/concept.md
 AREA_SLUG	decision	Kebab-case name of the feature area; the concept file, its rule link and the index line share it
+AREA_TEST_GLOB	local	docs/concept.md
 AREA_TITLE	local	docs/concept.md
 AUDIT_CMD	command	Dependency audit command of the stack, e.g. npm audit --omit=dev, cargo audit
 AUTHOR_HANDLE	answer	Author handle
@@ -25,13 +26,13 @@ BOUND	local	docs/adr.md
 BOUNDARY_ENFORCEMENT	decision	How the dependency rule is enforced (lint rule, compiler flag, import checker), chosen in phase 3
 BUDGETS	answer	The budgets from the interview, as target values
 BUDGET_GOAL	answer	One budget from the interview, e.g. "idle memory"
-BUDGET_MEASURED	derived	The measured value and the stage it was measured at; "not measured yet" at bootstrap
+BUDGET_MEASURED	derived	The measured value and the stage it was measured at. Use the value phase 4 already produced when there is one (a bundle or binary size from the first build); otherwise "not measured yet"
 BUDGET_TARGET	answer	Its target value
 BUILD_CMD	command	Full build command
 CAPABILITIES	local	docs/DOMAIN.md
 CODE	local	docs/API.md
 CODE_LANGUAGE	answer	Language of identifiers and commits
-CODE_PATH	local	docs/DOMAIN.md
+CODE_PATH	local	docs/DOMAIN.md, docs/SECURITY.md
 CODE_PATHS	decision	Paths of the code of that area
 COMMAND	local	docs/API.md
 COMMIT_RULE	answer	The commit rule from the interview as one sentence, e.g. "Ask before each commit. No agent co-author line."
@@ -47,7 +48,7 @@ DB_READONLY_CMD	command	A read-only way to query the database; none: delete the 
 DECISION	local	docs/DECISIONS.md
 DEFAULT	local	docs/DEPLOY.md
 DELIVERY	local	docs/ROADMAP.md
-DEMO_ACCOUNTS	decision	One demo account per role, or "none" when there are no roles
+DEMO_ACCOUNTS	decision	One demo account per role; no roles, or roles without accounts to sign in with: delete the line
 DESIGN_CRITIC	answer	Slash name of the design critic skill, e.g. impeccable (if a design critic)
 DESIGN_CRITIC_LOCAL_CONFIG	decision	Per-machine config path of the design critic, e.g. .impeccable/config.local.json
 DESIGN_SOURCE	answer	The design source from the interview: Figma link, prototype, brief, or "designed by the agent"
@@ -59,15 +60,14 @@ DIR_1	local	root/AGENTS.template.md
 DIR_2	local	root/AGENTS.template.md
 DOCS_LANGUAGE	answer	Language of docs
 DOMAIN_DIR	decision	Folder of domain code in docs/ARCH.md
-E2E_CMD	command	Full end-to-end test command (UI only); none: delete the mention
-E2E_DIR	decision	Folder of end-to-end tests
+E2E_CMD	command	Full end-to-end test command (UI only); none: delete the mention. Configured but no spec or no browser yet: say so in the file instead of naming a command that checks nothing
 E2E_TOOL	local	docs/ARCH.md
 EDGE_CASES	local	docs/concept.md
 EFFECT	local	docs/API.md, docs/module-SUMMARY.md
 ENTITY	local	docs/DOMAIN.md
 ENTRY_DIR	decision	Folder of thin entries (routes, commands, handlers) in docs/ARCH.md
 ENTRY_FILE	local	docs/concept.md
-ENTRY_POINT	command	The single entry point chosen in phase 4, e.g. ./scripts/dev.sh, make, just, cargo, npm run
+ENTRY_POINT	command	The single entry point chosen in phase 4, e.g. ./scripts/dev.sh, make, just, npm run. The stack's own tool counts, e.g. cargo with an alias for lint
 ENV_SCHEMA_PATH	decision	Path of the env schema written in phase 4
 ENV_UP_CMD	command	Full command that brings the project up for the owner to try a change
 EVENT	local	docs/API.md, docs/concept.md
@@ -111,7 +111,7 @@ LIST	local	docs/adr.md
 LOCAL_DECISION	local	docs/concept.md
 LOGO_PATH	answer	Path of the logo file; no logo: delete the line that uses it
 MAIN_BRANCH	answer	Default branch: main for a new repository; in retrofit the branch the repository already uses
-MANIFEST	local	docs/SECURITY.md
+MANIFEST	local	docs/DEPLOY.md, docs/SECURITY.md
 MEANING	local	docs/API.md, docs/DOMAIN.md
 MEASURABLE_CRITERION	local	docs/ROADMAP.md
 MEASURE_SCRIPT	local	docs/adr.md
@@ -123,8 +123,8 @@ MITIGATION	local	docs/adr.md
 MODEL	local	docs/concept.md
 MODULE	local	docs/ARCH.md, docs/module-SUMMARY.md
 MSG	local	docs/module-SUMMARY.md
-N	local	docs/CHANGELOG.md, docs/VALIDATE.md, docs/concept.md
-NAME	local	docs/module-SUMMARY.md
+N	local	docs/VALIDATE.md, docs/concept.md
+NAME	local	docs/API.md, docs/module-SUMMARY.md
 NEAR_MISS_CASES	local	claude/skills/_skill-template/SKILL.md
 NEVER_ITEM	local	claude/skills/_skill-template/SKILL.md
 NEW	local	docs/adr.md
@@ -142,11 +142,12 @@ ONE_LINE_ROLE	local	docs/module-SUMMARY.md
 ONE_SENTENCE	local	docs/concept.md
 ONE_SENTENCE_WHAT_IT_DOES	local	claude/skills/_skill-template/SKILL.md
 ORM	local	docs/ARCH.md
+OUTPUT_DIR	decision	Folder the build writes the static site to (if a static site)
 OUT_OF_SCOPE_LIST	local	docs/DOMAIN.md
 OWNER	local	docs/module-SUMMARY.md
 PACKAGE_CMD	command	Command that packages the release artifact (if it ships binaries)
 PATH	local	docs/API.md
-PLATFORM	local	github/workflows/release.yml
+PLATFORM	local	docs/DEPLOY.md, github/workflows/release.yml
 POINT	local	docs/SECURITY.md
 PRECONDITION	local	claude/skills/_skill-template/SKILL.md
 PRODUCTION_STEPS	local	root/README.md
@@ -154,6 +155,8 @@ PROD_HOW	local	docs/DEPLOY.md
 PROD_URL	local	docs/DEPLOY.md
 PROJECT_NAME	answer	Project name; for a new repository, the repository name
 PROJECT_SLUG	derived	Project name in kebab case, for artifact names
+PUBLISH_CMD	command	Full command that publishes a version to the registry, e.g. cargo publish, npm publish (if a registry)
+PUBLISH_HOW	decision	How the static site gets to its host: a deploy workflow, a host that builds from the repository, or an upload by hand
 PURPOSE	local	docs/API.md, docs/DEPLOY.md
 RATIO	local	docs/DESIGN.md
 REASON	local	docs/DECISIONS.md, docs/SECURITY.md, docs/adr.md
@@ -161,7 +164,7 @@ REFERENCE_SCALE	answer	The reference scale from the interview, e.g. "500 books, 
 RELEASE_BUILD_CMD	command	Full release build command (if it ships binaries)
 REPORT_SHAPE	local	claude/skills/_skill-template/SKILL.md
 REQUIREMENT	local	docs/DOMAIN.md
-REQUIREMENTS	local	root/README.md
+REQUIREMENTS	local	docs/DEPLOY.md, root/README.md
 RESTORE_CMD	local	docs/DEPLOY.md
 REVIEWERS	decision	Names of the reviewer agents this project installed, comma separated
 RISK	local	docs/adr.md
@@ -174,7 +177,7 @@ ROLE_LOW	answer	Lowest role of the hierarchy
 ROLE_MID	answer	Middle role of the hierarchy
 ROLE_OF_MODULE	local	docs/ARCH.md
 RULE	local	docs/concept.md
-RULES_HOME	decision	The layer that owns business rules, with its path, e.g. "the service layer (src/services)"; decision: rules live in services
+RULES_HOME	decision	The layer that owns business rules, with its path, e.g. "the service layer (src/services)"; decision: rules live in services. In a retrofit, name where the rules are today
 RULE_SOURCES	answer	The laws, contracts or policies the domain rules come from; none named: delete the mention
 RUN_CMD	command	Full command that runs the project locally
 SAFE_ACTIONS	local	claude/skills/_skill-template/SKILL.md
@@ -183,14 +186,14 @@ SCHEMA_TOOL	local	docs/ARCH.md
 SCREEN	local	docs/DESIGN.md
 SCREENS	local	docs/concept.md
 SERVICE	local	root/README.md
-SERVICE_FILE	local	docs/concept.md
 SERVICES_DOWN_CMD	command	Full command that stops local services (if services)
 SERVICES_UP_CMD	command	Full command that starts local services (if services)
+SERVICE_FILE	local	docs/concept.md
 SERVICE_PREFIX	local	root/env.example
 SESSION_PATH	decision	Path of the session code
 SETUP_COMMANDS	command	The commands a new contributor runs once, one per line
-SHARED_DIR	decision	Folder of shared code and contracts named in docs/ARCH.md; the same value in every file
-SIGNATURE	local	docs/module-SUMMARY.md
+SHARED_DIR	decision	Folder of shared code and contracts named in docs/ARCH.md; the same value in every file; no shared folder: delete the line that names it
+SIGNATURE	local	docs/API.md, docs/module-SUMMARY.md
 SITUATIONS	local	claude/skills/_skill-template/SKILL.md
 SKILL_NAME	local	claude/skills/_skill-template/SKILL.md
 SKILL_TITLE	local	claude/skills/_skill-template/SKILL.md
@@ -229,12 +232,13 @@ TRIGGER_PHRASE_2	local	claude/skills/_skill-template/SKILL.md
 TYPECHECK_CMD	command	Full type-check command; no separate type check in this stack: delete the mention
 UI_FRAMEWORK	local	docs/ARCH.md
 UI_LANGUAGE	answer	Language of UI text (UI only)
+UPDATE_CMD	decision	The command a user runs to move to a newer version
 URL	local	root/README.md
 USAGE_EXAMPLE	derived	One or two real invocations or calls; nothing to run yet at bootstrap: say what is planned
+USER_INSTALL_CMD	decision	The command a user runs to install it, from the distribution decision; not published yet: the command it will have, said as such, or leave the line out
 VALUE	local	docs/DESIGN.md, docs/adr.md
 VAR	local	docs/DEPLOY.md
 WAIT	local	docs/module-SUMMARY.md
-WEB_DIR	decision	Web client folder; the same folders docs/ARCH.md names
 WHAT	local	docs/DOMAIN.md
 WHAT_CHANGED	local	docs/VALIDATE.md
 WHAT_TO_CHECK	local	docs/VALIDATE.md

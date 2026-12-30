@@ -56,35 +56,28 @@ These go into `docs/RULES.md` and apply to UI copy, docs, commits and agent repo
 
 ## 3. Code comments
 
+This section owns the comment rules; other chapters link here.
+
 | Rule | Why |
 |---|---|
 | **No comments in code**, except doc comments (JSDoc, TSDoc, rustdoc `///`, docstrings) | Names and structure should explain the code; comments drift |
 | Doc comments are 1 to 3 lines on public items | Enough for hover help, not an essay |
 | Prefer self-explanatory names over a comment | `isEligibleForRefund` instead of `// check refund` |
 | Required exception comments are allowed and enforced | `// SAFETY:` above every unsafe block |
-| Tool or helper modules may carry fuller doc comments | They are used from many places |
+| Tool or helper modules, and the public API of a library, may carry fuller doc comments | They are used from many places |
 | A comment that lies is a finding | The quality reviewer flags it |
 
 ## 4. Docs style
 
-| Rule | Why |
-|---|---|
-| Bullets and tables, not paragraphs | Scannable by humans, cheap for agents |
-| One topic per file, one home per fact | No duplication (see [04](04-context-engineering.md)) |
-| Point, do not repeat ("details in `x/SUMMARY.md`") | Changes happen in one place |
-| Size caps, listed in the [context budget](04-context-engineering.md#context-budget) | Caps force editing |
-| Wide tables become lists when they get hard to read | Readability beats format purity |
-| Updated in the same change as the code | Stale docs are worse than none |
+The rules for docs (one fact in one place, tables over prose, caps, same commit as the code) are owned by [05, rules for every doc](05-documentation-system.md#rules-for-every-doc); the do and do-not pairs that save tokens by [04, writing for tokens](04-context-engineering.md#writing-for-tokens). The [writing rules](#2-writing-rules-for-generated-text) above apply to docs as to any other text.
 
 ## 5. Commit and PR text
 
-- Conventional Commits subject, imperative, no period.
-- Body as bullets by layer.
-- A `Docs:` line listing docs touched.
-- An agent co-author trailer only when the project's commit rule asks for one. It is the project's policy, default off.
-- No em dashes.
+Format, types, body and trailer rules are owned by [09, commits](09-development-workflow.md#5-commits) and [09, pull requests](09-development-workflow.md#7-pull-requests). The writing style on top of them:
 
-Full examples in [09. Development workflow](09-development-workflow.md#5-commits).
+- Say what changed for the user or the caller, then how. "Duplicate a plan for another member", not "update PlanService".
+- Imperative subject, concrete nouns, no adjectives ("improve", "better", "various").
+- The [writing rules](#2-writing-rules-for-generated-text) apply: no em dashes, no AI patterns, no closing summary.
 
 ## 6. Agent reports
 
@@ -100,95 +93,29 @@ Reviewer and skill outputs follow the same writing rules, plus:
 
 ## 7. The README template
 
-A README is for humans. It is consistent across projects so readers know where to look. Template file: [`../templates/root/README.md`](../templates/root/README.md).
+A README is for humans. It is consistent across projects so readers know where to look. The template file is the source: [`../templates/root/README.md`](../templates/root/README.md). Copy it, fill it, and delete the sections and lines whose marker does not apply.
 
-Structure:
+| Section | What it is for | Deleted when |
+|---|---|---|
+| Logo (centered) | Image above the name | There is no logo |
+| Name and pitch (centered) | One sentence on what it is, ending with the core tech as links ("built with X and Y") | Never |
+| Nav (centered) | Anchor links separated by `•` | Never; drop the links of deleted sections |
+| About | Feature bullets, each with a **bold key phrase** | Never |
+| Setup | Requirements, the install command when users install it, the commands to work on the code, how to run the tests and list the commands; a Services URL table | Never. The install line goes when nobody installs it; Services when nothing is served |
+| Usage | How its users run it: a command, an import, a first call | It has no users running it directly (a hosted product people open in a browser) |
+| Production | One or two lines on how it reaches its users (hosting, a registry, release binaries); the rest lives in `docs/DEPLOY.md` | The `deployed` condition does not hold |
+| Architecture | Short tree plus 2 to 5 rules, link to ARCH | Never; two lines are enough at size S |
+| Tools | Grouped by `#####` headings, each item `- [Name](url) (role)` | A group with no tool (no "Data" group when it stores no data) |
+| Author | Signature and license line | The author line when the handle is unknown; the license line with no license chosen |
 
-| Section | Content |
+**At bootstrap** little works yet. The README says so:
+
+| Part | At bootstrap |
 |---|---|
-| Header (centered) | Logo or banner image (`<picture>` with dark and light variants if you have them), or an `<h1>` with the name |
-| Pitch (centered `<h4>`) | One sentence on what it is, ending with the core tech as links ("built with X and Y") |
-| Nav (centered) | Anchor links separated by `•` |
-| About | Feature bullets, each with a **bold key phrase** |
-| Setup | Prerequisites, then "Run (`cmd`) to ...", a URL table if several services |
-| Production | Build and deploy steps |
-| Environment | Variable table (Variable, Default, Purpose) when relevant |
-| Testing | Commands per test type |
-| Architecture | Short tree plus 3 to 5 rules, link to ARCH |
-| Tools | Grouped by `#####` headings, each item `- [Name](url) (role)` |
-| Author | Signature, license line, feedback line |
-
-Skeleton (swap `{{AUTHOR_HANDLE}}` and `{{AUTHOR_NAME}}` for your own):
-
-````markdown
-<h1 align="center">
-  <img src="./public/logo.png" alt="{{PROJECT_NAME}}" width="120" /><br/>
-  {{PROJECT_NAME}}
-</h1>
-
-<h4 align="center">{{ONE_SENTENCE_PITCH}}, built with <a href="{{TECH_1_URL}}">{{TECH_1}}</a> and <a href="{{TECH_2_URL}}">{{TECH_2}}</a>.</h4>
-
-<p align="center">
-  <a href="#about">About</a> •
-  <a href="#setup">Setup</a> •
-  <a href="#production">Production</a> •
-  <a href="#architecture">Architecture</a> •
-  <a href="#tools">Tools</a> •
-  <a href="#author">Author</a>
-</p>
-
-## About
-
-- **{{KEY_PHRASE_1}}**: {{FEATURE_1}}.
-- **{{KEY_PHRASE_2}}**: {{FEATURE_2}}.
-
-## Setup
-
-Requires {{PREREQUISITES}}.
-
-- Run (`{{SETUP_CMD}}`) to install dependencies and create `.env` from `.env.example`.
-- Run (`{{DEV_CMD}}`) to start the app at http://localhost:{{PORT}}.
-
-## Production
-
-- Run (`{{BUILD_CMD}}`) to build.
-- {{DEPLOY_NOTES}}
-
-## Architecture
-
-```text
-{{SHORT_TREE}}
-```
-
-- {{RULE_1}}
-- More in [`docs/ARCH.md`](./docs/ARCH.md).
-
-## Tools
-
-##### Core ones.
-
-- [{{TOOL}}]({{URL}}) ({{ROLE}})
-
-##### Data.
-
-- [{{TOOL}}]({{URL}}) ({{ROLE}})
-
-##### Testing.
-
-- [{{TOOL}}]({{URL}}) ({{ROLE}})
-
-##### Code formatter, and other environment development tools.
-
-- [{{TOOL}}]({{URL}}) ({{ROLE}})
-
-## Author
-
-- **made by {{AUTHOR_HANDLE}} | {{AUTHOR_NAME}}**
-- Distributed under the **MIT** license. See `LICENSE` for more information.
-- **ANY TIPS OR FEEDBACK IS HIGHLY APPRECIATED! 🐸**
-
----
-````
+| About | What exists today (the skeleton, the checks, the docs) and, under a "Planned" lead-in, what the roadmap or Next list promises. Never a planned feature in the present tense |
+| Setup | Only commands that run today |
+| Usage | The command or call that works today, even if it only prints help; what is only planned is said as planned |
+| Install and Production | The command the project will have. When it names a repository or registry entry that does not exist yet, say so in one line, or leave the line out until it is published |
 
 Notes:
 

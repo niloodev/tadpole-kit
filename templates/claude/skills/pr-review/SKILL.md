@@ -2,7 +2,7 @@
 name: pr-review
 description: Last pass on the whole branch right before a pull request is opened or updated, as a strict reviewer would read it - misleading names, unexplained casts, duplicated rules, untested branches, missing limits. Reports findings, then fixes the ones the owner approves. Use before every push to a PR ("open the PR", "final check"). Do not use to hunt bugs or to review one change (that is review-change).
 ---
-<!-- TEMPLATE: project skill. Target: .claude/skills/pr-review/SKILL.md (and references/checklist.md next to it). Fill {{MAIN_BRANCH}} and {{AGENT_LANGUAGE}}, add trigger phrases in the owner's language to the description; delete this comment. See handbook/09-development-workflow.md#7-pull-requests. -->
+<!-- TEMPLATE: project skill. Target: .claude/skills/pr-review/SKILL.md (and references/checklist.md next to it). Fill {{MAIN_BRANCH}} and {{AGENT_LANGUAGE}}, delete the lines whose marker does not apply and then the markers, add trigger phrases in the owner's language to the description; delete this comment. See handbook/09-development-workflow.md#7-pull-requests. -->
 # PR review: the reviewer's point of view, right before the PR
 
 The goal is a PR that a careful reviewer, human or bot, approves without a round of "please rename this", "this cast hides something", "where is the test for this branch?". Each of those comments costs the reviewer's time and the author a context switch.
@@ -13,11 +13,12 @@ This is the **last, light pass**. It runs after `verify` and `review-change` (or
 
 - Base: the PR's target if one exists (`gh pr view --json baseRefName`), otherwise `{{MAIN_BRANCH}}`. Fetch it so the base is current.
 - Changes: `git diff --stat origin/<base>...HEAD`, then the diff itself, plus uncommitted work (`git status --short`). Review **everything that will be in the PR**, not only the last commit.
-- Skip generated or vendored files (lockfiles, generated clients and types, build output, snapshots). Only check they match the source change: a new field without regenerated types, or a schema change without a migration, is a finding.
+- Skip generated or vendored files (lockfiles, generated code, build output, snapshots). Only check they match the source change: a source change without its regenerated output is a finding.
+- (if a database) A schema change without a migration is a finding too.
 
 ## 2. Know the project's rules
 
-Skim `AGENTS.md`, `docs/RULES.md` and `.github/pull_request_template.md`. Project rules win over this skill's defaults: if the project allows something, do not flag it. Do not report what the linter, formatter or type checker enforces.
+Skim `AGENTS.md`, `docs/RULES.md` and, where the project has one, the pull request template. Project rules win over this skill's defaults: if the project allows something, do not flag it. Do not report what the linter, formatter or type checker enforces.
 
 ## 3. Review the diff through the checklist
 
@@ -46,7 +47,7 @@ Fix: the smallest change that resolves it.
 - **Suggestion**: worth doing, fine to defer (misleading test name, unused variable, naming nit).
 - Categories: `regression`, `requirements`, `performance`, `quality`, `architecture` (defined in the checklist). An actual defect found by chance is reported as `bug`.
 
-End with **Pre-empt the reviewer**: intentional decisions that look like mistakes. For each, suggest a sentence for the PR description ("Intentional decisions" section of the PR template) or a one-line code comment.
+End with **Pre-empt the reviewer**: intentional decisions that look like mistakes. For each, suggest a sentence for the PR description (the "Intentional decisions" section, where the PR template has one) or a one-line code comment.
 
 If nothing is found, say the PR is ready and list the lenses you went through.
 

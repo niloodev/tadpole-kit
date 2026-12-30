@@ -315,28 +315,7 @@ Use this pattern when your product wants "ask the agent to do X for me" without 
 
 ## 14. Design-system skills from a prototype
 
-vee started with a design prototype exported as a skill package before any production code:
-
-```text
-vee-design/
-  SKILL.md                 # name, description
-  readme.md                # brief: voice, color, type, spacing, motion, iconography
-  tokens/*.css             # the token source
-  components/<group>/X.jsx + X.d.ts + X.prompt.md   # each component has agent usage notes
-  ui_kits/app/index.html   # clickable prototype of every screen
-  templates/app-shell/     # starting point to fork
-  _adherence.lintrc.json   # lint rules that warn on raw hex, raw px, foreign fonts
-```
-
-The `SKILL.md` lists "key facts to anchor on" (vibe, accents, fonts, voice such as "no emoji", icon set) and says: "If the user invokes this skill without other guidance, ask them what they want to build."
-
-Why it is worth copying:
-
-- The design system exists before the code, so the first screens already use tokens.
-- Each component carries a `.prompt.md`, so agents know how to use it.
-- The adherence lint turns "use tokens" from a request into a check.
-
-See [12. Design system](12-design-system.md).
+A design prototype can be exported as a skill package before any production code exists: tokens, component specs with usage notes for agents, clickable screens and an adherence lint, behind a `SKILL.md` that anchors the key facts of the brand. The layout, part by part, and why it is worth copying: [12, the prototype package](12-design-system.md#2-the-prototype-package). Origin: vee.
 
 ## 15. Third-party skills
 

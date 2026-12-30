@@ -77,49 +77,16 @@ Two passes sit next to the lenses but do not follow the reviewer shape (read-onl
 
 ## 4. Anatomy of a reviewer file
 
-A complete, annotated example. The template lives at [`../templates/claude/agents/security-reviewer.md`](../templates/claude/agents/security-reviewer.md).
+This section owns the anatomy. The files are the source: seven lenses in [`../templates/claude/agents/`](../templates/claude/agents/), for example [`security-reviewer.md`](../templates/claude/agents/security-reviewer.md). One fragment, the part every lens shares:
 
 ```markdown
----
-name: security-reviewer
-description: >-
-  Reviews the current change for security problems (authorization, validation,
-  injection, secrets, sessions, dependencies). Use when finishing any task that
-  changed code. Read-only: never edits files.
-tools: Read, Grep, Glob, Bash
----
-
-You are the security reviewer of {{PROJECT_NAME}} ({{STACK_ONE_LINE}}).
-Work **read-only**: never edit, create or delete files, never commit, never run
-migrations or change data. Do not start servers.
-
-## Mandatory context
-- The core docs (ARCH, RULES) usually already come in your context; read only what is missing.
-- Read `docs/SECURITY.md` and `docs/API.md` before the diff.
-- Do not read whole docs the diff does not touch. Use the concept index in the
-  root agent file to read only the docs for areas of changed files.
-
 ## Scope
 1. `git status --short`
 2. `git diff {{MAIN_BRANCH}}...HEAD` (committed on the branch), plus `git diff HEAD` (not yet committed)
 3. `git ls-files --others --exclude-standard` (new files count too)
 
-## Checklist
-1. Every new entry (route, action, handler, tool, event) declares who may use it,
-   checks it in the service layer, and is listed in `docs/API.md`.
-2. Role and ownership come from the database, never from the token or the client.
-3. Every external input passes a schema with limits. No `any`.
-4. No string-built SQL, no shell strings, no raw HTML injection.
-5. New env var: schema + `.env.example` + `docs/DEPLOY.md`.
-6. Errors come from the catalog and do not leak internals.
-7. If the dependency manifest changed: run `{{AUDIT_CMD}}`.
-
 ## Report
-Findings from most to least severe. Each: severity (critical, high, medium, low),
-`file:line`, the problem, how to exploit it in one sentence, the suggested fix.
-Separate **confirmed** (you verified it in the code) from **suspected**.
-If nothing relevant: say so and list what you checked.
-Under 800 words. No em dashes.
+...
 Last line, exactly one of:
 VERDICT: approved
 VERDICT: fix before finishing
@@ -136,7 +103,7 @@ What each part does:
 | Read-only clause | Repeated in the body because the frontmatter alone does not stop it from trying through Bash. |
 | Mandatory context | Which docs first, and the explicit instruction to **not** read everything. |
 | Scope via git | One form in every reviewer: `git diff <main>...HEAD` for what is committed on the branch, `git diff HEAD` for what is not, plus new untracked files. |
-| Checklist | Numbered, project-specific, 6 to 12 items. Copy budgets and rules into it (for example "budget: 200 MB idle"). |
+| Checklist | Numbered, project-specific, 6 to 12 items. Copy budgets and rules into it (for example "budget: 200 MB idle"). Delete the items for what the project does not have (roles, sessions, a database). |
 | Report contract | Fixed shape so the main agent can triage many reports quickly. |
 | Verdict line | Machine-greppable final line. |
 
@@ -279,14 +246,9 @@ How sure do you want to be that review happens? Three levels, each building on t
 
 ### The Stop hook gate in short
 
-Template: [`../templates/claude/hooks/review-gate.sh`](../templates/claude/hooks/review-gate.sh), wired in [make-settings.sh](../tools/make-settings.sh).
-
-- On `Stop`, the hook fingerprints everything that differs from the branch's base (committed or not, plus new files) and compares it with `.claude/.review-state`.
-- Unreviewed changes: it returns `{"decision":"block","reason":"..."}`, and the reason is the review instruction (the project's installed reviewers in parallel, fix, re-run the checks, `review-gate.sh --mark`, verdicts in the summary).
-- `--mark` records the reviewed fingerprint; `stop_hook_active` lets the retry through, so it never loops.
-- Test: see [06](06-agent-harness.md#stop-the-review-gate).
-
-The full algorithm and the wiring are in [06. Agent harness](06-agent-harness.md).
+- On `Stop`, a hook fingerprints everything that differs from the branch's base and blocks the first attempt to end the turn while that state is unreviewed; the block reason is the review instruction.
+- `review-gate.sh --mark` records the reviewed state, and `stop_hook_active` lets the retry through, so it never loops.
+- The algorithm, the wiring, the test and the template: [06, Stop: the review gate](06-agent-harness.md#stop-the-review-gate).
 
 Tradeoffs:
 
@@ -315,14 +277,7 @@ After fixes: rerun all checks. A finding is closed only when the code changed an
 
 Verdicts are evidence. Keep them where the project tracks progress.
 
-ROADMAP history table (template: [`../templates/docs/ROADMAP.md`](../templates/docs/ROADMAP.md)):
-
-```markdown
-| Date | Stage | Reviewer verdicts | Pending / follow-ups |
-|---|---|---|---|
-| 2026-11-12 | 3 | security: fix -> fixed · a11y: approved · domain: fix -> fixed | CSV export rate limit (follow-up) |
-| 2026-11-20 | 4 | security: approved · a11y: fix -> fixed · domain: approved | none |
-```
+One row per closed stage in the history table of the roadmap: date, stage, each lens with its verdict (`security: fix -> fixed · a11y: approved`), pending items. Format: [05, Roadmap](05-documentation-system.md#roadmap).
 
 Also:
 

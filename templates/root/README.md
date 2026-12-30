@@ -1,4 +1,4 @@
-<!-- TEMPLATE: public README for humans (English). Target: /README.md. Fill placeholders. Markers: (if a logo); (if it runs services); (if it is run by its users: CLI, library, app); (if deployed); (M+). Delete lines and sections whose marker does not apply, then delete the markers and this comment. See handbook/13-writing-and-presentation.md. -->
+<!-- TEMPLATE: public README for humans (English). Target: /README.md. Fill placeholders. Delete the lines whose marker does not apply (on a heading, the whole section), then the markers; when a section goes, its link in the navigation goes too. The subtitle names one or two main technologies: with one, cut from " and" to the closing "</a>". At bootstrap little runs yet: USAGE_EXAMPLE says what is planned, and USER_INSTALL_CMD is the command the project will have (it may name a repository or registry entry that does not exist yet: say so in one line, or leave that line out until it is published). Production is one or two lines on how it reaches its users (hosting, a registry, release binaries); the rest lives in docs/DEPLOY.md. Delete this comment. See handbook/13-writing-and-presentation.md. -->
 (if a logo) <p align="center"><img src="{{LOGO_PATH}}" alt="{{PROJECT_NAME}}" width="160" /></p>
 
 <h1 align="center">{{PROJECT_NAME}}</h1>
@@ -25,13 +25,17 @@
 
 Requirements: {{REQUIREMENTS}}.
 
+(if installed by its users) Install it with `{{USER_INSTALL_CMD}}`. To work on the code instead:
+
 ```bash
 {{SETUP_COMMANDS}}
 ```
 
 Run `{{TEST_CMD}}` to run the tests, and `{{HELP_CMD}}` to list all commands.
 
-(if it runs services)
+### Services
+
+(if services)
 
 | Service | URL |
 |---|---|
@@ -47,7 +51,9 @@ Run `{{TEST_CMD}}` to run the tests, and `{{HELP_CMD}}` to list all commands.
 
 ## Production
 
-(if deployed) {{PRODUCTION_STEPS}}
+(if deployed)
+
+{{PRODUCTION_STEPS}}
 
 ## Architecture
 
@@ -68,6 +74,8 @@ Full details in `docs/ARCH.md`.
 
 ##### Data.
 
+(if it stores data)
+
 - [{{TOOL}}]({{TOOL_URL}}) ({{TOOL_ROLE}})
 
 ##### Testing.
@@ -81,8 +89,8 @@ Full details in `docs/ARCH.md`.
 
 ## Author
 
-**made by {{AUTHOR_HANDLE}} | {{AUTHOR_NAME}}**
+(if the author handle is known) **made by {{AUTHOR_HANDLE}} | {{AUTHOR_NAME}}**
 
-Distributed under the **{{LICENSE_NAME}}** license. See `LICENSE` for more information.
+(if a license) Distributed under the **{{LICENSE_NAME}}** license. See `LICENSE` for more information.
 
 ---

@@ -38,7 +38,7 @@
 | 00 | [Index](./handbook/00-index.md) | Map, reading paths, glossary |
 | 01 | [Principles](./handbook/01-principles.md) | The ideas everything else follows from |
 | 02 | [Bootstrap playbook](./handbook/02-bootstrap-playbook.md) | The ordered procedure, from interview to first commit |
-| 03 | [Architecture](./handbook/03-architecture.md) | Stack-agnostic MVC + Atomic Design, layers, unit anatomy, recipes |
+| 03 | [Architecture](./handbook/03-architecture.md) | Stack-agnostic layers (entry, service, model), unit anatomy, recipes |
 | 04 | [Context engineering](./handbook/04-context-engineering.md) | Docs that save tokens: router files, on-demand and path-scoped docs |
 | 05 | [Documentation system](./handbook/05-documentation-system.md) | Which docs exist, what each holds, size caps |
 | 06 | [Agent harness](./handbook/06-agent-harness.md) | CLAUDE.md / AGENTS.md, settings, hooks, subagents, memory |
@@ -59,7 +59,7 @@ One-page checklists live in [`checklists/`](./checklists): bootstrap, definition
 - **Humans validate, agents review:** an optional design critic makes a first pass on UI, the user checks behavior and visuals, then read-only specialist reviewers run in parallel on the diff, and nothing is "done" until their verdicts are handled. Every PR push gets a last pre-PR pass on the whole branch.
 - **One source of truth per fact:** schemas and contracts generate types and clients, business rules live in one layer, decisions live in one log.
 - **Docs change in the same commit as the code.**
-- **Budgets are measured, not hoped for:** targets sit next to measured values, re-measured every milestone.
+- **Budgets are measured, not hoped for:** targets sit next to measured values, re-measured every stage.
 - **Out of scope until a decision says otherwise,** and removed scope is deleted, not disabled.
 
 ## Structure
@@ -88,7 +88,7 @@ scripts/                  checks run in CI, sync-skills.sh (builds the skills), 
 
 ##### Agents.
 
-- [Claude Code](https://claude.com/claude-code) (Primary target: subagents, skills, hooks, slash commands, memory)
+- [Claude Code](https://claude.com/claude-code) (Primary target: subagents, skills, hooks, memory)
 - [AGENTS.md](https://agents.md/) (Tool-neutral entry file read by Codex, Cursor, Copilot, Gemini and others)
 
 ##### Conventions.
