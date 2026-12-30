@@ -62,8 +62,8 @@ claude/agents/docs-reviewer.md	.claude/agents/docs-reviewer.md	no	docs-heavy	doc
 claude/skills/new-feature/SKILL.md	.claude/skills/new-feature/SKILL.md	no	yes	yes	
 claude/skills/verify/SKILL.md	.claude/skills/verify/SKILL.md	no	yes	yes	S: a Verify section in AGENTS.md instead
 claude/skills/review-change/SKILL.md	.claude/skills/review-change/SKILL.md	no	yes	yes	
-claude/skills/pr-review/SKILL.md	.claude/skills/pr-review/SKILL.md	no	yes	yes	S with pull requests: the pre-PR rule line in AGENTS.md instead
-claude/skills/pr-review/references/checklist.md	.claude/skills/pr-review/references/checklist.md	no	yes	yes	Travels with pr-review
+claude/skills/pr-review/SKILL.md	.claude/skills/pr-review/SKILL.md	no	prs	prs	S with pull requests: the pre-PR rule line in AGENTS.md instead
+claude/skills/pr-review/references/checklist.md	.claude/skills/pr-review/references/checklist.md	no	prs	prs	Travels with pr-review
 claude/skills/_skill-template/SKILL.md	.claude/skills/SKILL_NAME/SKILL.md	no	procedure	procedure	Starting point for a skill of the project's own
 claude/skills/close-stage/SKILL.md	.claude/skills/close-stage/SKILL.md	no	yes	yes	Only the user starts it: /close-stage N
 github/workflows/ci.yml	.github/workflows/ci.yml	github	github	github	Jobs by size: see the CI row of the sizing table in handbook/02

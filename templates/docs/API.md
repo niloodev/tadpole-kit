@@ -24,4 +24,4 @@ For a CLI, replace the table above with commands and flags:
 
 ## Errors
 
-Responses use the envelope `{ message, payload } | { error }` (or the language-native `(T, error)` / `Result<T, E>`). Error codes come from each controller's catalog.
+Responses use the envelope `{ message, payload } | { error }` (or the language-native `(T, error)` / `Result<T, E>`). Error codes come from each service's catalog.

@@ -23,8 +23,8 @@ Go through every lens on the diff. Each item says what to look for and how to co
 
 ## requirements: does it do everything it claims, on every path?
 
-- **Every guard on every path**: for each new permission check, validation or feature flag, list all the states, roles and entry points that reach the code.
-  - Early returns before the guard, alternate entry points (REST against admin UI, a bulk action, an API key against a session) and status-specific branches are where holes live.
+- **Every guard on every path**: for each new permission check, validation or feature flag, list all the states, roles and entries that reach the code.
+  - Early returns before the guard, alternate entries (REST against admin UI, a bulk action, an API key against a session) and status-specific branches are where holes live.
   - Flag a path left open, or note it under "Pre-empt the reviewer" if it is intentional.
 - **Allowed and denied tests**: every permission needs at least one test proving it is allowed and one proving it is denied.
 - **Docs, comments and instructions match the code**: README, docs folder, JSDoc, prompts sent to an LLM, error messages, PR description.

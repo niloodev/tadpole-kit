@@ -1,4 +1,4 @@
-<!-- TEMPLATE: scope, domain rules and vocabulary. Target: /docs/DOMAIN.md. Sections marked (optional) exist only when the project has them; delete the rest. Delete this comment. -->
+<!-- TEMPLATE: scope, domain rules and vocabulary. Target: /docs/DOMAIN.md. Sections marked (optional), or opening with an (if ...) line, exist only when the project has them: delete the whole section otherwise. Delete this comment. -->
 # Domain
 
 ## Scope
@@ -16,6 +16,8 @@ Hierarchy (if roles nest): `{{ROLE_LOW}} < {{ROLE_MID}} < {{ROLE_HIGH}}`; higher
 
 ## Glossary
 
+(if the domain has them) Terms the code and the UI must use.
+
 | Term | Meaning | Code name |
 |---|---|---|
 | {{TERM}} | {{MEANING}} | `{{IDENTIFIER}}` |
@@ -28,6 +30,8 @@ Hierarchy (if roles nest): `{{ROLE_LOW}} < {{ROLE_MID}} < {{ROLE_HIGH}}`; higher
 
 ## Entities and invariants
 
+(if the domain has them) What must always hold for each entity.
+
 - `{{ENTITY}}`: {{INVARIANT}} (e.g. `authorized >= released >= paid`).
 
 ## State machine (optional: entities with a lifecycle)
@@ -36,5 +40,5 @@ Hierarchy (if roles nest): `{{ROLE_LOW}} < {{ROLE_MID}} < {{ROLE_HIGH}}`; higher
 |---|---|---|---|
 | {{STATE_A}} | {{STATE_B}} | {{REQUIREMENT}} | {{ROLE}} |
 
-Transitions are pure functions in `{{SHARED_DIR}}/domain` and are enforced in the controller.
+Transitions are pure functions in `{{SHARED_DIR}}/domain` and are enforced in the service layer.
 

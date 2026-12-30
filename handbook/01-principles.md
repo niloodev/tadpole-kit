@@ -11,7 +11,7 @@ These ideas hold up every other chapter. When a situation isn't covered anywhere
 5. [Humans validate, agents review](#5-humans-validate-agents-review)
 6. [Specialists in parallel beat one generalist](#6-specialists-in-parallel-beat-one-generalist)
 7. [Docs change in the same commit as code](#7-docs-change-in-the-same-commit-as-code)
-8. [Decisions are recorded, numbered and never edited](#8-decisions-are-recorded-numbered-and-never-edited)
+8. [Decisions are recorded, numbered and append-only](#8-decisions-are-recorded-numbered-and-append-only)
 9. [Out of scope until a decision says otherwise](#9-out-of-scope-until-a-decision-says-otherwise)
 10. [Budgets are measured, not hoped for](#10-budgets-are-measured-not-hoped-for)
 11. [Boundaries are enforced by tools, not by memory](#11-boundaries-are-enforced-by-tools-not-by-memory)
@@ -62,7 +62,7 @@ Origin: magista-rpg (shared Zod contracts), a gym-management monorepo (OpenAPI w
 
 ## 4. Business rules live in exactly one place
 
-Rules live in the domain layer (services and controllers on the server, or pure functions in a shared package that runs the same on both sides). UI and transport layers never reimplement them.
+Rules live in the service layer (or in pure functions of a shared package that run the same on both sides). Entries, UI and transport never reimplement them.
 
 **Why:** a rule copied into the client gets out of date the first time it changes on the server. Authorization checked only on the screen is not authorization.
 
@@ -72,8 +72,8 @@ Origin: a gym-management monorepo ("Business rules live only in the backend"), m
 
 The order matters:
 
-1. The agent implements and gets lint, typecheck, tests and build green (in UI projects, an optional design critic skill makes a first pass here).
-2. **A human validates** the behavior and visuals in the running app.
+1. The agent implements and gets [the checks](09-development-workflow.md#the-checks) green (in UI projects, an optional design critic skill makes a first pass here).
+2. **A human validates** the behavior by using it (a browser, a device, the CLI or the API), and the visuals when there is a UI. The rule: [09](09-development-workflow.md#human-validation).
 3. Only then do the reviewer agents run.
 
 **Why:** reviewing a version that the human is about to change wastes review tokens. Agents are also weak at judging visual fidelity, and humans are weak at spotting an IDOR in a diff. Each does the part it is good at.
@@ -96,9 +96,9 @@ If a change alters behavior, the doc that describes it is updated in the same co
 
 Origin: every recent project. blocari-cms is the counterexample: its README said the pre-commit hook ran tests after the hook had been changed to lint and typecheck only.
 
-## 8. Decisions are recorded, numbered and never edited
+## 8. Decisions are recorded, numbered and append-only
 
-Product and architecture decisions go into an append-only log (`#`, date, decision, reason). To change one, add a new entry that says "Supersedes #N". Code, docs, changelog and `.env.example` cite decisions by number.
+Product and architecture decisions go into an append-only log (`#`, date, decision, reason). To change one, add a new entry that says "Supersedes #N"; the only edit allowed to an old row is adding "(superseded by #N)". Code, docs, changelog and `.env.example` cite decisions by number.
 
 **Why:** agents (and new teammates) need to know why something is the way it is, or they will "fix" it. The history matters: knowing that a decision was reversed, and why, prevents going back and forth.
 
@@ -114,11 +114,11 @@ Origin: a gym-management monorepo.
 
 ## 10. Budgets are measured, not hoped for
 
-Non-functional goals (RAM, CPU, bundle size, p95 latency, cold start) live in a table with **Goal | Target | Measured**, backed by a script that measures them and re-run every milestone.
+Non-functional goals (RAM, CPU, bundle size, p95 latency, cold start) live in a table with **Goal | Target | Measured**, backed by a script that measures them and re-run every stage.
 
 **Why:** "it should be fast" is not testable. A measured number in an ADR is a regression baseline that reviewers can cite.
 
-Origin: frog-devland (≤ 200 MB idle, ~0% CPU, `measure-idle` script, benchmark table per milestone in the ADRs).
+Origin: frog-devland (≤ 200 MB idle, ~0% CPU, `measure-idle` script, benchmark table per stage in the ADRs).
 
 ## 11. Boundaries are enforced by tools, not by memory
 

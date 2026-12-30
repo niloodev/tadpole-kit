@@ -180,7 +180,7 @@ NestJS + Prisma API with REST and an MCP server (OAuth 2.1), Flutter app, React 
 | Fail-closed auth | Global guard; every route declares public or a minimum role, tested for allowed and denied |
 | PostToolUse formatter hook | Runs the formatter inside the dev container with CI's exact version; never blocks |
 | Single entry script | `dev.sh` with no-TTY fallback for migrations |
-| Roadmap | Numbered milestones with decimal inserts for audits; v1 acceptance criteria |
+| Roadmap | Numbered stages with decimal inserts for audits; v1 acceptance criteria |
 
 **Avoid**
 
@@ -197,7 +197,7 @@ Floating desktop islands for Windows 11 developers. Rust 2024, iced, Win32/WinRT
 | **16-line root agent file** | Rules and pointers only; read order ARCHITECTURE, MODULES, crate SUMMARY, then code |
 | **Context ladder** | Root file -> ARCHITECTURE (57 lines) -> MODULES (17 lines) -> per-crate SUMMARY (40 lines or fewer) -> code. All tables |
 | **Four parallel reviewers as Definition of Done** | security, performance, docs, visual. Visual has no shell and must ask the human to validate |
-| Measured budgets | Goal / Target / Measured table; measurement script; ADR benchmark tables re-run every milestone |
+| Measured budgets | Goal / Target / Measured table; measurement script; ADR benchmark tables re-run every stage |
 | Exceptions registry | Polling banned except the one timer documented in an ADR table |
 | ADRs that record pivots | Before/after table; removed code "deleted, not disabled" |
 | VALIDATE queue | Dated human QA checklists, environment changes and backup locations disclosed, superseded items struck through |
@@ -230,13 +230,13 @@ Across the last five projects, independently, the same shape emerged:
 
 1. A thin root agent file that routes to docs and states hard rules.
 2. A small always-loaded core plus on-demand docs.
-3. MVC + Atomic Design with folder-per-unit anatomy and a one-way dependency rule.
+3. A layered data edge (thin entry, service, model) and Atomic Design, with folder-per-unit anatomy and a one-way dependency rule.
 4. Contracts first; business rules in one place.
 5. Parallel, read-only, specialized reviewers with a fixed report contract.
-6. Human validation for visuals; agents for rules.
+6. Human validation of behavior (and of visuals, with a UI) before agents review the rules.
 7. Roadmap with acceptance criteria and a history of verdicts.
 8. Docs updated in the same change.
-9. Conventional Commits with honest attribution.
+9. Conventional Commits; an agent co-author trailer is each project's policy, default off.
 10. The same README and description pattern.
 
 This handbook is that shape, written down so the next project starts there instead of rediscovering it.

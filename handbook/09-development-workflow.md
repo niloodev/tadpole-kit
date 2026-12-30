@@ -5,7 +5,7 @@ The day-to-day loop from a planned stage to a reviewed, approved and recorded co
 ## Contents
 
 - [1. The stage loop](#1-the-stage-loop)
-- [2. Roadmap and milestones](#2-roadmap-and-milestones)
+- [2. Roadmap and stages](#2-roadmap-and-stages)
 - [3. Implementing layer by layer](#3-implementing-layer-by-layer)
 - [4. Branching](#4-branching)
 - [5. Commits](#5-commits)
@@ -23,7 +23,7 @@ The day-to-day loop from a planned stage to a reviewed, approved and recorded co
 
 ## 1. The stage loop
 
-Work is cut into **stages** (also called milestones or steps). Each stage has a scope and an acceptance criterion in the roadmap, and ends in the same way.
+Work is cut into **stages**: the unit of delivery in the roadmap. Each stage has a scope and an acceptance criterion there, and ends in the same way. A **step** is one box of this loop.
 
 ```text
   +-------------------------------------------------------------+
@@ -37,22 +37,22 @@ Work is cut into **stages** (also called milestones or steps). Each stage has a 
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 2. implement layer by layer (model, service, API, UI, docs) |
-  |    each layer's tests green before the next                 |
+  | 2. implement layer by layer (model, service, entry, UI,     |
+  |    docs); each layer's tests green before the next          |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 3. checks: lint, format, typecheck, unit, build (+ e2e)     |
+  | 3. THE CHECKS, all green (defined below)                    |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 4. DESIGN CRITIQUE (UI changes, optional): critic skill     |
+  | 4. DESIGN CRITIQUE (UI, optional): critic skill             |
   |    (e.g. impeccable critique + audit), fix what is clear    |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 5. HUMAN VALIDATION (UI changes): stop, ask the user to     |
-  |    try it. Do not validate visuals alone. Adjust until ok.  |
+  | 5. HUMAN VALIDATION (observable behavior): stop, ask the    |
+  |    user to try it. UI adds a visual check. Adjust until ok. |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
@@ -60,7 +60,7 @@ Work is cut into **stages** (also called milestones or steps). Each stage has a 
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 7. fix confirmed findings, log follow-ups, rerun checks     |
+  | 7. fix confirmed findings, log follow-ups, rerun the checks |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
@@ -69,17 +69,22 @@ Work is cut into **stages** (also called milestones or steps). Each stage has a 
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 9. commit (Conventional Commits) on the stage branch        |
+  | 9. OWNER APPROVAL: show verdicts, fixes and follow-ups;     |
+  |    wait for an explicit approve (the project's commit rule) |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 10. PRE-PR PASS: pr-review on the whole branch vs the base, |
+  | 10. commit (Conventional Commits) on the stage branch       |
+  +------------------------------+------------------------------+
+                                 v
+  +-------------------------------------------------------------+
+  | 11. PRE-PR PASS: pr-review on the whole branch vs the base, |
   |     findings to the user, fix the approved ones             |
   +------------------------------+------------------------------+
                                  v
   +-------------------------------------------------------------+
-  | 11. push / open PR only when asked; merge is the human's    |
-  |     every push that updates the PR repeats step 10          |
+  | 12. push / open PR only when asked; merge is the human's    |
+  |     every push that updates the PR repeats step 11          |
   +-------------------------------------------------------------+
 ```
 
@@ -87,73 +92,81 @@ Work is cut into **stages** (also called milestones or steps). Each stage has a 
 |---|---|---|
 | 1 Plan | Agent, human confirms if a decision is needed | Layers and docs to touch are listed |
 | 2 Implement | Agent | Every layer has passing tests |
-| 3 Checks | Agent | All commands green, outputs read (not assumed) |
+| 3 Checks | Agent | [The checks](#the-checks) green, outputs read (not assumed) |
 | 4 Design critique | Agent with a critic skill (UI only, optional) | Clear findings fixed, the rest listed for the human |
-| 5 Validate | **Human** | Explicit "ok" in this conversation |
+| 5 Validate | **Human** | Explicit "ok" in this conversation ([human validation](#human-validation)) |
 | 6 Review | Reviewer subagents | All verdicts collected |
-| 7 Fix | Agent | Confirmed findings fixed, checks green again |
+| 7 Fix | Agent | Confirmed findings fixed, the checks green again |
 | 8 Record | Agent | Roadmap, decisions, changelog updated in the same change |
-| 9 Commit | Agent, after approval | One logical commit (or a few) on the stage branch |
-| 10 Pre-PR pass | Agent (`pr-review` skill), human picks the fixes | Findings shown, approved ones fixed, "Pre-empt the reviewer" lines ready for the PR |
-| 11 PR | Agent opens it when asked; **human merges** | PR open with the template filled |
+| 9 Approve | **Human** | Explicit approve after seeing verdicts, fixes and follow-ups ([owner approval](#owner-approval)) |
+| 10 Commit | Agent | One logical commit (or a few) on the stage branch |
+| 11 Pre-PR pass | Agent (`pr-review` skill), human picks the fixes | Findings shown, approved ones fixed, "Pre-empt the reviewer" lines ready for the PR |
+| 12 PR | Agent opens it when asked; **human merges** | PR open with the template filled |
 
-Step 4 runs before the human on purpose, and the human keeps the final word on how it looks. Rules in [12](12-design-system.md#10-visual-review-agents-vs-humans).
+Step 4 runs before the human on purpose, and the human keeps the final word on how it looks. Rules in [12](12-design-system.md#10-visual-review-agents-vs-humans). Step 11 is the [`pr-review`](../templates/claude/skills/pr-review/SKILL.md) skill.
 
-A re-run of the checks (with e2e for UI), steps 6 to 9 and an approval before the commit can be packed into a skill that only the user starts: [`../templates/claude/skills/close-stage/SKILL.md`](../templates/claude/skills/close-stage/SKILL.md). Step 10 is the [`pr-review`](../templates/claude/skills/pr-review/SKILL.md) skill. The command opens with a gate: only run it if the user already validated the stage (browser, device or CLI) in this conversation; otherwise stop and ask for validation.
+### The checks
+
+"The checks" means one set, here and wherever another chapter or checklist says it: **lint, format check, type check (where the stack has a separate one), tests and build**, plus **end-to-end** when a user flow changed in a project with a UI. They run from the [entry point](#8-the-single-entry-script), and the agent reads each output. Where each one also runs (hook, CI, release): [10](10-quality-and-testing.md#10-where-the-checks-run).
+
+### Human validation
+
+Every stage with observable behavior is validated by the human before the reviewers run: in a browser, on a device, or by running the CLI or the API. A UI change adds a visual check (look, layout, feel), which agents do not judge. A change with nothing to observe (docs only) skips the step and says so.
+
+Why before review: review spent on a version the human is about to change is wasted ([01](01-principles.md#5-humans-validate-agents-review)).
+
+### Owner approval
+
+The validation of step 5 covered the stage, not the reviewer fixes. Before the commit the agent shows the verdicts, what the fixes changed and the follow-ups, and waits for an explicit approve. The step follows the project's commit rule from the [interview](02-bootstrap-playbook.md#phase-0-brief-and-interview) (question 12; default: ask before each commit), written in the project rules of the root agent file.
+
+### One change or a whole stage
+
+Two skills pack the end of the loop, from review to the approval before the commit. Both start by checking step 5: without a validation in this conversation, they stop and ask for it.
+
+| Skill | Use it for | Who starts it |
+|---|---|---|
+| [`review-change`](../templates/claude/skills/review-change/SKILL.md) | A single change outside a roadmap stage (a feature, a fix) | The agent, after `verify` |
+| [`close-stage`](../templates/claude/skills/close-stage/SKILL.md) | Closing a roadmap stage: the checks again, review, fixes, the roadmap record, approval, commit | Only the user: `/close-stage N` (`disable-model-invocation: true`). The agent asks the user to run it |
+
+`new-feature` ends in `/close-stage` inside a roadmap stage and in `review-change` outside one.
 
 > Origin: a public-transparency portal (stage loop and `/close-stage`), a gym-management monorepo (skill chain), frog-devland ("every milestone ends with the 4-agent workflow").
 
-## 2. Roadmap and milestones
+## 2. Roadmap and stages
 
-`docs/ROADMAP.md` is the single source of progress. Template: [`../templates/docs/ROADMAP.md`](../templates/docs/ROADMAP.md).
-
-```markdown
-## How a stage closes
-Checks green, design critique (UI, optional), human validated, reviewers run, findings fixed, docs updated, commit.
-
-| # | Delivery | Acceptance criterion | Status |
-|---|---|---|---|
-| 0 | Bootstrap: git, docs, agent harness, CI | `{{CHECK_CMD}}` green on a clean clone | ✅ |
-| 1 | Auth and roles | Each role sees only its screens; denied paths tested | ✅ |
-| 2 | Catalog | 1k items list in under 200 ms | ✅ (validate) |
-| 2.5 | Audit and fixes | All high findings from stage 1-2 closed | ◐ |
-| 3 | Export | CSV matches DB totals | |
-
-## History
-| Date | Stage | Reviewer verdicts | Pending / follow-ups |
-|---|---|---|---|
-| 2026-11-20 | 2 | security: approved · quality: fix -> fixed | none |
-```
+`docs/ROADMAP.md` is the single source of progress. Its format (the "How a stage closes" header, the stages table, the history table) is shown once, in [05, Roadmap](05-documentation-system.md#roadmap), and ships as [`../templates/docs/ROADMAP.md`](../templates/docs/ROADMAP.md).
 
 | Convention | Meaning | Why |
 |---|---|---|
-| Milestone 0 is the bootstrap | Git, docs, harness, CI, first commit | The project is agent-ready before the first feature |
+| Stage 0 is the bootstrap | Git, docs, harness, CI, first commit | The project is agent-ready before the first feature |
 | Acceptance criterion per row | A checkable sentence ("data matches Task Manager") | "Done" is not a feeling |
-| Decimal inserted milestones | `7.5 Audit and fixes`, `7.6`, `7.7` | Insert work without renumbering history |
+| Decimal inserted stages | `7.5 Audit and fixes`, `7.6`, `7.7` | Insert work without renumbering history |
 | `✅ (validate)` | Done by the agent, not yet verified by a human | Honest status for autonomous runs |
 | `◐` | In progress | |
 | History ledger | One row per closed stage with reviewer verdicts | Evidence of what was checked |
 
 ## 3. Implementing layer by layer
 
-Build from the inside out. Each layer's tests pass before the next one starts.
+Build from the inside out. Each layer's tests pass before the next one starts. Layer names are those of [03](03-architecture.md#the-data-edge-entry-service-model).
 
 | Order | Layer | Tests at this layer |
 |---|---|---|
-| 1 | Data model / schema / migration | Migration applies on a clean DB |
-| 2 | Domain service (rules) | Unit tests incl. role and invariant rules |
-| 3 | Entry point (route, action, command, handler) | Integration: happy path, validation error, allowed role, role below denied |
-| 4 | Secondary entry (MCP, CLI, events) | Parity with the main entry |
+| 1 | Schema and model (contract, migration, persistence) | Migration applies on a clean DB |
+| 2 | Service (business rules, permissions) | Unit tests of the rules and their edge cases |
+| 3 | Entry (route, command, handler, event) | Integration through the real entry |
+| 4 | Second entry over the same service (MCP, CLI, events) | Integration through that entry |
 | 5 | Generated clients / contracts | Drift check (regenerate, `git diff --exit-code`) |
 | 6 | UI | Component tests; loading, empty and error states; skeletons |
 | 7 | E2E for the user flow | One spec per flow |
 | 8 | Docs | Updated in the same change |
 
+Which tests a layer must always have (and under which condition): [10, tests that must always exist](10-quality-and-testing.md#2-tests-that-must-always-exist).
+
 Why: a bug found at layer 2 costs one unit test. The same bug found in e2e costs a debugging session across every layer.
 
 ## 4. Branching
 
-Rule: **never commit directly to `main`**. One branch per stage or feature.
+Rule: **never commit directly to `main`**. One branch per stage or feature. One exception: the bootstrap commit of a new project, whatever its size ([02, phase 8](02-bootstrap-playbook.md#phase-8-verify-first-commit-publish)).
 
 | Prefix | Use | Example |
 |---|---|---|
@@ -165,8 +178,6 @@ Rule: **never commit directly to `main`**. One branch per stage or feature.
 | `chore/` | Tooling, versions, deps | `chore/version-0.1.1` |
 
 Merge with a PR (squash or merge commit, pick one and write it in the root agent file). Keep `main` releasable.
-
-Exception: a solo project built locally before publishing can start on `main` with a first commit. Switch to branches as soon as the repo is public.
 
 ## 5. Commits
 
@@ -198,8 +209,6 @@ feat(api): duplicate a plan for another member
 - Generated clients updated
 
 Docs: docs/API.md, docs/DECISIONS.md (#62), CHANGELOG.md, docs/ROADMAP.md
-
-Co-Authored-By: {{AGENT_NAME}} <{{AGENT_EMAIL}}>
 ```
 
 | Part | Rule | Why |
@@ -207,7 +216,7 @@ Co-Authored-By: {{AGENT_NAME}} <{{AGENT_EMAIL}}>
 | Subject | Imperative, under ~72 chars, no period | Readable in `git log --oneline` |
 | Body | Bullets: what changed, by layer | Reviewers and future agents read history |
 | `Docs:` line | Every doc touched | Proves docs moved with the code |
-| Trailer | Co-author line when an agent wrote it | Honest attribution |
+| Agent co-author trailer | The project's policy, default off: added only when the commit rule from the interview (question 12) asks for one | Attribution is the owner's choice, recorded per project |
 | One logical change per commit | Split unrelated changes | Easy revert and bisect |
 | No em dashes in messages | Writing rule (see [13](13-writing-and-presentation.md)) | Consistency |
 
@@ -275,7 +284,7 @@ Anatomy:
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.."              # not before a CLI's run verb: see the table
 
 ensure_env() {                       # first run: create .env from the example
   [ -f .env ] || { cp .env.example .env; echo "Created .env from .env.example"; }
@@ -303,6 +312,7 @@ esac
 | Prints URLs and demo logins after `up` | The human can try things immediately |
 | Detects no TTY | Agents and CI never hang on an interactive prompt |
 | Runs toolchains in containers | No local SDK install needed (a mobile SDK can run in a container for analyze and test) |
+| The `run` verb of a command-line tool keeps the caller's working directory | The tool acts on the folder the user is in: do not `cd` to the repository root before running the user's command |
 | Non-default host ports | Runs next to other projects without conflicts |
 
 > Origin: a gym-management monorepo (`dev.sh`), magista-rpg and a public-transparency portal (root package scripts with `prod:*` and `docker:*` groups), blocari-cms (`run-dev.sh` with `trap` cleanup).
@@ -349,10 +359,10 @@ Template: [`../templates/github/workflows/ci.yml`](../templates/github/workflows
 
 | Job | Steps | Notes |
 |---|---|---|
-| `backend` (or `core`) | lint, format check, typecheck, unit, integration (real DB service), build | Integration uses a DB service container, no mocks |
+| `backend` (or `core`) | [The checks](#the-checks), with integration tests against a real DB service | Integration uses a DB service container, no mocks |
 | Drift check | `{{GENERATE_CMD}} && git diff --exit-code` | Generated specs and clients are committed and must be current |
-| `web` / `ui` | lint, format check, typecheck, test, build | |
-| `mobile` / other clients | analyze, format check, test | Can run inside a container image |
+| `web` / `ui` | The checks | |
+| `mobile` / other clients | The checks, in the client's toolchain | Can run inside a container image |
 | `e2e` | needs the other jobs; build prod image, `compose up --wait`, run e2e, dump logs on failure | One worker if tests share state |
 
 Settings worth copying:
@@ -378,7 +388,7 @@ Template: [`../templates/github/workflows/release.yml`](../templates/github/work
 git tag vX.Y.Z && git push origin vX.Y.Z
    -> workflow on tags v*
    -> pinned toolchain, cache
-   -> lint (warnings as errors), test, build --release
+   -> the checks (lint with warnings as errors), build --release
    -> package  {{PROJECT_NAME}}-X.Y.Z-{{PLATFORM}}.{{EXT}}
    -> SHA256SUMS.txt
    -> GitHub release with generated notes, assets attached
@@ -395,24 +405,24 @@ For apps distributed through stores, a separate manual pipeline (for example a m
 | Gotcha | Handling |
 |---|---|
 | GPG signing times out in an agent session (no pinentry) | Leave changes staged, stop, and give the human the exact commit command to run |
-| Agent wants to push or merge | Not without an explicit request. Write it in the root agent file and in commands |
+| Agent wants to push or merge | Not without an explicit request. Write it in the root agent file and in the skills that commit |
 | PR updated without a new pre-PR pass | The rule says "every push that updates it"; the pass always diffs the whole branch against the base |
 | Dependency added on host but container still old | A `docker:deps` (or `rebuild-deps`) command and a note in memory |
 | Framework version newer than the agent's training | The "this is NOT the framework you know, read the installed docs" block (see [04](04-context-engineering.md)) |
 | Settings with absolute paths | Use `$CLAUDE_PROJECT_DIR` or relative paths. See [14](14-case-studies.md) |
 | README describes hooks that changed | The docs reviewer checks README claims against reality |
 | Interactive CLIs hang the agent | No-TTY fallback in the entry script |
-| Session opened from a parent folder | Project agents and commands are not registered; open the session at the repo root |
+| Session opened from a parent folder | Project agents and skills are not registered; open the session at the repo root |
 
 ---
 
 ## Related
 
-- [02. Bootstrap playbook](02-bootstrap-playbook.md): milestone 0
+- [02. Bootstrap playbook](02-bootstrap-playbook.md): stage 0
 - [05. Documentation system](05-documentation-system.md): ROADMAP, DECISIONS, CHANGELOG
 - [07. Review agents](07-review-agents.md): step 6 of the loop
 - [08. Skills](08-skills.md): the skill chain that implements the loop, and third-party skills (design critic)
-- [10. Quality and testing](10-quality-and-testing.md): what the checks run
+- [10. Quality and testing](10-quality-and-testing.md): where the checks run, tests that must always exist
 - [12. Design system](12-design-system.md): step 4 and the visual review split
 - Templates: [ROADMAP](../templates/docs/ROADMAP.md), [DECISIONS](../templates/docs/DECISIONS.md), [CHANGELOG](../templates/docs/CHANGELOG.md), [ci.yml](../templates/github/workflows/ci.yml), [release.yml](../templates/github/workflows/release.yml), [PR template](../templates/github/pull_request_template.md), [close-stage](../templates/claude/skills/close-stage/SKILL.md), [pr-review](../templates/claude/skills/pr-review/SKILL.md)
 - Checklists: [stage close](../checklists/stage-close.md), [definition of done](../checklists/definition-of-done.md)

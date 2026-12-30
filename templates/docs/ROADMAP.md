@@ -1,4 +1,4 @@
-<!-- TEMPLATE: milestones ledger. Target: /docs/ROADMAP.md (read when starting or closing a stage). Delete this comment. -->
+<!-- TEMPLATE: stages ledger. Target: /docs/ROADMAP.md (read when starting or closing a stage). Delete this comment. -->
 # Roadmap
 
 ## How a stage closes

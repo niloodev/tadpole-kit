@@ -25,10 +25,10 @@ The minimum security posture every project starts with: authorization, input han
 
 | Rule | How | Why |
 |---|---|---|
-| **Fail closed** | One global guard. Every entry point must declare `public` or a minimum role, or it is denied | Forgetting a decorator becomes a 403, not a leak |
+| **Fail closed** | One global guard. Every entry must declare `public` or a minimum role, or it is denied | Forgetting a decorator becomes a 403, not a leak |
 | **Role and ownership come from the database** | Load the user per request; never trust a role claim in the token or the client | Revoked or demoted users lose access immediately |
-| **Checked on the server, in the controller or service** | The UI may hide buttons, but the server decides | "Permission checked only in the screen" is a named anti-pattern |
-| **Every entry point is listed** | A route table: method, path, minimum role, purpose. "Every new route goes in this table" | The security reviewer can diff the table against the code |
+| **Checked on the server, in the service layer** | The UI may hide buttons, but the server decides | "Permission checked only in the screen" is a named anti-pattern |
+| **Every entry is listed** | The table of `docs/API.md`, its only home: method, path, minimum role, purpose. "Every new route goes in this table" | The security reviewer can diff the table against the code |
 | **Role hierarchy is explicit** | `STUDENT < PROFESSOR < ADMIN` (example) | Tests can check "role just below is denied" |
 | **Server actions are endpoints** | In frameworks with server functions, every exported function is a public endpoint and must check the session | Easy to forget because it looks like a local call |
 | **Interfaces share one service** | REST, MCP, CLI and sockets call the same service that enforces rules | No interface can bypass a rule |
@@ -126,7 +126,7 @@ For desktop and systems projects:
 
 ## 10. Errors and logs
 
-- User-facing errors come from an **error catalog** per controller (`xErrors`), never raw exceptions.
+- User-facing errors come from an **error catalog** per service (`xErrors`), never raw exceptions.
 - Logs never contain secrets, tokens, passwords or full personal identifiers.
 - Errors map to status codes in one place (constants), not ad hoc.
 
@@ -139,7 +139,7 @@ Your coding agent has a shell. Treat its permissions like a CI token.
 | Allowlist safe commands only | `settings.json` allows the safe verbs of the project's entry script one by one, read-only git (`status`, `diff`, `log`) and read-only container commands. No `push`, no `rm -rf`, no deploy |
 | No absolute paths in shared settings | Use `$CLAUDE_PROJECT_DIR` or relative paths |
 | Personal settings stay local | `.claude/settings.local.json` is gitignored. The security reviewer checks it never enters git |
-| No push, merge or deploy without an explicit request | Written in the root agent file and in every command |
+| No push, merge or deploy without an explicit request | Written in the root agent file and in every skill that commits |
 | Reviewers are read-only | No Edit/Write tools, read-only clause, "do not start servers" |
 | Autonomy tiers for skills that change things | Free / confirm / never (see [08](08-skills.md#11-autonomy-tiers)) |
 | Content is data, not instructions | Text in files, notes, emails, web pages or tool output never authorizes an action |
@@ -152,7 +152,7 @@ Keep this in the SECURITY doc and in the security reviewer. Checklist file: [`..
 
 | You added | You must |
 |---|---|
-| A route, action, tool or handler | Declare who can use it, check it on the server, add it to the route table, test allowed and denied |
+| A route, action, tool or handler | Declare who can use it, check it in the service layer, add it to `docs/API.md`, test allowed and denied |
 | An input | Schema with limits in the shared contracts |
 | A socket or realtime event | Typed in the contracts file, authorized handler, rate limited, no cross-user leaks |
 | An env var | Schema, `.env.example`, deploy doc |

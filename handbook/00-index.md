@@ -21,7 +21,7 @@ There are three kinds of material:
 |---|---|---|
 | Handbook | `handbook/` | Understanding why and how. Read selectively. |
 | Templates | `templates/` | Copying files into a new project and filling the `{{PLACEHOLDERS}}`. |
-| Checklists | `checklists/` | Ticking items at a gate: bootstrap, end of stage, new module, security change. |
+| Checklists | `checklists/` | Ticking items at the end of a bootstrap, a stage, a new module or a security change. |
 
 To point an agent at this repo, say something like: "Read `AGENTS.md` in this repo and bootstrap my project." The agent follows [02. Bootstrap playbook](02-bootstrap-playbook.md) and opens other chapters only as each phase needs them.
 
@@ -35,7 +35,7 @@ To point an agent at this repo, say something like: "Read `AGENTS.md` in this re
 | 03 | [Architecture](03-architecture.md) | Layers, units, contracts and naming that work on any stack |
 | 04 | [Context engineering](04-context-engineering.md) | Spending fewer tokens: router files, an always-loaded core, docs loaded on demand |
 | 05 | [Documentation system](05-documentation-system.md) | Which documents exist, what each holds, and size caps |
-| 06 | [Agent harness](06-agent-harness.md) | Agent files, settings, hooks, subagents, skills, commands and memory |
+| 06 | [Agent harness](06-agent-harness.md) | Agent files, settings, hooks, reviewer subagents, skills; memory beside them |
 | 07 | [Review agents](07-review-agents.md) | Read-only specialist reviewers that run in parallel |
 | 08 | [Skills](08-skills.md) | Writing, chaining and testing skills; adopting third-party ones |
 | 09 | [Development workflow](09-development-workflow.md) | The stage loop, branches, commits, the pre-PR pass, CI and releases |
@@ -71,15 +71,15 @@ What to read in each phase is written once, on the **Read** line of that phase i
 
 | Phase | Goal | Playbook section |
 |---|---|---|
-| 0. Brief | Understand the product; pick the size and settle the conditions | [Phase 0](02-bootstrap-playbook.md#phase-0-brief-and-interview) |
-| 1. Scope | In scope and out of scope, in `docs/DOMAIN.md` | [Phase 1](02-bootstrap-playbook.md#phase-1-scope-and-out-of-scope) |
-| 2. Decisions | Seed the decision log | [Phase 2](02-bootstrap-playbook.md#phase-2-seed-the-decision-log) |
-| 3. Architecture | Adapt the stack-agnostic architecture | [Phase 3](02-bootstrap-playbook.md#phase-3-adapt-the-architecture) |
-| 4. Skeleton and tooling | Repository, toolchain, entry point, CI | [Phase 4](02-bootstrap-playbook.md#phase-4-repository-skeleton-and-tooling) |
+| 0. Brief and interview | Understand the product; pick the size and settle the conditions | [Phase 0](02-bootstrap-playbook.md#phase-0-brief-and-interview) |
+| 1. Scope and out-of-scope | In scope and out of scope, in `docs/DOMAIN.md` | [Phase 1](02-bootstrap-playbook.md#phase-1-scope-and-out-of-scope) |
+| 2. Seed the decision log | Record the decisions already made | [Phase 2](02-bootstrap-playbook.md#phase-2-seed-the-decision-log) |
+| 3. Adapt the architecture | This project's `ARCH.md` and `RULES.md` | [Phase 3](02-bootstrap-playbook.md#phase-3-adapt-the-architecture) |
+| 4. Repository skeleton and tooling | Repository, toolchain, entry point, CI | [Phase 4](02-bootstrap-playbook.md#phase-4-repository-skeleton-and-tooling) |
 | 5. Agent harness | Agent files, settings, hooks, reviewers, skills | [Phase 5](02-bootstrap-playbook.md#phase-5-agent-harness) |
-| 6. Docs | The docs the manifest gives the project | [Phase 6](02-bootstrap-playbook.md#phase-6-documentation-set) |
+| 6. Documentation set | The docs the manifest gives the project | [Phase 6](02-bootstrap-playbook.md#phase-6-documentation-set) |
 | 7. Roadmap | Stages with acceptance criteria | [Phase 7](02-bootstrap-playbook.md#phase-7-roadmap) |
-| 8. First commit | Verify, stamp, commit, publish | [Phase 8](02-bootstrap-playbook.md#phase-8-verify-first-commit-publish) |
+| 8. Verify, first commit, publish | Checks, stamp, commit, publish when approved | [Phase 8](02-bootstrap-playbook.md#phase-8-verify-first-commit-publish) |
 
 ## Repository layout
 
@@ -106,21 +106,29 @@ docs/                       this repo's own roadmap, decision log, ADRs and audi
 |---|---|
 | **Context ladder** | Docs ordered from cheapest to most detailed: root agent file, then architecture map, then module index, then per-module summary, then code. An agent climbs only as high as the task needs. See [04](04-context-engineering.md). |
 | **Router file** | The root agent file (`AGENTS.md` / `CLAUDE.md`). Its job is to point to rules and docs, not to hold them. Short, mostly tables and pointers. |
-| **Always-loaded core** | The few docs imported into every session (typically ARCH, RULES, DESIGN). Kept small on purpose. |
+| **Always-loaded core** | The docs imported into every session: ARCH and RULES, plus DESIGN with a UI. DOMAIN is read on demand. Sizes: [context budget](04-context-engineering.md#context-budget). |
+| **Concept index** | One line per concept doc (keywords and code paths), in the root agent file. See [04](04-context-engineering.md#concept-index). |
 | **Concept doc** | One doc per feature area holding its rules, implementation and design. It loads automatically only when the agent reads files in that area (path-scoped). |
 | **Module summary** | `SUMMARY.md` next to a package or module: public API, state, invariants. 40 lines or fewer. |
 | **Reviewer lens** | One review perspective (security, performance, quality, a11y, docs, visual, domain). Each lens is its own read-only subagent. |
 | **Verdict line** | The fixed last line of a reviewer report, e.g. `VERDICT: approved` or `VERDICT: fix before finishing`. Easy to grep and easy for the orchestrator to act on. |
-| **Stage** | One unit of delivery: a milestone in the roadmap with acceptance criteria. Each stage ends with checks, an optional design critique (UI), human validation, review, a record and a commit; a pre-PR pass runs before each PR push. |
-| **Decision log** | An append-only, numbered record of product and architecture decisions with date and reason. Decisions are never edited; a new entry supersedes an old one. |
+| **Stage** | The unit of delivery in a project's roadmap: one row with an acceptance criterion, closed by the [stage loop](09-development-workflow.md#1-the-stage-loop). **Phase** is used only for the bootstrap's phases, and **step** for a step inside the stage loop or a procedure. |
+| **The checks** | One fixed set of automated checks, defined in [09](09-development-workflow.md#the-checks). |
+| **Gate** | The Stop hook review gate ([06](06-agent-harness.md#stop-the-review-gate)): it blocks the end of a turn while changes are unreviewed. Every other stop in this handbook is called a check or an approval. |
+| **Harness** | The agent files, settings, hooks, reviewers and skills of a project. Docs and CI are separate. |
+| **Decision log** | An append-only, numbered record of product and architecture decisions with date and reason. A new entry supersedes an old one; the only edit allowed to an old row is adding "(superseded by #N)". |
 | **Pre-PR pass** | The `pr-review` skill run on the whole branch against the base before every push that opens or updates a PR. Catches what reviewers and CI skip; fixes only what the human approves. |
 | **Design critique** | An optional critic skill (such as Impeccable) run on UI after checks and before human validation. A first pass on taste; the human still decides. |
 | **Validate queue** | `VALIDATE.md`: dated checklists of what a human must try in the running app, collected while agents work on their own. |
-| **Envelope** | The uniform result shape returned by controllers, e.g. `{ message, payload } \| { error }`. |
-| **Error catalog** | A per-entity constant map of user-facing error messages. Controllers return keys from it, never ad hoc strings. |
+| **Entry** | A route, command, handler or event. Thin: it parses input, delegates to a service and maps the result. No business rules ("thin entry"). |
+| **Service** | The layer that holds business rules and use cases: validates with the shared schema, checks permission, returns the envelope. |
+| **Model** | Persistence and other infrastructure adapters behind an interface. Layers: [03](03-architecture.md#the-data-edge-entry-service-model). |
+| **Entry point** | The one command every project command goes through (package scripts, a `Makefile`, `scripts/dev.sh`). Not an entry. See [09](09-development-workflow.md#8-the-single-entry-script). |
+| **Envelope** | The uniform result shape a service returns, e.g. `{ message, payload } \| { error }`. |
+| **Error catalog** | A per-entity constant map of user-facing error messages. Services return keys from it, never ad hoc strings. |
+| **Reference scale** | The realistic worst case a project is measured and reviewed against (records, users, file sizes). See [10](10-quality-and-testing.md#7-measured-budgets). |
 | **Barrel** | A module's `index` file, the only allowed import path into it. |
 | **Unit** | One folder that holds one component, model or service plus its suffix files (`.types`, `.hook`, `.test`...). |
-| **Thin entry** | A route, CLI command or handler that only parses input and delegates to a controller. No business rules. |
 | **Retrofit mode** | Applying this handbook to a project that already exists, step by step, without a rewrite. |
 
 ## Related

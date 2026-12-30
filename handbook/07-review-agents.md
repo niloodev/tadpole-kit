@@ -48,7 +48,7 @@ The main agent stays in charge. Reviewers report; the main agent decides, fixes 
 | One context window fills with every doc. | Each reads only the docs for its lens. |
 | Findings mixed together. | Findings grouped by domain, each with its own verdict. |
 
-Rule of thumb: 3 to 4 lenses for a size M project. Size L runs all that apply; past 5, triage becomes the bottleneck, so keep reports short and re-review only the lenses with findings ([12](#12-cost-control)).
+Which lenses a project gets is decided by [`templates/manifest.tsv`](../templates/manifest.tsv), by size and condition. Past 5 lenses, triage becomes the bottleneck: keep reports short and re-review only the lenses with findings ([12](#12-cost-control)).
 
 ## 3. The lens catalog
 
@@ -56,9 +56,9 @@ Pick the lenses the project needs. Each row maps to a template in [`../templates
 
 | Lens | What it checks | Tools | Include when | Origin |
 |---|---|---|---|---|
-| **Security** | Authorization on every entry point (role read from the DB, not from the token), fail-closed defaults, input validation with limits, injection (SQL, shell, XSS, CSV formulas), secrets and env (new var in schema + example + deploy doc), session and cookie flags, rate limits, error messages that leak, dependency audit when the manifest changed, unsafe/FFI isolation, processes started without a shell | Read, Grep, Glob, Bash | Sizes M and L always; size S only if the project touches secrets, network or untrusted input ([sizing](02-bootstrap-playbook.md#sizing-minimal-vs-full-harness)) | All five projects |
+| **Security** | Authorization on every entry (role read from the DB, not from the token), fail-closed defaults, input validation with limits, injection (SQL, shell, XSS, CSV formulas), secrets and env (new var in schema + example + deploy doc), session and cookie flags, rate limits, error messages that leak, dependency audit when the manifest changed, unsafe/FFI isolation, processes started without a shell | Read, Grep, Glob, Bash | Sizes M and L always; size S only if the project touches secrets, network or untrusted input ([sizing](02-bootstrap-playbook.md#sizing-minimal-vs-full-harness)) | All five projects |
 | **Performance** | Work in render/update paths, N+1 queries, missing indexes, unbounded caches and channels, I/O on the UI thread, polling, subscriptions alive while hidden, memory and GPU resource cleanup, bundle size and lazy loading. Measures against a **reference scale** (the realistic worst case). | Read, Grep, Glob, Bash | Projects with budgets or a reference scale (UI, realtime, large data) | frog-devland, magista-rpg |
-| **Quality / tests** | Runs lint, typecheck and tests. Layering and dependency rule, folder-per-unit anatomy, dead code, comments that lie, missing tests ("say exactly what is missing"), races, business rules leaking into clients | Read, Grep, Glob, Bash | Always (can merge with performance in small projects) | magista-rpg, a gym-management monorepo |
+| **Quality / tests** | Reads the results of [the checks](09-development-workflow.md#the-checks) and runs only what the brief does not cover. Layering and dependency rule, folder-per-unit anatomy, dead code, comments that lie, missing tests ("say exactly what is missing"), races, business rules leaking into clients | Read, Grep, Glob, Bash | Always (can merge with performance in small projects) | magista-rpg, a gym-management monorepo |
 | **Accessibility / UX** | WCAG 2.2 AA: landmarks, one h1, keyboard and focus, accessible names, contrast (4.5:1 text, 3:1 graphics), 200% text, 320 px width, reduced motion, tap targets, empty/loading/error/offline states, never color alone, status announcements, robust data (long text, zero, negatives, empty lists) | Read, Grep, Glob, Bash | Any user-facing UI | a public-transparency portal, a gym-management monorepo |
 | **Docs** | Every touched module's summary is current and within its size cap, architecture/module index/roadmap status updated, doc comments present on public items, verbose prose, stale docs, duplication between docs | Read, Grep, Glob, Bash | Doc-heavy projects, where docs are agent context (see [04](04-context-engineering.md)) | frog-devland |
 | **Visual (static)** | Tokens only, no hardcoded colors or sizes, type ramp, radii, spacing grid, light and dark contrast, DPI scaling, consistent motion curves. **Never captures screenshots.** Must end by asking the human to validate visually with a short checklist. | Read, Grep, Glob (**no Bash**) | Projects with a design system | frog-devland |
@@ -101,12 +101,12 @@ migrations or change data. Do not start servers.
 
 ## Scope
 1. `git status --short`
-2. `git diff {{MAIN_BRANCH}} --stat` then `git diff {{MAIN_BRANCH}}`
+2. `git diff {{MAIN_BRANCH}}...HEAD` (committed on the branch), plus `git diff HEAD` (not yet committed)
 3. `git ls-files --others --exclude-standard` (new files count too)
 
 ## Checklist
-1. Every new entry point (route, action, handler, tool, event) declares who may use it,
-   checks it on the server, and is listed in `docs/API.md`.
+1. Every new entry (route, action, handler, tool, event) declares who may use it,
+   checks it in the service layer, and is listed in `docs/API.md`.
 2. Role and ownership come from the database, never from the token or the client.
 3. Every external input passes a schema with limits. No `any`.
 4. No string-built SQL, no shell strings, no raw HTML injection.
@@ -129,13 +129,13 @@ What each part does:
 
 | Part | Purpose |
 |---|---|
-| `name` | How the main agent and commands refer to it. Kebab-case, ends in `-reviewer`. |
+| `name` | How the main agent and skills refer to it. Kebab-case, ends in `-reviewer`. |
 | `description` | Read by the main agent to decide when to launch it. Start with the role, then **when** ("Use when finishing any task that changed code"), then the read-only promise. |
 | `tools` | The narrowest list that works. Drop Bash for static lenses. Never give Edit or Write. |
 | Persona line | Project name and one-line stack so it does not guess the stack. |
 | Read-only clause | Repeated in the body because the frontmatter alone does not stop it from trying through Bash. |
 | Mandatory context | Which docs first, and the explicit instruction to **not** read everything. |
-| Scope via git | Makes the review about the diff, including untracked files. |
+| Scope via git | One form in every reviewer: `git diff <main>...HEAD` for what is committed on the branch, `git diff HEAD` for what is not, plus new untracked files. |
 | Checklist | Numbered, project-specific, 6 to 12 items. Copy budgets and rules into it (for example "budget: 200 MB idle"). |
 | Report contract | Fixed shape so the main agent can triage many reports quickly. |
 | Verdict line | Machine-greppable final line. |
@@ -149,7 +149,7 @@ Every reviewer returns the same shape. Pick one and use it in every lens.
 **List form** (richer, good for security and domain):
 
 ```text
-1. [high] [confirmed] src/modules/orders/orders.controller.ts:42
+1. [high] [confirmed] src/modules/orders/orders.service.ts:42
    Problem: role is read from the JWT claim, not from the DB.
    Exploit: a revoked admin keeps admin access until the token expires.
    Fix: load the user with getUserById and check user.role.
@@ -191,15 +191,15 @@ Required fields:
  main agent                                 reviewers (read-only, no context)
  ----------                                 ---------------------------------
  implement the change
- run checks (lint, typecheck, test, build)
+ run the checks
    all green? no -> fix, rerun
- [UI change, optional] design critique skill, fix clear findings
- [UI change] ask the human to validate
+ [UI, optional] design critique skill, fix clear findings
+ [observable behavior] ask the human to validate
    human ok? no -> adjust, repeat
  write ONE brief per reviewer
  launch all reviewers in ONE message  ---->  security   performance   a11y   docs
                                               read docs for their lens only
-                                              git status / git diff
+                                              their scope (section 4)
                                               run their checks
                                               verify each finding in code
  collect N reports                    <----  findings + VERDICT
@@ -207,16 +207,18 @@ Required fields:
    confirmed + in scope  -> fix now
    suspected             -> verify yourself, then fix or drop
    out of scope / old    -> follow-up list
- rerun checks (and e2e if a flow changed)
+ rerun the checks
  [optional] relaunch only the lenses that had findings
  record verdicts (roadmap history, summary to the user)
  ask for approval -> commit
  pr-review on the whole branch -> human picks fixes -> push / PR when asked
 ```
 
+"The checks" and the validation rule are defined once, in [09](09-development-workflow.md#the-checks). This loop is packed into two skills, `review-change` for a single change and the user-only `close-stage` for a roadmap stage: [09](09-development-workflow.md#one-change-or-a-whole-stage).
+
 Key points:
 
-- **One message, N tool calls.** If the reviewers are launched one per message they run sequentially. The command or skill must say "in parallel, in the same message".
+- **One message, N tool calls.** If the reviewers are launched one per message they run sequentially. The skill must say "in parallel, in the same message".
 - **The main agent fixes.** Reviewers never edit. This keeps one writer and one coherent diff.
 - **Re-verify after fixes.** Checks again, always. A second review round only for lenses that reported confirmed findings, and only once.
 - **Report to the human.** Each verdict, what was fixed, what became a follow-up.
@@ -228,7 +230,7 @@ Reviewers start blank. The brief is the only thing they know about the change. A
 | Brief element | Example |
 |---|---|
 | Goal of the change, in user terms | "Professors can now duplicate a workout plan for another student." |
-| Files changed | Paste `git diff main --stat`. |
+| Files changed | Paste `git diff <main>...HEAD --stat`, plus what is not committed and new files. |
 | Flows touched | "Duplicate button on plan page -> POST /plans/:id/duplicate -> PlanService.duplicate." |
 | Roles involved | "Only PROFESSOR and above. STUDENT must get 403." |
 | What deserves attention | "Ownership check: a professor must not duplicate another gym's plan." |
@@ -255,8 +257,8 @@ Follow your report contract. End with the VERDICT line.
 
 | Situation | Review? | Why |
 |---|---|---|
-| Code change with UI, not yet validated by the human | **Not yet.** Optional design critique skill first, then ask the human to validate. | Review tokens spent on a UI that will still change are wasted. |
-| Code change, human validated (or no UI) | Yes, all relevant lenses | This is the normal gate. |
+| Change with observable behavior, not yet validated by the human | **Not yet.** With a UI, the optional design critique skill first; then ask the human to validate ([09](09-development-workflow.md#human-validation)). | Review tokens spent on a version that will still change are wasted. |
+| Code change, human validated (or nothing to observe) | Yes, all relevant lenses | This is the normal path. |
 | Docs-only change | May skip, **must say so** ("skipped review: docs only") | Cheap, but the skip is explicit and visible. |
 | Config or dependency bump | Security (audit) + quality (checks) | Supply chain and build breakage are the real risks. |
 | Large stage (many features) | Yes, at stage close | Cheaper than per-commit, and reviewers see the whole flow. |
@@ -272,7 +274,7 @@ How sure do you want to be that review happens? Three levels, each building on t
 | Level | Mechanism | Strength | Cost | Origin |
 |---|---|---|---|---|
 | **1. Rule** | A "Mandatory workflow per feature" section in the root agent file: checks green, then the N reviewers in parallel, then fix | Weak. The agent may forget in long sessions or when the user rushes it. | Zero setup | frog-devland |
-| **2. Skill** | A user-only skill (`/close-stage`) or a skill chain (`new-feature -> verify -> review-change`, then `pr-review` before a PR) that contains the whole sequence | Medium. Runs reliably once invoked, but someone must invoke it. | One file | a public-transparency portal, a gym-management monorepo |
+| **2. Skill** | A skill that contains the whole sequence: `review-change` for a single change (the agent runs it after `verify`), the user-only `/close-stage N` to close a roadmap stage; then `pr-review` before a PR | Medium. Runs reliably once invoked, but someone must invoke it. | One file | a public-transparency portal, a gym-management monorepo |
 | **3. Stop hook gate** | A `Stop` hook fingerprints the diff. If code changed since the last review, it **blocks the first attempt to end the turn** and returns the review instructions as the reason. | Strong nudge, not a hard lock: Claude Code sets `stop_hook_active` on the retry, so the gate fires once per turn (and again on the next turn while the diff stays unreviewed). | A script plus settings | magista-rpg |
 
 ### The Stop hook gate in short
@@ -280,7 +282,7 @@ How sure do you want to be that review happens? Three levels, each building on t
 Template: [`../templates/claude/hooks/review-gate.sh`](../templates/claude/hooks/review-gate.sh), wired in [make-settings.sh](../tools/make-settings.sh).
 
 - On `Stop`, the hook fingerprints everything that differs from the branch's base (committed or not, plus new files) and compares it with `.claude/.review-state`.
-- Unreviewed changes: it returns `{"decision":"block","reason":"..."}`, and the reason is the review instruction (reviewers in parallel, fix, re-run checks, `review-gate.sh --mark`, verdicts in the summary).
+- Unreviewed changes: it returns `{"decision":"block","reason":"..."}`, and the reason is the review instruction (the project's installed reviewers in parallel, fix, re-run the checks, `review-gate.sh --mark`, verdicts in the summary).
 - `--mark` records the reviewed fingerprint; `stop_hook_active` lets the retry through, so it never loops.
 - Test: see [06](06-agent-harness.md#stop-the-review-gate).
 
@@ -337,6 +339,7 @@ Also:
 | Read only concept docs of touched areas (via the index or `paths:`) | Docs cost scales with the change, not the project. See [04](04-context-engineering.md) |
 | Word cap (around 800 words) | Short reports, faster triage |
 | Narrow tool lists | Static lenses cannot spend time running things |
+| `model` and `effort` in a subagent's frontmatter | A checklist lens can run on a cheaper model than the main agent |
 | Human validation before review | No review of throwaway UI |
 | Re-review only lenses with confirmed findings | Avoids a full second round |
 | Skip with explanation for docs-only work | Zero cost, still visible |
@@ -364,7 +367,7 @@ Also:
 5. **Point to one doc.** Each lens should have a home doc (SECURITY, DESIGN, DOMAIN, a perf ADR).
 6. **Reuse the report contract.** Same verdict line as the others.
 7. **Run it on a past diff** where you know the bug. If it does not find it, sharpen the checklist.
-8. **Add it to the enforcement mechanism** (root agent file rule, command, gate reason).
+8. **Add it to the enforcement mechanism** (root agent file rule, the review skills, the gate's reviewer list).
 
 ---
 

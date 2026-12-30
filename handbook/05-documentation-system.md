@@ -7,7 +7,7 @@ Which documents a project has, what each one holds, who reads it, and how big it
 - [Rules for every doc](#rules-for-every-doc)
 - [The catalog](#the-catalog)
 - [Choosing the set by project size](#choosing-the-set-by-project-size)
-- [ARCH and ARCHITECTURE](#arch-and-architecture)
+- [ARCH](#arch)
 - [MODULES](#modules)
 - [RULES](#rules)
 - [DOMAIN](#domain)
@@ -43,12 +43,12 @@ Which documents a project has, what each one holds, who reads it, and how big it
 | `docs/RULES.md` | Terse code and writing rules | Agents | [RULES.md](../templates/docs/RULES.md) |
 | `docs/DESIGN.md` | Tokens, recipes, a11y, skeletons, design file map | Both | [DESIGN.md](../templates/docs/DESIGN.md) |
 | `docs/DOMAIN.md` | `## Scope` (roles, features, out of scope), domain rules, state machines, invariants | Both | [DOMAIN.md](../templates/docs/DOMAIN.md) |
-| `docs/API.md` | Routes, tools and events with minimum role | Both | [API.md](../templates/docs/API.md) |
+| `docs/API.md` | Routes, tools and events with minimum role: the only permission table | Both | [API.md](../templates/docs/API.md) |
 | `docs/SECURITY.md` | Controls, known accepted risks, change checklist | Both | [SECURITY.md](../templates/docs/SECURITY.md) |
 | `docs/DEPLOY.md` | Dev, prod, env table, backup, scaling | Humans, agents on trigger | [DEPLOY.md](../templates/docs/DEPLOY.md) |
 | `docs/DECISIONS.md` | Append-only numbered decision log | Both | [DECISIONS.md](../templates/docs/DECISIONS.md) |
 | `docs/adr/NNNN-slug.md` | Decisions that need measurement or a long argument | Both | [adr.md](../templates/docs/adr.md) |
-| `docs/ROADMAP.md` | Milestones, acceptance criteria, history | Both | [ROADMAP.md](../templates/docs/ROADMAP.md) |
+| `docs/ROADMAP.md` | Stages, acceptance criteria, history | Both | [ROADMAP.md](../templates/docs/ROADMAP.md) |
 | `CHANGELOG.md` | User-visible changes per version | Humans | [CHANGELOG.md](../templates/docs/CHANGELOG.md) |
 | `docs/VALIDATE.md` | What a human must check in the running app | Humans | [VALIDATE.md](../templates/docs/VALIDATE.md) |
 | `docs/concepts/*.md` | One feature area: rules, implementation, design | Agents (path-scoped) | [concept.md](../templates/docs/concept.md) |
@@ -59,16 +59,16 @@ Which documents a project has, what each one holds, who reads it, and how big it
 
 Which docs exist depends on the harness size (S, M or L). [`templates/manifest.tsv`](../templates/manifest.tsv) is the single source for which docs each size gets ([sizing in 02](02-bootstrap-playbook.md#sizing-minimal-vs-full-harness) covers the rest); caps are in the [context budget table in 04](04-context-engineering.md#context-budget).
 
-## ARCH and ARCHITECTURE
+## ARCH
 
-Two styles, pick one per project:
+One file for every project: `docs/ARCH.md`. Its sections depend on the project.
 
-| Style | Best for | Sections |
-|---|---|---|
-| `ARCH.md` (prescriptive) | Apps with many units (web, mobile) | Layers + dependency rule, envelope, unit anatomy table, Atomic Design, state, tests, route permission table, DoD, anti-patterns, slots |
-| `ARCHITECTURE.md` (system map) | Native or systems projects | Scope line, Goals table (Goal / Target / Measured), Crates or packages table, Threads table (thread / waits on / when it exists), Flows as arrow chains, Invariants |
+| Project | Sections |
+|---|---|
+| Layered app (web, mobile, API) | Layers + dependency rule, data edge and envelope, unit anatomy table, composition levels (UI), DoD, anti-patterns, slots |
+| Native or workspace project | Scope line, Goals table (Goal / Target / Measured), crates or packages table, threads table (thread / waits on / when it exists), flows as arrow chains, invariants, slots |
 
-Both are adaptations of [03. Architecture](03-architecture.md). Example flow line (frog-devland): `sensor -> nilo::Msg::Measured -> Nilo::wanted_height -> resize`.
+Both adapt [03. Architecture](03-architecture.md). Who may use which route or command is not in ARCH: see [API](#api). Example flow line (frog-devland): `sensor -> nilo::Msg::Measured -> Nilo::wanted_height -> resize`.
 
 ## MODULES
 
@@ -107,7 +107,7 @@ A domain reviewer checks the diff against this doc ([07](07-review-agents.md)).
 
 ## API
 
-One table, one row per route: `| Method | Path | Min role | Purpose |`. Every new route adds a row in the same commit. The example table and the permission rules behind it (fail-closed default, minimum role per route, denied-path tests) live in [11. Authorization](11-security-baseline.md#1-authorization).
+One table, one row per route: `| Method | Path | Min role | Purpose |`. Every new route adds a row in the same commit. This is the only home of the permission table; a project with roles and no API doc keeps who may do what in the roles table of [DOMAIN](#domain). The example table and the permission rules behind it (fail-closed default, minimum role per route, denied-path tests) live in [11. Authorization](11-security-baseline.md#1-authorization).
 
 Add sections for realtime events (event, direction, payload schema, who may emit) and MCP or RPC tools (tool, min role, maps to service).
 
@@ -141,7 +141,7 @@ To change a decision, add a new entry that supersedes the old one; do not delete
 ```
 
 - Number every entry; never renumber.
-- "Supersedes #N" on the new entry; optionally "(superseded by #M)" appended to the old one.
+- Append-only. To change a decision, add an entry that says "Supersedes #N". The only edit allowed to an old row is adding "(superseded by #M)".
 - Cite numbers everywhere: code (rarely), docs, CHANGELOG, `.env.example`, reviewer prompts.
 
 Origin: a gym-management monorepo (61 entries in one table).
@@ -156,7 +156,7 @@ Use a separate file when a decision needs measurement, a risk table or a long ar
 Status: **accepted** · 2026-10-02 (budget revised by 0003)
 
 ## Decision
-## Measurement      | Milestone | RAM idle | CPU idle |
+## Measurement      | Stage | RAM idle | CPU idle |
 ## Why
 ## Risks            | Risk | Mitigation |
 ## Exceptions       | Exception | Why it is allowed |   (e.g. the only allowed polling timer)
@@ -166,17 +166,24 @@ ADRs can also record **pivots**: a Before / Now table and a "Removed" list ("del
 
 ## Roadmap
 
+One format, the one of the [template](../templates/docs/ROADMAP.md):
+
 ```markdown
 # Roadmap
 
-Each milestone ends with checks green, design critique (UI, optional), human validation, review, docs updated and a commit.
+## How a stage closes
+(four numbered lines, kept from the template: checks, user validation, `/close-stage N`, record and commit)
 
+## Stages
 | # | Delivery | Acceptance criterion | Status |
 |---|---|---|---|
-| 0 | Bootstrap | Git, docs, harness, CI green | ✅ |
+| 0 | Bootstrap: repo, docs, harness, CI | Tests green on a clean clone | ✅ |
 | 1 | System island | Data matches the OS task manager | ✅ |
 | 2 | Docker island | Start/stop reflects within 1 s | ✅ (validate) |
 | 2.5 | Audit and fixes | All high findings closed | ◐ |
+
+## v1.0.0 acceptance
+- [ ] ...
 
 ## History
 | Date | Stage | Reviewer verdicts | Pending / follow-ups |
@@ -184,11 +191,10 @@ Each milestone ends with checks green, design critique (UI, optional), human val
 | 2026-11-02 | 2 | security: fix -> fixed · a11y: approved · domain: approved | contrast in high-contrast mode |
 ```
 
-- Status symbols: ✅ done, **✅ (validate)** done by the agent and waiting for a human, ◐ in progress, blank not started.
-- Decimal numbers for inserted milestones (audits, fixes).
+- Status symbols and numbering conventions: [09, Roadmap and stages](09-development-workflow.md#2-roadmap-and-stages).
 - The history table records each reviewer's verdict per stage. It is the audit trail.
 
-Origin: frog-devland (acceptance criteria, "✅ (validate)"), a gym-management monorepo (decimal milestones), a public-transparency portal (history table with verdicts).
+Origin: frog-devland (acceptance criteria, "✅ (validate)"), a gym-management monorepo (decimal inserts), a public-transparency portal (history table with verdicts).
 
 ## CHANGELOG
 
@@ -201,7 +207,7 @@ When agents work autonomously, they cannot judge visuals or feel. They collect w
 ```markdown
 # Validate
 
-## 2026-11-14 · Milestone 3 (round 2)
+## 2026-11-14 · Stage 3 (round 2)
 - [ ] Docker island: stopping a container updates the row within 1 s
 - [ ] Light theme: badge text readable on accent background
 - [ ] ~~Hover color on rows~~ (replaced in round 3)
@@ -214,7 +220,7 @@ Changes to your environment: edited `config.toml` (backup: `config.toml.bak-isla
 - **Disclose every change made to the user's real environment** and where the backup is.
 - Old scope moves under a "History" divider.
 
-Origin: frog-devland (`docs/VALIDAR.md`, 248 lines over seven milestones).
+Origin: frog-devland (`docs/VALIDAR.md`, 248 lines over seven stages).
 
 ## Demo script guarded by e2e
 

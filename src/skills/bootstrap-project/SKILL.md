@@ -17,7 +17,7 @@ Everything this skill reads sits in the `kit/` folder next to this file:
 | `kit/handbook/` | The other chapters, read by section when a phase names one |
 | `kit/templates/` | Files to copy, `manifest.tsv` (which file each size gets) and `placeholders.tsv` (where each value comes from) |
 | `kit/tools/` | `make-settings.sh`, `verify.sh`, `stamp.sh` |
-| `kit/checklists/bootstrap.md` | The one-page gate at the end |
+| `kit/checklists/bootstrap.md` | The one-page check at the end |
 
 Every `kit/...` path is relative to this file; call the tools by absolute path (`bash <this skill's folder>/kit/tools/verify.sh <target>`). Every other path is in the **target**, the project being bootstrapped. Nothing is fetched at run time. If `kit/` is missing, the install is broken: say so and stop. Never write into this skill's folder. If the target directory is unclear, ask.
 
@@ -33,14 +33,14 @@ Run the playbook's phases in order. Before each phase, read the sections its **R
 | Phase | What you produce | In short, done when |
 |---|---|---|
 | 0. Brief and interview | Summary, answers, size, conditions | The user confirmed, or is away and every open point has a default |
-| 1. Scope | `docs/DOMAIN.md` | Every feature is in or out of scope |
-| 2. Decisions | `docs/DECISIONS.md` | Every stack slot and every unconfirmed default is an entry |
-| 3. Architecture | `docs/ARCH.md`, `docs/RULES.md` | A new unit could be placed from ARCH alone |
-| 4. Skeleton and tooling | Repository, toolchain, entry point, CI | Lint, format check, type check, tests and build are green |
+| 1. Scope and out-of-scope | `docs/DOMAIN.md` | Every feature is in or out of scope |
+| 2. Seed the decision log | `docs/DECISIONS.md` | Every stack slot and every unconfirmed default is an entry |
+| 3. Adapt the architecture | `docs/ARCH.md`, `docs/RULES.md` | A new unit could be placed from ARCH alone |
+| 4. Repository skeleton and tooling | Repository, toolchain, entry point, CI | Lint, format check, type check, tests and build are green |
 | 5. Agent harness | `AGENTS.md`, `CLAUDE.md`, settings, hooks, reviewers, skills | Settings name only hooks that exist; hooks parse |
-| 6. Docs | The `docs/` rows of the manifest that hold | Every doc is linked from `AGENTS.md` |
+| 6. Documentation set | The `docs/` rows of the manifest that hold | Every doc is linked from `AGENTS.md` |
 | 7. Roadmap | `docs/ROADMAP.md` (M, L) or a Next list (S) | Every stage has a testable criterion |
-| 8. Verify and first commit | README, license, sealed stamp, the commit | `verify.sh` has no FAIL; checks pass on a clean clone |
+| 8. Verify, first commit, publish | README, license, sealed stamp, the commit | `verify.sh` has no FAIL; checks pass on a clean clone |
 
 Rules that hold in every phase:
 

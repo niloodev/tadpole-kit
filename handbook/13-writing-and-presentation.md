@@ -72,7 +72,7 @@ These go into `docs/RULES.md` and apply to UI copy, docs, commits and agent repo
 | Bullets and tables, not paragraphs | Scannable by humans, cheap for agents |
 | One topic per file, one home per fact | No duplication (see [04](04-context-engineering.md)) |
 | Point, do not repeat ("details in `x/SUMMARY.md`") | Changes happen in one place |
-| Size caps (module summary 40 lines or fewer, RULES around 20 lines) | Caps force editing |
+| Size caps, listed in the [context budget](04-context-engineering.md#context-budget) | Caps force editing |
 | Wide tables become lists when they get hard to read | Readability beats format purity |
 | Updated in the same change as the code | Stale docs are worse than none |
 
@@ -81,7 +81,7 @@ These go into `docs/RULES.md` and apply to UI copy, docs, commits and agent repo
 - Conventional Commits subject, imperative, no period.
 - Body as bullets by layer.
 - A `Docs:` line listing docs touched.
-- Co-author trailer when an agent wrote the change.
+- An agent co-author trailer only when the project's commit rule asks for one. It is the project's policy, default off.
 - No em dashes.
 
 Full examples in [09. Development workflow](09-development-workflow.md#5-commits).

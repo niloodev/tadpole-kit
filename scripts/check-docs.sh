@@ -2,6 +2,7 @@
 # Checks the docs of this repo:
 #   1. relative Markdown links resolve (templates/ is skipped: its links are relative to the target project;
 #      skills/ and build/ are skipped: they are built copies of folders checked at the root)
+#   1c. YAML frontmatter (real and in examples) has no plain value containing a colon and a space
 #   2. no em dash character anywhere (eval result folders are skipped: they are run output, not committed)
 #   3. no private terms leak (optional: terms come from $PRIVATE_TERMS or a gitignored .private-terms file, one per line)
 set -uo pipefail
@@ -55,6 +56,43 @@ for f in files:
         if tgt in heads and a not in heads[tgt]:
             print(f"BROKEN ANCHOR  {f} -> {t}")
             bad = 1
+sys.exit(bad)
+PY
+fi
+
+# 1c. YAML frontmatter, real (skills and agents) and in fenced examples: a plain value must not contain
+#     ": ", or the whole frontmatter fails to parse and the file loads with no name and no description.
+if command -v python3 >/dev/null 2>&1; then
+  python3 -I - <<'PY' || fail=1
+import glob, re, sys
+bad = 0
+def check(path, start, lines):
+    global bad
+    for offset, line in enumerate(lines):
+        m = re.match(r'^([A-Za-z][\w-]*):\s+(.*)$', line)
+        if not m:
+            continue
+        value = m.group(2).strip()
+        if not value or value[0] in '>|"\'[{&*!#':
+            continue
+        if re.search(r':(\s|$)', value) or ' #' in value:
+            print(f"BAD FRONTMATTER  {path}:{start + offset}: quote or fold the value of '{m.group(1)}'")
+            bad = 1
+files = [f for f in glob.glob('**/*.md', recursive=True) if not f.startswith(('skills/', 'build/'))]
+for f in files:
+    lines = open(f, encoding='utf-8').read().split('\n')
+    if lines and lines[0] == '---' and '---' in lines[1:]:
+        end = lines.index('---', 1)
+        check(f, 2, lines[1:end])
+    i = 0
+    while i < len(lines):
+        if re.match(r'^\s*```', lines[i]) and i + 1 < len(lines) and lines[i + 1].strip() == '---':
+            j = i + 2
+            while j < len(lines) and lines[j].strip() != '---' and not re.match(r'^\s*```', lines[j]):
+                j += 1
+            check(f, i + 3, lines[i + 2:j])
+            i = j
+        i += 1
 sys.exit(bad)
 PY
 fi

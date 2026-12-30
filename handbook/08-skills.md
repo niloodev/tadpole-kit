@@ -5,7 +5,7 @@ How to write skills: reusable, on-demand procedures an agent loads only when a t
 ## Contents
 
 - [1. What a skill is](#1-what-a-skill-is)
-- [2. Skill vs rule vs command vs subagent vs hook vs memory](#2-skill-vs-rule-vs-command-vs-subagent-vs-hook-vs-memory)
+- [2. Skill vs rule vs subagent vs hook vs memory](#2-skill-vs-rule-vs-subagent-vs-hook-vs-memory)
 - [3. Folder structure](#3-folder-structure)
 - [4. Frontmatter](#4-frontmatter)
 - [5. Writing descriptions that trigger](#5-writing-descriptions-that-trigger)
@@ -37,7 +37,7 @@ A skill is a folder with a `SKILL.md` file. Its frontmatter (`name`, `descriptio
 
 Why skills matter for token economy: a 300-line checklist in the root agent file costs tokens on every turn. The same checklist in a skill costs tokens only when someone adds a feature.
 
-## 2. Skill vs rule vs command vs subagent vs hook vs memory
+## 2. Skill vs rule vs subagent vs hook vs memory
 
 | You need | Use | Why | Example |
 |---|---|---|---|
@@ -58,7 +58,7 @@ Rule of thumb: if you find yourself writing "always remember to..." in the root 
 ```text
 .claude/skills/
   new-feature/
-    SKILL.md              # frontmatter + procedure (keep under ~150 lines)
+    SKILL.md              # frontmatter + procedure (150 lines or fewer)
     references/
       layers.md           # deeper detail, read only when a step needs it
       api-checklist.md
@@ -83,11 +83,10 @@ Template: [`../templates/claude/skills/_skill-template/SKILL.md`](../templates/c
 ---
 name: new-feature
 description: >-
-  End-to-end checklist for adding a feature to {{PROJECT_NAME}}: data model,
-  service, API, clients, UI, docs, verify and review. Use when implementing any
-  new capability or changing behavior, for example "add X", "let users do Y",
-  "support Z in the API". Do not use for docs-only edits or dependency bumps.
-user-invocable: true
+  Adds a feature layer by layer, from the data model to docs, with tests at
+  each layer, then verify and review. Use when implementing a new capability
+  or changing behavior ("add X", "let users do Y", "support Z"). Do not use
+  for docs-only edits or dependency bumps.
 ---
 ```
 
@@ -95,8 +94,21 @@ user-invocable: true
 |---|---|
 | `name` | Kebab-case, a verb or verb-noun (`verify`, `review-change`, `close-stage`). Unique in the project |
 | `description` | What it does + when to use it (with example phrases) + when not to use it. This is the only part always loaded, so it decides triggering |
-| `user-invocable` | `true` if a human should be able to call it with `/name` |
-| Other fields | Some tools support `allowed-tools`, `model` and similar. Use them only if your harness supports them |
+| `disable-model-invocation` | `true` for a skill only the user starts (`/close-stage N`, a release). Leave it out when the agent should recognize the moment itself |
+| `argument-hint` | What the user types after the name, e.g. `"[stage number]"`. Quote it: brackets are YAML syntax |
+| `user-invocable` | Leave it out. `true` is the default: every skill can be typed as `/name` |
+| `allowed-tools`, `model` and others | Optional. Add one only when the skill needs it |
+
+The frontmatter must be valid YAML: a plain value must not contain `: ` (a colon followed by a space). Quote the value or fold it with `>-`, as above. A skill with broken frontmatter loads without its description.
+
+Limits, documented by Claude Code and stricter in this handbook:
+
+| | Documented limit | House cap |
+|---|---|---|
+| `description` | 1,024 characters; the skill listing truncates `description` plus `when_to_use` at 1,536 | 400 characters or fewer |
+| Body of `SKILL.md` | Recommended under 500 lines | 150 lines or fewer |
+
+The house caps are a style choice: a smaller skill costs less context every time it loads.
 
 ## 5. Writing descriptions that trigger
 
@@ -115,95 +127,110 @@ Checklist for a description:
 - Starts with what it produces or does.
 - Has "Use when..." with 2 to 4 realistic user phrases.
 - Has "Do not use for..." when a neighbor skill exists.
-- Under about 400 characters.
+- 400 characters or fewer ([house cap](#4-frontmatter)).
 
 ## 6. Body structure
 
-A skill body that works reliably has these sections, in this order:
+A skill body that works reliably has these sections:
 
 | Section | Content |
 |---|---|
-| **Preconditions / read first** | Which docs to read; what to check before starting. "If the feature is out of scope or contradicts the decision log, stop and ask." |
+| **Read first** | Which docs to read; what to check before starting |
+| **Stop conditions** | When to stop and ask the human instead of guessing. "If the feature is out of scope or contradicts the decision log, stop and ask." |
 | **Steps** | Numbered. Each step has a done condition ("tests of this layer pass before moving on") |
-| **Stop conditions** | When to stop and ask the human instead of guessing |
 | **Never** | Explicit forbidden actions |
 | **Output / report** | Exact format of what the skill returns |
-| **Next** | Which skill or command comes after (for chains) |
+| **Next** | Which skill comes after (for chains) |
 
 ## 7. Annotated example
 
-A condensed version of the feature skill used in a gym-management monorepo (API-first, generated clients, roles). Template: [`../templates/claude/skills/new-feature/SKILL.md`](../templates/claude/skills/new-feature/SKILL.md).
+A condensed version of the [`new-feature` template](../templates/claude/skills/new-feature/SKILL.md); the full steps, with their size and stack markers, are there. First used in a gym-management monorepo (API-first, generated clients, roles).
 
 ```markdown
 ---
 name: new-feature
 description: >-
-  End-to-end checklist for adding a feature: model, service, API, clients, UI,
-  docs, verify, review. Use when implementing any new capability, for example
-  "add X", "let professors do Y". Not for docs-only changes.
-user-invocable: true
+  Adds a feature layer by layer, from the data model to docs, with tests at
+  each layer, then verify and review. Use when implementing a new capability
+  or changing behavior ("add X", "let professors do Y"). Do not use for
+  docs-only edits or dependency bumps.
 ---
 
 ## Read first
-Read `CLAUDE.md`, the `## Scope` section of `docs/DOMAIN.md` and `docs/DECISIONS.md`.
-If the feature is out of scope or contradicts a decision: **stop and ask**.
+`AGENTS.md` and the `## Scope` section of `docs/DOMAIN.md`.
+
+## Stop conditions
+Stop and ask if the feature is out of scope, contradicts `docs/DECISIONS.md`,
+or needs a decision nobody made.
 
 ## Steps (each layer's tests pass before moving on)
-1. **Data model**: schema change + migration. Run `{{MIGRATE_CMD}}`.
-2. **Service**: business rules + unit tests, including the role restriction.
-3. **API**: thin handler, input DTO/schema, integration tests:
-   happy path, validation error, allowed role, role below denied.
-4. **Secondary interface** (MCP, CLI, events): calls the same service;
-   add a parity test (same input, same result as the API).
-5. **Clients**: run `{{GENERATE_CMD}}`. Never edit generated files.
-6. **UI**: screens use generated clients only. Loading, empty, error states.
-7. **Docs**: scope, decision entry if a choice was made, CHANGELOG
-   `[Unreleased]` line in user terms, roadmap status.
-8. Run the `verify` skill.
-9. Run the `review-change` skill.
-10. **Commit only after the owner approves.** One logical change per commit.
+1. **Data and contract**, then the migration: `{{MIGRATE_CMD}}`.
+2. **Rules**: in the service layer, with unit tests.
+3. **Permissions**: in the service layer, with a test for an allowed role
+   and one for the role below.
+4. **Entry**: thin. Tests for the happy path and for invalid input.
+5. **Parity**, when a second channel exposes it: same service, same result.
+6. **Generated code**, **UI**, then **Docs** in the same change.
+7. Run the `verify` skill.
+8. Review. Inside a roadmap stage: ask the owner to validate, and they run
+   `/close-stage N`. Outside a stage: run the `review-change` skill.
+9. **Commit only after the owner approves.**
 
 ## Never
-- Put business rules in a client.
-- Hand-write an API client.
+- Put a business rule in an entry or a client.
+- Edit generated code by hand.
 - Commit before approval.
+
+## Output
+What changed in user terms, the tests added per layer, the `verify` report.
+
+## Next
+Before a push that opens or updates a PR: the `pr-review` skill.
 ```
 
 What makes it work:
 
 | Element | Effect |
 |---|---|
-| "Read first" with a stop-and-ask gate | Prevents building things the project decided against |
+| "Read first" and "Stop conditions" | Prevents building things the project decided against |
 | Layer order with a done condition per layer | Bugs are caught where they are cheap; no "write everything then debug" |
 | Concrete test cases per layer | "Allowed role + role below denied" is checkable; "add tests" is not |
 | Calls other skills by name | Chains without repeating their content |
-| Approval gate before commit | Human stays in control of history |
+| Approval before the commit | Human stays in control of history |
 
 ## 8. Progressive disclosure inside a skill
 
 Apply the same context ladder as the docs (see [04](04-context-engineering.md)) inside the skill:
 
 1. **Description**: always loaded, one paragraph.
-2. **SKILL.md body**: the procedure, under about 150 lines.
+2. **SKILL.md body**: the procedure, 150 lines or fewer.
 3. **`references/*.md`**: read only at the step that needs them ("For the API checklist, read `references/api-checklist.md`").
 4. **Scripts**: executed, never read into context unless debugging.
 
-If `SKILL.md` grows past ~200 lines, move tables and examples into `references/`.
+When `SKILL.md` passes that cap, move tables and examples into `references/`.
 
 ## 9. Skill chains
 
 Small skills that call each other beat one giant skill.
 
 ```text
-new-feature  --->  verify  --->  review-change  --->  (owner approval)  --->  commit  --->  pr-review  --->  PR (when asked)
-   build            check           review + fix         human decides                   last pass          human merges
+outside a roadmap stage:
+new-feature -> verify -> review-change -> (owner approval) -> commit -> pr-review -> PR (when asked)
+   build        check     validated? review + fix   human decides          last pass    human merges
+
+inside a roadmap stage:
+new-feature -> verify -> (owner validates) -> /close-stage N, typed by the user -> pr-review -> PR (when asked)
+   build        check     human tries it       checks, review, record, approval, commit
 ```
+
+When to use `review-change` and when `close-stage` is stated once, in [09](09-development-workflow.md#one-change-or-a-whole-stage).
 
 | Skill | Responsibility | Key rule | Template |
 |---|---|---|---|
-| `new-feature` | Build layer by layer | Each layer's tests pass before the next | [new-feature](../templates/claude/skills/new-feature/SKILL.md) |
+| `new-feature` | Build layer by layer | Each layer's tests pass before the next. Ends in `/close-stage` inside a roadmap stage, in `review-change` outside one | [new-feature](../templates/claude/skills/new-feature/SKILL.md) |
 | `verify` | Run every automated check and consistency check, report a table | "Run every step, even if an earlier one fails. Never claim success for a step you did not run. Report, do not fix." | [verify](../templates/claude/skills/verify/SKILL.md) |
-| `review-change` | Scope the diff, launch reviewers in parallel, fix confirmed findings, prepare the environment for the owner, ask for approval | "Do not commit or report the change as finished before the owner approves." | [review-change](../templates/claude/skills/review-change/SKILL.md) |
+| `review-change` | One change. First check that the owner validated it (if not: bring up the environment, ask, adjust). Then scope the diff, launch reviewers in parallel, fix confirmed findings, prepare the environment for the owner, ask for approval | "Do not commit or report the change as finished before the owner approves." | [review-change](../templates/claude/skills/review-change/SKILL.md) |
+| `close-stage` | A roadmap stage, started only by the user (`/close-stage N`, `disable-model-invocation: true`): the checks, reviewers in parallel, fixes, roadmap record, approval, commit | "Only run this if the user already validated the stage in this conversation." The agent never starts it: it asks the user to | [close-stage](../templates/claude/skills/close-stage/SKILL.md) |
 | `pr-review` | Last reviewer's-eye pass on the whole branch before each push that opens or updates a PR; fix only what the owner approves | "Do not edit before the owner answers. Push or open the PR only when asked." | [pr-review](../templates/claude/skills/pr-review/SKILL.md) |
 
 Why `verify` reports instead of fixing: if it fixed silently, the caller would not know the change had problems, and the fix would bypass review. The caller decides.
@@ -292,7 +319,7 @@ vee started with a design prototype exported as a skill package before any produ
 
 ```text
 vee-design/
-  SKILL.md                 # name, description, user-invocable: true
+  SKILL.md                 # name, description
   readme.md                # brief: voice, color, type, spacing, motion, iconography
   tokens/*.css             # the token source
   components/<group>/X.jsx + X.d.ts + X.prompt.md   # each component has agent usage notes
@@ -339,7 +366,7 @@ Skills are prompts. Test them like code.
 3. **Tighten the wording at that exact point.** Add a done condition, a stop condition or a never-item.
 4. **Move repeated reasoning into a script.** If the agent re-derives the same command every run, script it.
 5. **Check triggering.** Ask for the task in 3 different phrasings. If it does not load, improve the description. If it loads for unrelated asks, add "Do not use for...".
-6. **Check size.** Body over ~150 lines: move detail to `references/`.
+6. **Check size.** Body over 150 lines: move detail to `references/`.
 7. **Keep a changelog line** in the project CHANGELOG or decision log when a skill's behavior changes, so the team knows.
 
 Signs a skill should be split: more than one "Use when" that has nothing in common; steps that are skipped in most runs; a report with unrelated sections.
@@ -349,7 +376,7 @@ Signs a skill should be split: more than one "Use when" that has nothing in comm
 ## Related
 
 - [04. Context engineering](04-context-engineering.md): why on-demand loading saves tokens
-- [06. Agent harness](06-agent-harness.md): where skills sit next to agents, hooks and commands
+- [06. Agent harness](06-agent-harness.md): where skills sit next to agents and hooks
 - [07. Review agents](07-review-agents.md): what `review-change` launches
 - [09. Development workflow](09-development-workflow.md): the stage loop the chain implements
 - [12. Design system](12-design-system.md): prototype skill details, design critic

@@ -16,7 +16,7 @@ Concept: {{ONE_SENTENCE}}. Code: `{{CODE_PATHS}}`.
 
 ## Implementation
 
-- Entry: `{{ENTRY_FILE}}` -> controller `{{CONTROLLER}}` -> model `{{MODEL}}`.
+- Entry: `{{ENTRY_FILE}}` -> service `{{SERVICE_FILE}}` -> model `{{MODEL}}`.
 - Events / messages: `{{EVENT}}`.
 - Edge cases: {{EDGE_CASES}}.
 

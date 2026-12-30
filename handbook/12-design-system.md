@@ -161,7 +161,7 @@ Atomic levels in code mirror the design library (atoms, molecules, organisms, pa
 |---|---|
 | Contrast ratio measured per token pair, written next to the token | DESIGN.md token table ("#64748B on white: 4.48:1, fails AA for body text") |
 | Focus ring token, visible on every interactive element | Tokens + base styles |
-| Minimum sizes for broad audiences (14 px text, 48 px targets) | DESIGN.md rules |
+| Minimum sizes for broad audiences: 14 px text; touch targets at the size set in the project's DESIGN doc (default 48 px / 48 dp) | DESIGN.md rules |
 | Chart palette distinguishable without color (patterns, labels) | Chart rules |
 | Reduced motion and a performance mode | Motion tokens + `data-perf` |
 
@@ -179,6 +179,8 @@ Atomic levels in code mirror the design library (atoms, molecules, organisms, pa
 The visual reviewer **must end by asking the human to validate visually**, with a short checklist. During autonomous work, those requests accumulate in `docs/VALIDATE.md` (dated sections, `- [ ]` items, superseded items struck through). Template: [`../templates/docs/VALIDATE.md`](../templates/docs/VALIDATE.md).
 
 Why humans: agents cannot reliably judge visual quality from code, and screenshot loops are expensive. Agents check rules; humans check taste.
+
+This is the visual check a UI adds. Human validation itself is not UI only: every stage with observable behavior gets it ([09](09-development-workflow.md#human-validation)).
 
 Where a design critic fits (step 4 of the [stage loop](09-development-workflow.md#1-the-stage-loop)):
 

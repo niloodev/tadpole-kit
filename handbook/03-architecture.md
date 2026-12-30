@@ -15,7 +15,7 @@ An architecture that does not depend on any stack: layers, units, contracts and 
 - [Atomic levels](#atomic-levels)
 - [Feature anatomy](#feature-anatomy)
 - [Per-instance store](#per-instance-store)
-- [The data edge: model, controller, service](#the-data-edge-model-controller-service)
+- [The data edge: entry, service, model](#the-data-edge-entry-service-model)
 - [Envelope and error catalog](#envelope-and-error-catalog)
 - [Contracts first](#contracts-first)
 - [Module registry](#module-registry)
@@ -35,7 +35,7 @@ An architecture that does not depend on any stack: layers, units, contracts and 
 - Every technology name appears only in examples and in the [slot table](#technology-slot-table). Mentally delete them and the chapter still holds.
 - A project's own `docs/ARCH.md` is an adaptation of this chapter: real folder names, real enforcement, real slots. Start from [templates/docs/ARCH.md](../templates/docs/ARCH.md).
 
-Origin: vee (`docs/ARCH.md`, "Software Architecture: a stack-agnostic guide", MVC + Atomic Design). It was then adapted by magista-rpg and a public-transparency portal, and both cite it as their parent. The goal stated there: "An agent should be able to build a whole project following only this guide, choosing tools freely."
+Origin: vee (`docs/ARCH.md`, "Software Architecture: a stack-agnostic guide", MVC + Atomic Design). It was then adapted by magista-rpg and a public-transparency portal, and both cite it as their parent. The goal stated there: "An agent should be able to build a whole project following only this guide, choosing tools freely." That guide named the rules layer a controller; this handbook names it a **service**, and an entry (which some frameworks call a controller) stays thin.
 
 ## Glossary of roles
 
@@ -45,10 +45,10 @@ Origin: vee (`docs/ARCH.md`, "Software Architecture: a stack-agnostic guide", MV
 | Logic unit | State, derived data and handlers for one view | `useButton()` in `Button.hook.ts` | Riverpod provider, ViewModel | Command handler |
 | Type contract | The unit's input and output types | `Button.types.ts` | Dart class, Rust struct | Go struct, Rust struct, Pydantic model |
 | Barrel | The single public entry of a unit | `index.ts` | `mod.rs`, Dart library export | The package's exported API (Go exported identifiers, Rust `pub use` in `lib.rs`, Python `__init__.py`) |
-| Model | Persistence access that returns DTOs | `userModel.findById()` | Repository, DAO | Repository / store package |
-| Controller | Validates input, calls models through interfaces, returns an envelope | `userController.update()` | Use case handler | Function returning `(T, error)` or `Result<T, E>` |
-| Envelope | Normalized result of a controller | `{ message, payload } \| { error }` | Sealed `Result` class | `(T, error)` in Go, `Result<T, E>` in Rust |
-| Service | Infrastructure (db, storage, mail) or a feature use case | `storageService.put()` | Adapter | Client package (S3, HTTP, filesystem) |
+| Entry | Route, command, handler or event. Thin: parses input, delegates to a service, maps the result | `route.ts`, `page.tsx` | Screen route, message handler | `cmd/<command>/`, HTTP handler |
+| Service | Business rules and use cases: validates input with the shared schema, checks permission, calls models through interfaces, returns the envelope | `userService.update()` | Use case handler | Function returning `(T, error)` or `Result<T, E>` |
+| Model | Persistence and other infrastructure adapters (db, storage, mail, external APIs) behind an interface; returns DTOs | `userModel.findById()`, `storageModel.put()` | Repository, DAO, adapter | Repository, store or client package (S3, HTTP, filesystem) |
+| Envelope | Normalized result of a service | `{ message, payload } \| { error }` | Sealed `Result` class | `(T, error)` in Go, `Result<T, E>` in Rust |
 | Feature module | A vertical slice: UI, state and services for one feature | `modules/library/` | `lib/features/library/` | `internal/<feature>/`, a crate per feature |
 | Context provider | Supplies scoped state or dependencies to a subtree | `LibraryProvider` | `ProviderScope`, DI container | Constructor injection (`New(deps)`) |
 | Registry | A list of descriptors the shell iterates over | `MODULES: ModuleDescriptor[]` | Plugin table | Command table (`cobra` commands, `clap` subcommands) |
@@ -66,27 +66,27 @@ Origin: vee (`docs/ARCH.md`, "Software Architecture: a stack-agnostic guide", MV
 | 6 | Composition in levels | Small parts compose into larger ones (atoms, molecules, organisms, pages). |
 | 7 | Slice by feature | Top-level folders are features, not technical kinds. |
 | 8 | One-way dependencies | Layers depend downward only. Single documented exception: the global providers root. |
-| 9 | MVC in the data layer | Model (persistence), Controller (rules + validation), View (callers). |
+| 9 | Three roles at the data edge | Entry (thin), service (business rules and validation), model (persistence and infrastructure). |
 | 10 | Normalized edges | Every boundary has a schema, an envelope and an error catalog. |
-| 11 | Depend on interfaces | Controllers use model interfaces. Multiple implementations plus a selector are optional. |
-| 12 | Thin edges, fat core | Entries parse and delegate; the core holds rules. |
+| 11 | Depend on interfaces | Services use model interfaces. Multiple implementations plus a selector are optional. |
+| 12 | Thin edges, fat core | Entries parse and delegate; services hold the rules. |
 
 ## Layers and the dependency rule
 
 ```
-ENTRY         routes, pages, CLI commands, socket handlers, main()
+ENTRY         routes, pages, CLI commands, socket handlers, main()   (thin: parse, delegate, map the result)
   |
-FEATURES      modules/<feature>/   vertical slices (UI, state, feature services)
+FEATURES      modules/<feature>/   vertical slices (UI, state, feature use cases)
   |
-DOMAIN        core/controllers, core/models, core/services
+DOMAIN        core/services (business rules)  ->  core/models (persistence, infrastructure adapters)
   |
-INFRA         db clients, storage, external APIs (behind services)
+INFRA         db clients, storage, external APIs (behind models)
 
 SHARED        shared/   types, schemas, pure rules, design-system components   (leaf: imports nothing above)
 DESIGN SYSTEM tokens, atoms                                                    (leaf)
 ```
 
-**Dependency rule:** an arrow only points down. `shared` is a leaf and imports nothing from the project. ENTRY never touches INFRA directly ("routes and handlers never touch the database").
+**Dependency rule:** an arrow only points down. `shared` is a leaf and imports nothing from the project. ENTRY never touches a model or INFRA directly ("routes and handlers never touch the database"): it calls a service.
 
 **Why:** one-way dependencies make each layer testable in isolation and stop cycles before they start. An agent can tell where code belongs from what it imports.
 
@@ -97,10 +97,10 @@ app/ (ENTRY, thin)  ->  modules/<feature>/  ->  core/  ->  shared/ (leaf)
 cli/<cmd>/ (second ENTRY)
 ```
 
-Example (API, magista-rpg):
+Example (API, adapted from magista-rpg):
 
 ```
-routes | cli | realtime (ENTRY) -> core/controllers -> core/models -> core/services
+routes | cli | realtime (ENTRY) -> core/services -> core/models
 ```
 
 ## The unit: one folder, a suffix grammar
@@ -120,9 +120,9 @@ Every unit is a folder, accessed only through its barrel. "Each role has a suffi
 | `.client` / `.server` | Split by execution context | When the runtime needs it |
 | `.skeleton` / `.loading` / `.error` | Loading and error states shaped like the final layout | For async views |
 | `.context` | Scoped provider for the unit's subtree | When state is shared below |
-| `.errors` | Error catalog (controllers) | For controllers |
-| `.schemas` | Validation schemas (models, controllers) | At data edges |
-| `.test` | Tests | Yes for logic, models, controllers |
+| `.errors` | Error catalog (services) | For services |
+| `.schemas` | Validation schemas (models, services) | At data edges |
+| `.test` | Tests | Yes for logic, models, services |
 | `subcomponents/` | Children owned only by this unit | When needed |
 
 ```
@@ -198,7 +198,7 @@ Shared levels live in `shared/components/<level>/`; feature-only levels in `modu
 modules/<feature>/
   components/           atoms/ molecules/ organisms/ pages/  (feature-only)
   providers/            scoped providers for the feature
-  services/             feature use cases (call core controllers)
+  services/             feature use cases (call core services)
   store/                per-instance store (see below)
   <feature>.config.ts   module descriptor for the registry
   <feature>.constants.ts
@@ -221,23 +221,23 @@ When a feature needs client state, use a store **instantiated per provider**, no
 
 **Why:** global singletons leak state between instances and tests. A store seeded from above makes server data the source of truth. Narrow selectors avoid re-renders.
 
-## The data edge: model, controller, service
+## The data edge: entry, service, model
 
 | Part | Does | Never does |
 |---|---|---|
 | Schema | Single source of truth; types are inferred from it | Duplicated by hand-written types |
-| Model | Talks to persistence; returns DTOs (row to DTO mapping in `.utils`) | Validate business rules; leak raw rows |
-| Controller | Validates input with the schema, checks permission, calls models through interfaces, returns the envelope, translates exceptions to catalog errors | Touch the DB driver directly; return raw strings |
-| Service | Infrastructure (db, storage, mail, queue) or a feature use case | Hold UI state |
+| Entry | Parses input, calls one service, maps the envelope to a response or an exit code | Hold a business rule; touch a model |
+| Service | Validates input with the schema, checks permission, applies the business rules, calls models through interfaces, returns the envelope, translates exceptions to catalog errors | Touch the DB driver directly; return raw strings |
+| Model | Persistence and other infrastructure (db, storage, mail, queue) behind an interface; returns DTOs (row to DTO mapping in `.utils`) | Hold business rules; leak raw rows |
 
-Controllers are factories for testability: `createUserController({ userModel, mailer })`. Tests pass fakes; production passes real implementations.
+**Business rules live in the service layer.** Services are factories for testability: `createUserService({ userModel, mailer })`. Tests pass fakes; production passes real implementations.
 
 Model anatomy (example): `user.table.ts`, `user.schemas.ts`, `user.types.ts` (with `IUserModel`), `user.utils.ts` (row to DTO), `user.test.ts`.
 
 ## Envelope and error catalog
 
 ```ts
-type ControllerResult<T, E extends string> =
+type ServiceResult<T, E extends string> =
   | { message: string; payload: T }
   | { error: E };
 
@@ -287,7 +287,7 @@ Adding a module is then a recipe: create the folder, export the descriptor, add 
 
 ## Thin entries and execution contexts
 
-- **Thin entries:** a route or command parses input, calls a controller, maps the envelope to a response. Example: `page.tsx` only renders a module page; `route.ts` only delegates.
+- **Thin entries:** a route or command parses input, calls a service, maps the envelope to a response. Example: `page.tsx` only renders a module page; `route.ts` only delegates.
 - **Execution-context split:** when code runs in different contexts (server/client, main thread/worker, UI thread/background), split by suffix (`.server`, `.client`) or by folder, and never import runtime code from the wrong side.
 - **No I/O on the UI thread.** Background work runs on named threads or tasks that exist only while needed.
 
@@ -305,7 +305,7 @@ No global `utils/` or `helpers/` folders. A helper lives in its unit's `.utils` 
 | Thing | Convention | Example |
 |---|---|---|
 | Component folder and file | PascalCase | `ResultsTable/ResultsTable.tsx` |
-| Hooks, services, models, controllers | camelCase | `useResults`, `userModel` |
+| Hooks, services, models | camelCase | `useResults`, `userService`, `userModel` |
 | Domain interfaces | `I` prefix | `IUserModel` |
 | Props | `XProps`, `XLogicProps`, `XCommonProps` | `ButtonProps` |
 | Type parameters | `T` prefix | `TPayload` |
@@ -370,20 +370,20 @@ Other levers: Go `internal/` packages, Python `import-linter` contracts, Dart `a
 **Add a data entity**
 1. Schema in the shared package (or `.schemas` in the model).
 2. Model with interface `IXModel` and row to DTO mapping.
-3. Controller factory with the envelope and `xErrors` catalog.
-4. Thin entry (route, command, tool) that declares its minimum role.
-5. Tests: controller happy path, validation error, allowed role, role below denied.
-6. Docs: API table row, concept doc, decision if a rule was chosen.
+3. Service factory with the business rules, the envelope and the `xErrors` catalog.
+4. Thin entry (route, command, tool) that declares its minimum role (in a project with roles).
+5. Tests: the [tests that must always exist](10-quality-and-testing.md#2-tests-that-must-always-exist) that apply.
+6. Docs: API table row, decision if a rule was chosen; in a project that uses concept docs, the area's concept doc.
 
 **Create a feature**
 1. `modules/<feature>/` with the [anatomy](#feature-anatomy).
 2. Descriptor in `<feature>.config` and one line in the registry.
 3. Entry file renders the feature page.
-4. Concept doc with `paths:` frontmatter, plus a symlink in `.claude/rules/` ([04](04-context-engineering.md#path-scoped-concept-docs)).
+4. In a project that uses concept docs (size L, or M with 4 or more feature areas): a concept doc with `paths:` frontmatter, a symlink in `.claude/rules/` and a line in the concept index ([04](04-context-engineering.md#path-scoped-concept-docs)).
 
 **Swap a technology**
 1. Change one row in the slot table and record a decision ("Supersedes #N").
-2. Replace the implementation behind the interface (model, service, adapter).
+2. Replace the implementation behind the interface (a model).
 3. Callers do not change. If they must, the abstraction leaked: fix that first.
 
 ## Definition of Done
@@ -392,25 +392,26 @@ Other levers: Go `internal/` packages, Python `import-linter` contracts, Dart `a
 - [ ] Views are stateless; logic is in `.hook` / `.logic`.
 - [ ] Types and constants are in their own files.
 - [ ] Imports use the alias and barrels; no deep imports.
-- [ ] Controllers validate with the schema and return the envelope.
+- [ ] Services hold the business rules, validate with the schema and return the envelope.
 - [ ] Entries are thin.
 - [ ] The dependency rule holds (linter green).
 - [ ] Async views have a skeleton shaped like the final layout.
-- [ ] Every new route or tool declares its minimum role and has a denied-path test.
-- [ ] Lint, typecheck and tests green (plus e2e if a user flow changed).
+- [ ] Every new route or tool declares its minimum role (in a project with roles).
+- [ ] The [tests that must always exist](10-quality-and-testing.md#2-tests-that-must-always-exist) that apply are written.
+- [ ] [The checks](09-development-workflow.md#the-checks) are green.
 - [ ] Docs touched by the change are updated in the same commit.
 
-The full gate is in [checklists/definition-of-done.md](../checklists/definition-of-done.md).
+The full checklist is [checklists/definition-of-done.md](../checklists/definition-of-done.md).
 
 ## Anti-patterns
 
 | ❌ Anti-pattern | ✅ Fix |
 |---|---|
 | Global `utils/` or `helpers/` folder | Unit-local `.utils`; promote to `tools/` on real reuse |
-| View or route accessing the database | Route calls a controller; controller calls a model |
-| Business rule in the client or at the edge | Rule in a controller or a shared pure function |
+| View or route accessing the database | Route calls a service; service calls a model |
+| Business rule in the client or in an entry | Rule in a service or a shared pure function |
 | Types written separately from validation | Infer types from the schema |
-| Permission checked only in the UI | Check in the controller; UI hides as a courtesy |
+| Permission checked only in the UI | Check in the service; UI hides as a courtesy |
 | Global singleton store | Per-instance store seeded by a provider |
 | Default exports everywhere | Named exports |
 | Deep imports into another unit's files | Import from the barrel |
@@ -443,15 +444,15 @@ This is the only place a project names its technologies. Fill one row per slot i
 ### Backend-only API
 
 - ENTRY is `routes/` (HTTP), `tools/` (MCP), `cli/`, `jobs/`. All thin.
-- No Atomic levels. Units still use the suffix grammar: `user.controller.ts`, `user.service.ts`, `user.dto.ts`, `user.spec.ts`.
+- No Atomic levels. Units still use the suffix grammar: `user.service.ts`, `user.dto.ts`, `user.spec.ts`. Where the framework calls its HTTP entry a controller (`user.controller.ts`), that file is an entry: thin.
 - One global fail-closed auth guard: every route declares `@Public()` or `@MinRole(...)`. Origin: a gym-management monorepo.
 - REST and MCP (or GraphQL) are thin layers over the **same** services, with a parity test.
 - `docs/API.md`: `| Method | Path | Min role | Purpose |`, with "keep this table in sync".
 
 ### CLI
 
-- ENTRY is `cmd/<command>/` (parse flags, call a controller, print).
-- Controllers return the envelope; the entry maps errors to exit codes and messages from the catalog.
+- ENTRY is `cmd/<command>/` (parse flags, call a service, print).
+- Services return the envelope; the entry maps errors to exit codes and messages from the catalog.
 - Output formatting is the "view": keep it separate from logic so `--json` is trivial.
 - Agent-aware: detect a missing TTY and take a non-interactive path instead of prompting.
 
@@ -494,7 +495,7 @@ e2e/              (one spec per user flow)
 ```
 
 - Root scripts delegate to workspaces (`--workspaces --if-present`).
-- Each app has a nested `CLAUDE.md` (3-6 bullets) starting with "Project-wide rules are in the root file".
+- Each app has a [nested agent file](04-context-engineering.md#nested-agent-files): an `AGENTS.md` of 3-6 bullets with a one-line `CLAUDE.md` beside it.
 - Origin: magista-rpg (npm workspaces), a gym-management monorepo (folders without workspaces, a single `dev.sh` entry point).
 
 ## Related

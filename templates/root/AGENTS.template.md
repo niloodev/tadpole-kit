@@ -9,25 +9,18 @@ Stack: {{STACK_ONE_LINE}}
 
 | Topic | Read |
 |---|---|
-| Architecture, layers, unit anatomy, Definition of Done | `docs/ARCH.md` (always loaded) |
+| Architecture, layers, Definition of Done | `docs/ARCH.md` (always loaded) |
 | Code rules and writing style | `docs/RULES.md` (always loaded) |
 | Scope, roles, domain rules and vocabulary | `docs/DOMAIN.md` |
 | Decisions (append-only) | `docs/DECISIONS.md` |
 | (UI only) Design system and accessibility | `docs/DESIGN.md` |
-| (M+, or S with secrets, network or untrusted input) Security controls and change checklist | `docs/SECURITY.md` |
+| (M+, or S when sensitive) Security controls; read before touching auth, permissions, uploads or secrets | `docs/SECURITY.md` |
 | (if it exposes an interface) Routes, commands or events and who can use them | `docs/API.md` |
-| (if deployed) How it is deployed or installed | `docs/DEPLOY.md` |
-| (M+) Milestones and history | `docs/ROADMAP.md` |
-| (L, or M with 4+ areas) Feature concepts (loaded by path) | `docs/concepts/*.md` |
+| (if deployed) How it is deployed or installed; read before touching packaging, env vars or CI | `docs/DEPLOY.md` |
+| (M+) Stages and history; read when starting or closing a stage | `docs/ROADMAP.md` |
+| (L, or M with 4+ areas) Feature concepts, loaded by path; read before changing code of that area | `docs/concepts/*.md` |
 
 Read the document for a topic before changing anything in it.
-
-## Read on demand
-
-- (M+) `docs/SECURITY.md` when touching auth, sessions, permissions, routes, uploads or exports.
-- (if deployed) `docs/DEPLOY.md` when touching what is deployed or installed: Docker, env vars, CI, packaging.
-- (M+) `docs/ROADMAP.md` when starting or closing a stage.
-- (L, or M with 4+ areas) `docs/concepts/{{AREA_SLUG}}.md` before changing code of that area (index below).
 
 ## Concept index (L, or M with 4+ areas)
 
@@ -67,13 +60,14 @@ After each change, run the `quality-reviewer` agent on the diff. Fix confirmed f
 2. (UI only, if a design critic) `/{{DESIGN_CRITIC}} critique` and `audit` on the changed screens; fix clear findings, list the rest. `docs/DESIGN.md` wins.
 3. Stop and ask the user to validate it (browser, device or CLI). Do not run reviewers before the ok.
 4. With the ok, ask the user to run `/close-stage N` (only the user can start it): checks, reviewers in parallel, fixes, ROADMAP and DECISIONS updated, approval, commit on the stage branch.
-5. Before every push that opens or updates a PR: `pr-review` on the whole branch, findings to the user, fix the approved ones (docs-only PR: may skip, say so). Push or open the PR only when asked.
+5. (if the project uses PRs) Before every push that opens or updates a PR: `pr-review` on the whole branch, findings to the user, fix the approved ones (docs-only PR: may skip, say so). Push or open the PR only when asked.
 
 ## Project rules
 
 - **Docs change in the same commit** as the behavior they describe.
-- **Tests are mandatory** for every behavior, including the denied path of every permission.
-- **Business rules live only in {{RULES_HOME}}.** Clients never reimplement them.
+- **Tests are mandatory** for every behavior.
+- (if roles) Every permission has a test for the denied path.
+- **Business rules live only in {{RULES_HOME}}.** Entries and clients never reimplement them.
 - (if contracts/generated code) **Contracts first**: {{CONTRACT_SOURCE}} is the source of truth; generated code is never edited by hand.
 - **Conventional Commits** on a branch, never directly on `{{MAIN_BRANCH}}`. No push or merge unless the user asks. {{COMMIT_RULE}}
 - **Out of scope**: see `docs/DOMAIN.md#scope`. Do not build anything listed there without a recorded decision.

@@ -13,7 +13,7 @@ What to test at each layer, which tests must always exist, how accessibility and
 - [7. Measured budgets](#7-measured-budgets)
 - [8. Boundaries enforced by tools](#8-boundaries-enforced-by-tools)
 - [9. Exceptions registry](#9-exceptions-registry)
-- [10. Static quality gates](#10-static-quality-gates)
+- [10. Where the checks run](#10-where-the-checks-run)
 - [Related](#related)
 
 ---
@@ -23,8 +23,8 @@ What to test at each layer, which tests must always exist, how accessibility and
 | Layer | Test type | Location | Example |
 |---|---|---|---|
 | Pure domain rules (shared) | Unit | Next to the unit (`x.test.ts`, `x_test.go`, `#[cfg(test)]`) | Stage transitions, dice math, value invariants |
-| Domain services | Unit with fake dependencies | Next to the service | Controllers built as factories `createXController(deps)` so tests pass fakes |
-| Entry points (HTTP, actions, CLI, MCP) | Integration against a real DB | `test/integration/` | Supertest, httptest, reqwest against the running handler |
+| Services (business rules) | Unit with fake dependencies | Next to the service | Services built as factories `createXService(deps)` so tests pass fakes |
+| Entries (HTTP, actions, CLI, MCP) | Integration against a real DB | `test/integration/` | Supertest, httptest, reqwest against the running handler |
 | Generated contracts | Drift check | CI | Regenerate spec and clients, `git diff --exit-code` |
 | UI components | Component tests, queried by role and accessible name | Next to the component | Testing Library, widget tests |
 | User flows | E2E, one spec per flow | `e2e/` | Playwright, integration tests on a device or emulator |
@@ -36,17 +36,17 @@ Why tests live next to the code: moving or deleting a unit moves its tests, and 
 
 ## 2. Tests that must always exist
 
-Write these into the root agent file under "Always test", and into the quality reviewer checklist.
+This section owns the list: other chapters and the checklists link here instead of naming a subset. Write the rows whose condition holds into the root agent file under "Always test", and into the quality reviewer checklist.
 
-| Test | Rule | Why |
-|---|---|---|
-| **Allowed role** | Each protected entry point is called by its minimum role and succeeds | Proves the feature works for who it is for |
-| **Role below denied** | The role just below the minimum gets 403 (or equivalent) | Most authorization bugs are missing checks, not wrong ones |
-| **Ownership** | A user cannot act on another user's or tenant's resource | Catches IDOR |
-| **Validation error** | Invalid input is rejected with the catalog message | Edges are where bad data enters |
-| **Interface parity** | Same input through two interfaces (REST and MCP, API and CLI) gives the same result | Rules live in one service; parity proves no interface bypasses it |
-| **Happy path** | The main success case end to end at the integration level | Baseline |
-| **Regression test per bug** | Every fixed bug gets a test that failed before the fix | The bug does not return |
+| Test | Rule | Required when | Why |
+|---|---|---|---|
+| **Happy path** | The main success case end to end at the integration level | Always | Baseline |
+| **Validation error** | Invalid input is rejected with the catalog message | Always, for every entry that takes input | Edges are where bad data enters |
+| **Regression test per bug** | Every fixed bug gets a test that failed before the fix | Always | The bug does not return |
+| **Allowed role** | Each protected entry is called by its minimum role and succeeds | The project has roles | Proves the feature works for who it is for |
+| **Role below denied** | The role just below the minimum gets 403 (or equivalent) | The project has roles | Most authorization bugs are missing checks, not wrong ones |
+| **Ownership** | A user cannot act on another user's or tenant's resource | Resources belong to a user or a tenant | Catches IDOR |
+| **Interface parity** | Same input through two interfaces (REST and MCP, API and CLI) gives the same result | A capability is exposed twice | Rules live in one service; parity proves no interface bypasses it |
 
 > Origin: "allowed role and role below" plus "REST and MCP parity" are listed as "Always test" in a gym-management monorepo.
 
@@ -101,7 +101,7 @@ for (const route of ROUTES) {
 |---|---|
 | Violations on every route in several modes | axe in e2e, block on moderate and above |
 | Contrast 4.5:1 text, 3:1 graphics and UI | axe + token table with measured ratios in DESIGN.md |
-| Tap targets (48 dp / 44 px) | Mobile: tap target guideline matcher; web: CSS audit |
+| Touch targets at the size set in the project's DESIGN doc (default 48 px / 48 dp) | Mobile: tap target guideline matcher; web: CSS audit |
 | 200% text scale | Mobile: text scaler at 2.0 in widget tests; web: zoom test |
 | 320 px width | Robustness spec |
 | Keyboard and focus | Manual + reviewer checklist (skip link, focus visible, order) |
@@ -147,7 +147,7 @@ A budget that is not measured is a wish. Put targets and measurements in one tab
 | Practice | Why |
 |---|---|
 | A measurement script in `scripts/` | Same method every time; output feeds the table |
-| Re-measure at every milestone | Regressions are caught when they are small |
+| Re-measure at every stage that could move them | Regressions are caught when they are small |
 | Benchmark tables in ADRs when a decision depends on numbers | The decision stays justified |
 | A **reference scale** for performance review | "150 sheets, 100 scenes, 150 tokens, maps up to 16384 px, 10 people connected." Reviewers judge against it |
 | Do not measure the dev server | Measure production builds |
@@ -187,18 +187,21 @@ Some patterns are banned (polling, shell strings, I/O on the UI thread). When on
 
 Why: a ban with no exit gets ignored quietly. A ban with a documented exit stays visible.
 
-## 10. Static quality gates
+## 10. Where the checks run
 
-| Gate | Where it runs |
+The set is defined once, as "the checks", in [09](09-development-workflow.md#the-checks).
+
+| Check | Where it runs |
 |---|---|
 | Formatter | Editor hook after every agent edit (never blocks), CI check |
 | Linter with warnings as errors | Local command, CI, release |
-| Typecheck (strict, unchecked index access on) | Local command, CI |
+| Type check (strict, unchecked index access on) | Local command, CI |
 | Tests | Local command, CI |
-| Build | CI, release |
-| Pre-commit hook (optional) | Lint + typecheck. Keep it fast and keep the README in sync with what it really runs |
+| Build | Local command, CI, release |
+| End-to-end (UI, when a user flow changed) | Local command with the app up, CI |
+| Pre-commit hook (optional) | A fast subset: lint and type check. Keep the README in sync with what it really runs |
 
-Before finishing any task the agent runs lint, typecheck and tests, and reads their output. If a user flow changed, also e2e.
+Before finishing any task the agent runs the checks and reads their output.
 
 ---
 
@@ -206,7 +209,7 @@ Before finishing any task the agent runs lint, typecheck and tests, and reads th
 
 - [03. Architecture](03-architecture.md): the layers the linter enforces
 - [07. Review agents](07-review-agents.md): quality, performance and a11y lenses
-- [09. Development workflow](09-development-workflow.md): where checks run in the loop
+- [09. Development workflow](09-development-workflow.md): the definition of "the checks" and their step in the loop
 - [11. Security baseline](11-security-baseline.md): security tests
 - [12. Design system](12-design-system.md): token adherence
 - Templates: [quality reviewer](../templates/claude/agents/quality-reviewer.md), [a11y reviewer](../templates/claude/agents/a11y-reviewer.md), [performance reviewer](../templates/claude/agents/performance-reviewer.md), [verify skill](../templates/claude/skills/verify/SKILL.md), [ci.yml](../templates/github/workflows/ci.yml)

@@ -9,7 +9,7 @@ Status: **{{STATUS}}** (proposed, accepted or superseded by NNNN) · {{DATE}}
 
 ## Measurement
 
-| Metric | Target | Measured ({{MILESTONE}}) |
+| Metric | Target | Measured ({{STAGE}}) |
 |---|---|---|
 | {{METRIC}} | {{TARGET}} | {{VALUE}} |
 

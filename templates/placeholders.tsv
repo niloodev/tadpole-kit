@@ -38,7 +38,6 @@ COMMIT_RULE	answer	The commit rule from the interview as one sentence, e.g. "Ask
 CONDITION	local	docs/module-SUMMARY.md
 CONTEXT_FILES	local	claude/skills/_skill-template/SKILL.md
 CONTRACT_SOURCE	decision	The contract source of truth, e.g. the OpenAPI file or the schema package
-CONTROLLER	local	docs/concept.md
 CRITERION	local	docs/ROADMAP.md
 DATABASE	local	docs/ARCH.md
 DATE	derived	Today, as YYYY-MM-DD
@@ -119,7 +118,6 @@ MEASURE_SCRIPT	local	docs/adr.md
 METHOD	local	docs/API.md
 METRIC	local	docs/adr.md
 MIGRATE_CMD	command	Full command that creates or applies a migration; no database: delete the step
-MILESTONE	local	docs/adr.md
 MIN_TARGET	local	docs/DESIGN.md
 MITIGATION	local	docs/adr.md
 MODEL	local	docs/concept.md
@@ -136,7 +134,7 @@ NEXT_STEP	decision	One line per stage drafted in phase 1, for a project without 
 NNNN	local	docs/adr.md
 NODE_ID	local	docs/DESIGN.md, docs/concept.md
 NONE_OR_LIST	local	docs/module-SUMMARY.md
-NOTE	local	docs/ARCH.md, docs/module-SUMMARY.md
+NOTE	local	docs/module-SUMMARY.md
 OLD	local	docs/adr.md
 OLD_ITEM	local	docs/VALIDATE.md
 ONE_LINE_PITCH	answer	What the product is, in one sentence without a final period
@@ -175,7 +173,6 @@ ROLE_HIGH	answer	Highest role of the hierarchy
 ROLE_LOW	answer	Lowest role of the hierarchy
 ROLE_MID	answer	Middle role of the hierarchy
 ROLE_OF_MODULE	local	docs/ARCH.md
-ROUTE	local	docs/ARCH.md
 RULE	local	docs/concept.md
 RULES_HOME	decision	The layer that owns business rules, with its path, e.g. "the service layer (src/services)"; decision: rules live in services
 RULE_SOURCES	answer	The laws, contracts or policies the domain rules come from; none named: delete the mention
@@ -186,6 +183,7 @@ SCHEMA_TOOL	local	docs/ARCH.md
 SCREEN	local	docs/DESIGN.md
 SCREENS	local	docs/concept.md
 SERVICE	local	root/README.md
+SERVICE_FILE	local	docs/concept.md
 SERVICES_DOWN_CMD	command	Full command that stops local services (if services)
 SERVICES_UP_CMD	command	Full command that starts local services (if services)
 SERVICE_PREFIX	local	root/env.example
@@ -199,7 +197,7 @@ SKILL_TITLE	local	claude/skills/_skill-template/SKILL.md
 SOURCE	local	docs/module-SUMMARY.md
 SPACING_GRID	decision	Spacing unit of docs/DESIGN.md
 STACK_ONE_LINE	decision	The stack decisions joined in one line
-STAGE	local	docs/DESIGN.md
+STAGE	local	docs/DESIGN.md, docs/adr.md
 STATE_A	local	docs/DOMAIN.md
 STATE_B	local	docs/DOMAIN.md
 STATE_TOOL	local	docs/ARCH.md

@@ -7,7 +7,7 @@ disable-model-invocation: true
 <!-- TEMPLATE: project skill that only the user starts (disable-model-invocation). Target: .claude/skills/close-stage/SKILL.md, invoked as /close-stage N. Fill the reviewer list and commands; delete this comment. See handbook/09-development-workflow.md. -->
 Close stage $ARGUMENTS of {{PROJECT_NAME}}.
 
-**Gate**: only run this flow if the user already validated this stage in this conversation (browser, device or CLI). If they did not, stop and ask for the validation. Do not spend review on a version that will still change.
+**Validation first**: only run this flow if the user already validated this stage in this conversation (in a browser, on a device, or by running the CLI or API). If they did not, stop and ask for the validation. Do not spend review on a version that will still change.
 
 ## 1. Checks
 

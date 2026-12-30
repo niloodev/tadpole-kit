@@ -1,4 +1,4 @@
-<!-- TEMPLATE: project architecture adaptation. Target: /docs/ARCH.md (always loaded, keep it under ~150 lines). Full rationale lives in the handbook (handbook/03-architecture.md); this file states only what this project chose. Sections marked (UI only) or (if HTTP API) are deleted when they do not apply. Delete this comment. -->
+<!-- TEMPLATE: project architecture adaptation. Target: /docs/ARCH.md (always loaded, keep it under ~150 lines). Full rationale lives in the handbook (handbook/03-architecture.md); this file states only what this project chose. Sections and lines marked (UI only), (optional ...) or (if ...) are deleted when they do not apply. Delete this comment. -->
 # Architecture
 
 Adapted from the stack-agnostic guide of [tadpole-kit](https://github.com/niloodev/tadpole-kit) (`handbook/03-architecture.md`).
@@ -9,7 +9,7 @@ Technology slots are filled in the table at the end; everything above it is stac
 ```
 ENTRY      {{ENTRY_DIR}}      routes, CLI commands, event handlers (thin: parse, delegate, map result)
 FEATURES   {{FEATURES_DIR}}   vertical slices: modules/<feature>/
-DOMAIN     {{DOMAIN_DIR}}     controllers -> models -> services
+DOMAIN     {{DOMAIN_DIR}}     services (business rules) -> models (persistence, infrastructure adapters)
 SHARED     {{SHARED_DIR}}     contracts, schemas, pure rules, design system (leaf: imports nothing above)
 ```
 
@@ -20,9 +20,10 @@ SHARED     {{SHARED_DIR}}     contracts, schemas, pure rules, design system (lea
 ## Data edge
 
 - Schema is the single source of truth; types are inferred from it ({{SCHEMA_TOOL}}).
-- Controller: validate input, call the model through its interface, return the envelope.
-- Envelope: `{ message, payload } | { error }`. In languages with multi-return or Result types the envelope is `(T, error)` / `Result<T, E>`. Each controller has an `<x>.errors` catalog with user-facing messages.
-- Entry maps error codes to transport status in `<x>.constants`.
+- Service: holds the business rules. It validates input with the schema, calls the model through its interface and returns the envelope.
+- Envelope: `{ message, payload } | { error }`. In languages with multi-return or Result types the envelope is `(T, error)` / `Result<T, E>`. Each service has an `<x>.errors` catalog with user-facing messages.
+- Entry is thin: it parses input, calls a service and maps error codes to transport status in `<x>.constants`.
+- (if roles) Who may use each route or command is listed in `docs/API.md` only; without an API doc, in the roles table of `docs/DOMAIN.md`.
 
 ## Unit anatomy
 
@@ -47,14 +48,6 @@ Promote a subcomponent to `shared` only when a second owner really needs it.
 atoms (props only) -> molecules (may have a hook) -> organisms (screen regions) -> pages (providers, state, called by entry).
 Shared levels live in `{{SHARED_DIR}}/components/<level>`; feature levels in `modules/<feature>/components/<level>`.
 
-## Routes and permissions (if HTTP API, RPC or multi-role CLI)
-
-Every new route or command enters this table in the same commit.
-
-| Route / command | Min role | Notes |
-|---|---|---|
-| `{{ROUTE}}` | {{ROLE}} | {{NOTE}} |
-
 ## Modules index (optional: plugin or workspace projects)
 
 One row per module, package or crate. Details live in each module's `SUMMARY.md`.
@@ -68,11 +61,12 @@ New module: create it, register it, add its `SUMMARY.md` and one line here.
 ## Definition of Done
 
 - [ ] Folder per unit, public-surface import, view without behavior
-- [ ] Controller validates with the shared schema and returns the envelope
+- [ ] Service holds the business rules, validates with the shared schema and returns the envelope
 - [ ] Entry is thin; dependency rule respected
 - [ ] Tests for every behavior, including the denied permission path
 - [ ] (UI only) Skeleton matches the final layout
-- [ ] Docs, concept doc and decisions updated in the same change
+- [ ] Docs and decisions updated in the same change
+- [ ] (L, or M with 4+ areas) The area's concept doc updated in the same change
 - [ ] `{{LINT_CMD}}`, `{{TYPECHECK_CMD}}`, `{{TEST_CMD}}` green (+ `{{E2E_CMD}}` if a user flow changed)
 
 ## Anti-patterns

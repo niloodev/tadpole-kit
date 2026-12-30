@@ -6,20 +6,20 @@ Generic version. Each project keeps its own copy in `docs/ARCH.md`. Rationale: [
 
 - [ ] Follows the unit anatomy (folder per unit, barrel, view without behavior)
 - [ ] Dependency rule respected; entry layers thin
-- [ ] Business rules only in the domain layer; validation with the shared schema
+- [ ] Business rules only in the service layer (or shared pure functions); validation with the shared schema
 - [ ] No untyped escape hatches, no stray comments, no em dash in generated text
 
 ## Tests
 
 - [ ] Every new behavior tested, next to the unit
-- [ ] Every permission: allowed-role test and role-below test
+- [ ] The [tests that must always exist](../handbook/10-quality-and-testing.md#2-tests-that-must-always-exist) whose condition holds
 - [ ] E2E updated when a user flow changed (functionality only; visuals are human-validated)
-- [ ] Lint, format check, typecheck, tests and build green
+- [ ] [The checks](../handbook/09-development-workflow.md#the-checks) green
 
 ## Docs (same commit)
 
-- [ ] Concept doc of the area (and its `paths:` globs)
-- [ ] `docs/API.md` and the ARCH permission table
+- [ ] In a project that uses concept docs (size L, or M with 4 or more feature areas): the concept doc of the area and its `paths:` globs
+- [ ] `docs/API.md`, the only permission table (with roles and no API doc: the roles table of `docs/DOMAIN.md`)
 - [ ] `docs/DECISIONS.md` for any decision taken
 - [ ] `CHANGELOG.md` `[Unreleased]` for user-visible changes
 - [ ] `docs/ROADMAP.md` status
@@ -27,9 +27,9 @@ Generic version. Each project keeps its own copy in `docs/ARCH.md`. Rationale: [
 ## Review
 
 - [ ] (UI, if the project uses a design critic) Design critique run before validation; clear findings fixed
-- [ ] User validated the result (UI, CLI output or device)
+- [ ] User validated the observable behavior (browser, device, or running the CLI or API); with a UI, also the look
 - [ ] Reviewers run in parallel; confirmed findings fixed; follow-ups recorded
-- [ ] Checks re-run after the fixes
+- [ ] The checks re-run after the fixes; user approved before the commit (the project's commit rule)
 
 ## Commit
 

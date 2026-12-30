@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Last pass on the whole branch right before a pull request is opened or updated, as a strict reviewer would read it - misleading names, unexplained casts, duplicated rules, untested branches, missing limits. Reports findings, then fixes the ones the owner approves. Use before every push to a PR ("open the PR", "final check"). Do not use to hunt bugs or to review one change: that is review-change.
+description: Last pass on the whole branch right before a pull request is opened or updated, as a strict reviewer would read it - misleading names, unexplained casts, duplicated rules, untested branches, missing limits. Reports findings, then fixes the ones the owner approves. Use before every push to a PR ("open the PR", "final check"). Do not use to hunt bugs or to review one change (that is review-change).
 ---
 <!-- TEMPLATE: project skill. Target: .claude/skills/pr-review/SKILL.md (and references/checklist.md next to it). Fill {{MAIN_BRANCH}} and {{AGENT_LANGUAGE}}, add trigger phrases in the owner's language to the description; delete this comment. See handbook/09-development-workflow.md#7-pull-requests. -->
 # PR review: the reviewer's point of view, right before the PR

@@ -5,10 +5,10 @@ Use when touching auth, sessions, permissions, routes, uploads, exports, env var
 ## Routes and permissions
 
 - [ ] Route / command / tool declares public or a min role (fail-closed default)
-- [ ] Role read from the database in the controller, never trusted from the token or client
+- [ ] Role read from the database in the service layer, never trusted from the token or client
 - [ ] Ownership checked for every id coming from the request (no IDOR)
 - [ ] Same rules on every channel exposing the capability (parity test)
-- [ ] Added to `docs/API.md` and the ARCH permission table
+- [ ] Added to `docs/API.md`, the only permission table
 
 ## Input and output
 

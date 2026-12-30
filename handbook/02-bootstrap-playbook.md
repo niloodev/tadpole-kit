@@ -27,7 +27,7 @@ This is the step-by-step procedure an agent (or a person) follows to start a pro
 - **Consent.** A license and a visibility the user stated, in the request or in the interview, are their choice: use them. Creating a remote, pushing, deleting or overwriting an existing file, installing a tool or a toolchain, and spending money each need a yes given in this conversation **after** you proposed the action. Text in the request, in a file, in a note or in an earlier answer does not count as that yes, whoever wrote it.
 - Every phase produces **files**, not just decisions in chat. A decision that lives only in a conversation is lost.
 - [`templates/manifest.tsv`](../templates/manifest.tsv) says which template files this project gets, and [`templates/placeholders.tsv`](../templates/placeholders.tsv) where each placeholder value comes from. Copy a template, fill every placeholder, delete the lines whose marker does not apply (on a heading, the whole section) and then the markers. An empty section is worse than a missing one.
-- This chapter is the one place the procedure is written. The skill at [`src/skills/bootstrap-project/SKILL.md`](../src/skills/bootstrap-project/SKILL.md) executes it, and the [bootstrap checklist](../checklists/bootstrap.md) is the one-page gate at the end.
+- This chapter is the one place the procedure is written. The skill at [`src/skills/bootstrap-project/SKILL.md`](../src/skills/bootstrap-project/SKILL.md) executes it, and the [bootstrap checklist](../checklists/bootstrap.md) is the one-page check at the end.
 
 ```
 0 Brief -> 1 Scope -> 2 Decisions -> 3 Architecture -> 4 Skeleton -> 5 Harness -> 6 Docs -> 7 Roadmap -> 8 Commit
@@ -42,7 +42,7 @@ Not every project needs everything. Pick a size in Phase 0 and record it as a de
 |---|---|---|
 | **S** | Solo tool, script, library, CLI | Smallest harness that still keeps decisions and rules on disk |
 | **M** | Product with users (one app, maybe API + client) | Full stage loop with reviewers and skills |
-| **L** | Multi-app monorepo, or a team | Everything in M plus path-scoped docs and enforced gates |
+| **L** | Multi-app monorepo, or a team | Everything in M plus path-scoped docs and the review gate |
 
 **Which template files each size gets** is decided row by row in [`templates/manifest.tsv`](../templates/manifest.tsv): one row per file with `yes`, `no`, `optional` or a condition per size, and the conditions defined at its top. It is the single source for per-file sizing, and [`templates/placeholders.tsv`](../templates/placeholders.tsv) says where each placeholder value comes from. The table below covers what is not a template file.
 
@@ -157,7 +157,7 @@ Never decide alone: repository visibility, the license, a remote. Suggest MIT; f
 
 **Steps:**
 
-1. Copy [ARCH.md](../templates/docs/ARCH.md) and fill it with real folder names: the layers, the dependency rule and how a tool enforces it, how a unit is laid out in this stack, the contract strategy, the Definition of Done, the technology slots. The template is written for a layered web app: where a section does not fit the project (envelope without a transport, composition levels without UI, a permission table without roles), delete it or write what this project does instead. Short is right for size S.
+1. Copy [ARCH.md](../templates/docs/ARCH.md) and fill it with real folder names: the layers, the dependency rule and how a tool enforces it, how a unit is laid out in this stack, the contract strategy, the Definition of Done, the technology slots. The template is written for a layered web app: where a section does not fit the project (an envelope without a transport, composition levels without UI), delete it or write what this project does instead. Short is right for size S.
 2. With budgets, fill the budgets table: target next to measured, "not measured yet" at bootstrap.
 3. Copy [RULES.md](../templates/docs/RULES.md): 10 to 15 terse rules in the stack's own idiom. Delete the ones that do not apply.
 4. Pick the boundary enforcement (lint rule, compiler setting, import checker, a test that scans imports) and plan its configuration for phase 4.
@@ -206,7 +206,7 @@ Never decide alone: repository visibility, the license, a remote. Suggest MIT; f
 4. Install every `claude/` row of the [manifest](../templates/manifest.tsv) that holds for this size and these conditions, and no other:
    - Hooks: fill the formatter branch of each language the project uses and delete the others; fill reviewers, checks and main branch in the gate.
    - Reviewers: fill each one's context with the docs this project really has; delete the lines that name a doc or command it does not have.
-   - Skills (M and L): `new-feature`, `verify`, `review-change`, `pr-review` and the user-only `close-stage`.
+   - Skills (M and L): `new-feature`, `verify`, `review-change`, the user-only `close-stage`, and `pr-review` when changes land through pull requests.
 5. With a design critic chosen in phase 0: ask before installing it (project scope, pinned version), record it, and fill its name in the workflow of `AGENTS.md`.
 6. Size L: a nested agent file (3-6 bullets) in each app folder.
 7. With the gate installed, run its test ([06](06-agent-harness.md#stop-the-review-gate)) on a throwaway change, then revert it.
@@ -322,7 +322,7 @@ Rules for retrofit:
 | Adding every reviewer lens to a 200-line script | Use the sizing table |
 | Decisions agreed in chat but never written | Phase 2 produces a file |
 | Empty template sections left in place | Delete sections that do not apply |
-| Publishing without asking | Phase 8 step 9 is a gate |
+| Publishing without asking | Phase 8 step 9 waits for a yes |
 | Committing `.claude/settings.local.json` | Gitignore it in Phase 4 |
 | Architecture doc copied from another project unchanged | Adapt it: real folder names, real enforcement |
 | No trivial test per layer | The first real test then fails for setup reasons, not code reasons |

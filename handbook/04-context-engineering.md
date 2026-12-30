@@ -36,12 +36,14 @@ Done well, the payoff is large. magista-rpg cut its always-loaded context from *
 ## The context ladder
 
 ```
-Rung 0  AGENTS.md / CLAUDE.md         rules + pointers          <= 60 lines    always loaded
-Rung 1  ARCH.md, RULES.md, DESIGN.md  the always-loaded core    <= ~30 KB     always loaded (via @import)
-Rung 2  MODULES.md / concept index    what exists, where        1 line/area   in the router or the core
-Rung 3  concept docs / SUMMARY.md     one area in depth         <= 40-150 ln  loaded on demand
-Rung 4  code                          truth                                   read last
+Rung 0  AGENTS.md / CLAUDE.md         rules + pointers          always loaded
+Rung 1  ARCH.md, RULES.md             the always-loaded core    always loaded (via @import); DESIGN.md too, with a UI
+Rung 2  concept index, module index   what exists, where        1 line per area: concepts in the router, modules in ARCH
+Rung 3  concept docs / SUMMARY.md     one area in depth         loaded on demand
+Rung 4  code                          truth                     read last
 ```
+
+Sizes of every rung: the [context budget](#context-budget).
 
 Rule for agents, written in the router: **read the docs for an area before its code.** frog-devland: "Context: read `ARCHITECTURE.md`, `MODULES.md` and the crate's `SUMMARY.md` before the code."
 
@@ -51,7 +53,7 @@ The root file points; it does not explain. Typical sections, in order:
 
 | Section | Content | Size |
 |---|---|---|
-| Pitch and status | What it is, current milestone, pointer to the roadmap | 2 lines |
+| Pitch and status | What it is, current stage, pointer to the roadmap | 2 lines |
 | Where things are | Table: topic, then doc | 1 line per doc |
 | Layout | One line per top-level folder | 5-10 lines |
 | Commands | All through one entry point, joined with `·` | 3-8 lines |
@@ -68,7 +70,7 @@ Example "Where things are" table:
 | Architecture and layers | `docs/ARCH.md` |
 | Routes and minimum roles | `docs/API.md` |
 | Decisions (why things are this way) | `docs/DECISIONS.md` |
-| Milestones | `docs/ROADMAP.md` |
+| Stages and history | `docs/ROADMAP.md` |
 | Security controls and change checklist | `docs/SECURITY.md` |
 
 Read the document for a topic before changing anything in it.
@@ -84,16 +86,19 @@ Split docs into two tiers:
 
 | Tier | What qualifies | How it loads |
 |---|---|---|
-| Always-loaded core | Rules that apply to every change: architecture, code rules, design system (if UI) | `@docs/ARCH.md` in CLAUDE.md |
+| Always-loaded core | Rules that apply to every change: ARCH and RULES, plus DESIGN with a UI | `@docs/ARCH.md` in CLAUDE.md |
 | On demand, by trigger | Docs needed only when touching an area | A trigger line in the router |
 | On demand, by path | Feature docs tied to code folders | `paths:` frontmatter (next section) |
 
-Trigger lines, from a public-transparency portal:
+`docs/DOMAIN.md` is not in the core: it is read on demand, like every other doc.
+
+Trigger lines, adapted from a public-transparency portal (whose older setup also imported DOMAIN):
 
 ```markdown
-Always loaded: @docs/ARCH.md @docs/RULES.md @docs/DOMAIN.md @docs/DESIGN.md
+Always loaded: @docs/ARCH.md @docs/RULES.md @docs/DESIGN.md
 
 Read on demand:
+- `docs/DOMAIN.md` when touching scope, roles or a domain rule.
 - `docs/SECURITY.md` when touching session, permissions, routes, actions or exports.
 - `docs/DEPLOY.md` when touching Docker, environment variables or cache.
 - `docs/ROADMAP.md` when starting or closing a stage.
@@ -112,7 +117,7 @@ Claude Code loads `.claude/rules/*.md` files whose `paths:` frontmatter matches 
 ```markdown
 ---
 paths:
-  - "apps/api/src/core/controllers/character/**"
+  - "apps/api/src/core/services/character/**"
   - "apps/web/src/modules/sheet/**"
   - "packages/shared/src/sheet/**"
   - "e2e/tests/sheet-*.spec.ts"
@@ -120,7 +125,7 @@ paths:
 
 # Sheet
 
-Concept: character sheet with autosave and conflict handling. Code: `modules/sheet`, `controllers/character`.
+Concept: character sheet with autosave and conflict handling. Code: `modules/sheet`, `services/character`.
 
 ## Rules
 - ...
@@ -139,7 +144,7 @@ mkdir -p .claude/rules
 ln -s ../../docs/concepts/SHEET.md .claude/rules/sheet.md
 ```
 
-**Step 3. Add one line to the concept index** in the router or ARCH.md (see below).
+**Step 3. Add one line to the concept index** in the root agent file (see below).
 
 **Step 4. Keep it current.** The rule from magista-rpg, in its CLAUDE.md:
 
@@ -148,16 +153,19 @@ ln -s ../../docs/concepts/SHEET.md .claude/rules/sheet.md
 Notes:
 
 - A doc that should load only when explicitly needed (a large catalog) gets **no** `paths:` and a line like "Read only when creating or adjusting the effect in question."
-- On Windows checkouts, symlinks need `core.symlinks=true` (or Developer Mode). If symlinks are not an option, copy the file and add a CI check that the copies match.
+- A rule loads when the agent reads, writes or edits a matching file **with its file tools**. A shell edit (`sed`) or a search over the folder does not load it.
+- Invalid YAML in the frontmatter makes the rule load **always**: check it after every edit of `paths:`.
+- A symlink whose target is outside the working directory needs an approval before it loads.
+- On Windows, symlinks need **both** `core.symlinks=true` and Developer Mode; otherwise git writes a text file holding the path. If symlinks are not an option, copy the file and add a CI check that the copies match.
 - Template: [templates/docs/concept.md](../templates/docs/concept.md).
 
 ## Concept index
 
-One line per concept, with keywords and code paths, so an agent can plan before opening code:
+One line per concept, in the root agent file, with keywords and code paths, so an agent can plan before opening code:
 
 ```markdown
 ## Concept index (read on demand)
-- `docs/concepts/SHEET.md`: sheet, autosave, conflicts (`modules/{sheet,profile}`, `controllers/character`)
+- `docs/concepts/SHEET.md`: sheet, autosave, conflicts (`modules/{sheet,profile}`, `services/character`)
 - `docs/concepts/ARENA.md`: battle map, tokens, fog (`modules/arena`, `realtime/arena`)
 - `docs/concepts/LIBRARY.md`: folders, drag and drop, sharing (`modules/library`)
 ```
@@ -183,10 +191,10 @@ Template: [templates/docs/module-SUMMARY.md](../templates/docs/module-SUMMARY.md
 
 ## Nested agent files
 
-In a monorepo, each app folder has its own short `CLAUDE.md`. Claude Code loads it when working in that folder.
+In a monorepo, each app folder has its own short `AGENTS.md`, and beside it a one-line `CLAUDE.md` that contains `@AGENTS.md`. Tools that read `AGENTS.md` follow the nearest one; Claude Code loads the `CLAUDE.md` when working in that folder.
 
 ```markdown
-- Project-wide rules are in the root `CLAUDE.md`. This app is UI only: no business rules.
+- Project-wide rules are in the root `AGENTS.md`. This app is UI only: no business rules.
 - Pages live in `src/pages/`; use `AppLink` for navigation.
 - Never edit `src/lib/api/generated.ts` (run `./scripts/dev.sh gen-api`).
 ```
@@ -197,8 +205,8 @@ In a monorepo, each app folder has its own short `CLAUDE.md`. Claude Code loads 
 
 | Place | `@import` allowed? | Why |
 |---|---|---|
-| Root `CLAUDE.md` | Yes, for `AGENTS.md` and the core (3-4 files) | These are meant to load every session |
-| Nested `CLAUDE.md` | Sparingly (e.g. a framework-generated `AGENTS.md`) | Loads only in that folder |
+| Root `CLAUDE.md` | Yes, for `AGENTS.md` and the core | These are meant to load every session |
+| Nested `CLAUDE.md` | Yes, for the `AGENTS.md` beside it; nothing else | Loads only in that folder |
 | Concept docs, `.claude/rules/*` | **Never** | An import pulls the target into every session that loads the doc and breaks on-demand loading |
 | Agent and skill files | No; tell them which file to read | They should read what their task needs |
 
@@ -252,7 +260,7 @@ frog-devland's root rule: "Short docs, in bullets or tables; doc comments in 1-3
 Subagents start with **none** of the conversation's context. Every launch prompt must include:
 
 - The goal of the change, in one or two lines.
-- The changed files (`git diff main --stat`) and the flows or roles involved.
+- The changed files (`git diff <main>...HEAD --stat`, plus what is not committed and new files) and the flows or roles involved.
 - Which docs to read (only the concepts the diff touches).
 - What deserves attention.
 
@@ -260,7 +268,9 @@ From a reviewer template: "The core usually already comes in your context; read 
 
 ## Context budget
 
-**This table is the single source for size caps.** Other chapters and templates link here.
+**This table is the single source for size caps.** Other chapters and templates link here. The always-loaded figure counts the router plus everything it imports.
+
+Claude Code's own documentation targets about 200 lines per `CLAUDE.md`, imports included. The caps below allow more than that in total, so treat each cap as a ceiling, not a goal.
 
 | Item | Budget | Enforced by |
 |---|---|---|
@@ -319,7 +329,7 @@ Origin: vee. The same architecture later shipped in a public-transparency portal
 ## Checklist
 
 - [ ] Router file is 60 lines or less and has a "Where things are" table.
-- [ ] Core imports are 3-4 files and about 30 KB or less in total.
+- [ ] The core is ARCH and RULES (plus DESIGN with a UI), and the router plus its imports stay within the budget.
 - [ ] Every other doc loads by trigger or by `paths:`.
 - [ ] No `@import` inside concept docs or `.claude/rules/`.
 - [ ] Concept index lists each area with keywords and code paths.

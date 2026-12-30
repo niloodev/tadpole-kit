@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Runs every automated check and a consistency pass over the diff, then reports pass or fail per step without fixing anything. Use after implementing a change and before review, or when asked "is it green?", "run the checks", "verify". Do not use to review design or correctness: that is review-change.
+description: Runs every automated check and a consistency pass over the diff, then reports pass or fail per step without fixing anything. Use after implementing a change and before review, or when asked "is it green?", "run the checks", "verify". Do not use to review design or correctness (that is review-change).
 ---
 <!-- TEMPLATE: project skill. Target: .claude/skills/verify/SKILL.md. Fill the commands; delete this comment. See handbook/08-skills.md. -->
 # Verify

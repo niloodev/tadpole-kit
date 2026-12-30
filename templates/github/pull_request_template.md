@@ -16,7 +16,7 @@
 - [ ] Lint, typecheck, tests and build green
 - [ ] E2E run (if a user flow changed)
 - [ ] (UI) Design critique run before validation (if the project uses a design critic)
-- [ ] User validated the result (UI changes)
+- [ ] User validated the observable behavior (browser, device, CLI or API)
 - [ ] Reviewers run; verdicts below
 - [ ] Docs updated in this PR (concept doc, API, DECISIONS, CHANGELOG, ROADMAP)
 - [ ] Pre-PR pass (`pr-review`) on the whole branch against the base; findings fixed or listed below
