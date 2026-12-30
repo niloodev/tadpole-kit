@@ -18,6 +18,7 @@ concurrency:
 permissions:
   contents: read
 
+# With an operating-system matrix, keep lint and format check on one system and run tests and build on all.
 jobs:
   checks:
     runs-on: ubuntu-latest

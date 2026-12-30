@@ -87,7 +87,7 @@ When the target already has code, follow the playbook's retrofit section: invent
 
 The final report, in the language of agent replies:
 
-- Size, the conditions that hold, and what was created (tree, abridged).
+- Size, the conditions that hold, and what was created (tree, abridged). In retrofit, the gap table first.
 - Check results: `Step | Result (pass, fail, not run) | Note`.
 - Decisions recorded, with the unconfirmed defaults listed apart; the out-of-scope list; the stages or the Next list.
 - **Needs you**: every default to confirm, and what waits for a yes (remote, push, license, visual validation).

@@ -132,7 +132,7 @@ NEVER_ITEM	local	claude/skills/_skill-template/SKILL.md
 NEW	local	docs/adr.md
 NEW_DECISION	local	docs/DECISIONS.md
 NEXT_SKILL	local	claude/skills/_skill-template/SKILL.md
-NEXT_STEP	decision	One line per stage drafted in phase 1, for a project without a roadmap
+NEXT_STEP	decision	One line per next stage, with what makes it done; in a retrofit, the audit findings come first
 NNNN	local	docs/adr.md
 NODE_ID	local	docs/DESIGN.md, docs/concept.md
 NONE_OR_LIST	local	docs/module-SUMMARY.md

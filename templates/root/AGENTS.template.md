@@ -61,7 +61,7 @@ After each change, run the `quality-reviewer` agent on the diff. Fix confirmed f
 
 ## Workflow per stage
 (M+)
-1. Implement the stage scope with the `new-feature` skill, checks green.
+1. Implement the stage scope with the `new-feature` skill, checks green. A change outside a stage ends in `review-change` instead of steps 3 and 4.
 2. (if a design critic) `/{{DESIGN_CRITIC}} critique` and `audit` on the changed screens; fix clear findings, list the rest. `docs/DESIGN.md` wins.
 3. Stop and ask the user to validate it (browser, device, CLI or API). Do not run reviewers before the ok.
 4. With the ok, ask the user to run `/close-stage N` (only the user can start it): checks, reviewers in parallel, fixes, roadmap, decisions and changelog updated, approval, commit on the stage branch.

@@ -21,7 +21,7 @@ stamp_clean() { # sealed, valid, and no listed file edited or missing since it w
   out="$(bash "$KIT_ROOT/tools/stamp.sh" check . 2>&1)" || return 1
   ! printf '%s\n' "$out" | grep -qE '^(edited|missing) '
 }
-no_blanket_allow() { # settings must list verbs, never a whole entry point
+no_blanket_allow() { # settings must list verbs, never a whole entry point with free arguments
   [ -f .claude/settings.json ] || return 1
-  ! grep -qE 'Bash\((\./scripts/[A-Za-z0-9_.-]+|make|just|npm run|pnpm|cargo)(:\*| \*)?\)' .claude/settings.json
+  ! grep -qE 'Bash\((\./scripts/[A-Za-z0-9_.-]+|make|just|npm run|pnpm|cargo)(:\*| \*)\)' .claude/settings.json
 }

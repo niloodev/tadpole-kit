@@ -14,7 +14,6 @@ The core docs (`AGENTS.md`, `docs/ARCH.md`, `docs/RULES.md`) usually already com
 ## Reference scale
 
 Judge every finding against the realistic worst case: {{REFERENCE_SCALE}}
-(e.g. "150 records in nested folders, 150 items on one screen, 10 users connected, assets up to 16384 px" "idle under 200 MB RAM and ~0% CPU" or "a 2 GB input file, start in under 50 ms").
 Budgets: {{BUDGETS}} (see `docs/ARCH.md` or the ADR that set them).
 
 ## Scope

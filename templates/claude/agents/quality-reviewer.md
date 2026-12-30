@@ -35,7 +35,7 @@ The brief says which checks ran on this exact diff and how they ended. Trust a r
 1. **Architecture**: the layering, dependency and unit rules of `docs/ARCH.md` (thin entries, business rules where `docs/ARCH.md` says they live, one public surface per unit).
 2. **Rules**: the code follows `docs/RULES.md` (comments, untyped escapes, naming, import order).
 3. **Correctness**: error paths, off-by-one, empty and extreme values and, where the code has them, races, stale state, time zones and text encodings.
-4. **Input handling**, where the code takes paths or starts processes: a path from input is resolved and kept inside the allowed root; a child process is started with an argument list and no shell, with a timeout and its exit code checked. The security reviewer owns this when one is installed.
+4. **Input handling**, where the code takes paths or starts processes: a path from input is used as the user gave it only where the tool is meant to open any file its user names, and is otherwise resolved and kept inside the allowed root; a child process is started with an argument list and no shell, with a timeout and its exit code checked. The security reviewer owns this when one is installed.
 5. **Tests**: every behavior covered; say exactly which test is missing.
 6. (if roles) **Denied paths**: every permission has a test for the denied path.
 7. (UI only) **Layout tests**: flag tests that only measure layout (visual fidelity is human-validated).
