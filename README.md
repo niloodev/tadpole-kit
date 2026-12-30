@@ -79,7 +79,7 @@ templates/
 checklists/               one-page checklists
 docs/                     this repo's own roadmap, decision log, ADRs and audit
 .claude/                  this repo's own docs reviewer
-tools/                    scripts the skills run in a project: verify.sh, make-settings.sh, stamp.sh
+tools/                    scripts the skills run in a project: verify.sh, make-settings.sh, stamp.sh, upgrade-plan.sh
 evals/ tests/             trigger cases, full bootstrap cases, and tests of the tools
 scripts/                  checks run in CI, sync-skills.sh (builds the skills), release.sh (prepares a release)
 ```

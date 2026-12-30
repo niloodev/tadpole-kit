@@ -3,6 +3,7 @@
 #   1. relative Markdown links resolve (templates/ is skipped: its links are relative to the target project;
 #      skills/ and build/ are skipped: they are built copies of folders checked at the root)
 #   1c. YAML frontmatter (real and in examples) has no plain value containing a colon and a space
+#   1d. links in the kit stay inside the kit; every kit/ path a skill names exists
 #   2. no em dash character anywhere (eval result folders are skipped: they are run output, not committed)
 #   3. no private terms leak (optional: terms come from $PRIVATE_TERMS or a gitignored .private-terms file, one per line)
 set -uo pipefail
@@ -56,6 +57,44 @@ for f in files:
         if tgt in heads and a not in heads[tgt]:
             print(f"BROKEN ANCHOR  {f} -> {t}")
             bad = 1
+sys.exit(bad)
+PY
+fi
+
+# 1d. The kit is shipped without the rest of the repository: a link in handbook/, checklists/ or tools/
+#     must not leave those folders and templates/, and every `kit/...` path a skill names must exist
+#     (with its #section) at the repository root, which is what the build copies into kit/.
+if command -v python3 >/dev/null 2>&1; then
+  python3 -I - <<'PY' || fail=1
+import glob, os, re, sys
+bad = 0
+KIT = ('handbook', 'templates', 'checklists', 'tools')
+def slug(h):
+    return re.sub(r'[^\w\- ]', '', h.strip().lower()).replace(' ', '-')
+def nofence(t):
+    return re.sub(r'^\s*```.*?^\s*```', '', t, flags=re.S | re.M)
+for f in [x for part in ('handbook', 'checklists', 'tools') for x in glob.glob(part + '/**/*.md', recursive=True)]:
+    text = re.sub(r'`[^`\n]*`', '', nofence(open(f, encoding='utf-8').read()))
+    for t in re.findall(r'\]\(([^)\s]+)\)', text):
+        if t.startswith(('http', 'mailto', '#')) or '{{' in t:
+            continue
+        tgt = os.path.normpath(os.path.join(os.path.dirname(f), t.split('#')[0]))
+        if tgt.split(os.sep)[0] not in KIT:
+            print(f"LINK LEAVES THE KIT  {f} -> {t}")
+            bad = 1
+for f in glob.glob('src/skills/*/SKILL.md'):
+    for t in sorted(set(re.findall(r'`(kit/[^`\s]+)`', open(f, encoding='utf-8').read()))):
+        path, _, anchor = t[4:].partition('#')
+        if path in ('...', ''):
+            continue
+        if not os.path.exists(path):
+            print(f"MISSING KIT PATH  {f} -> {t}")
+            bad = 1
+        elif anchor:
+            heads = {slug(h) for h in re.findall(r'^#+\s+(.*)$', nofence(open(path, encoding='utf-8').read()), flags=re.M)}
+            if anchor not in heads:
+                print(f"MISSING KIT SECTION  {f} -> {t}")
+                bad = 1
 sys.exit(bad)
 PY
 fi

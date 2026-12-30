@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests tools/make-settings.sh, tools/stamp.sh and scripts/check-manifest.sh.
+# Tests tools/make-settings.sh, tools/stamp.sh, tools/upgrade-plan.sh and scripts/check-manifest.sh.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
@@ -119,6 +119,49 @@ if [ "$(id -u)" != "0" ]; then
 fi
 project; sed -i.bak '/^size /d' "$P/.tadpole-kit.stamp"; tn "missing size is rejected" bash "$ST" seal "$P"
 rm -rf "$P"; mkdir -p "$P"; tn "no stamp is an error" bash "$ST" check "$P"
+
+# A kit of its own, so a template can change between the bootstrap and the upgrade.
+UP="$ROOT/tools/upgrade-plan.sh"
+KIT="$WORK/kit"; mkdir -p "$KIT/tools"; cp -R "$ROOT/templates" "$KIT/templates"; cp "$ROOT/tools/"*.sh "$KIT/tools/"
+mkdir -p "$KIT/.claude-plugin"; printf '{ "version": "9.9.9" }\n' > "$KIT/.claude-plugin/plugin.json"
+upproject() {
+  rm -rf "$P"; mkdir -p "$P/docs" "$P/.claude/agents"
+  printf '# Demo\n' > "$P/AGENTS.md"; printf '# Rules\n' > "$P/docs/RULES.md"; printf '# Arch\n' > "$P/docs/ARCH.md"; printf '# Q\n' > "$P/.claude/agents/quality-reviewer.md"
+  printf 'schema 1\nsize S\nwhen github\nfile root/AGENTS.template.md - AGENTS.md\nfile docs/RULES.md - docs/RULES.md\nfile docs/ARCH.md - docs/ARCH.md\nfile claude/agents/quality-reviewer.md - .claude/agents/quality-reviewer.md\nfile docs/OLD.md - docs/OLD.md\n' > "$P/.tadpole-kit.stamp"
+  printf '# Old\n' > "$P/docs/OLD.md"; printf '# old template\n' > "$KIT/templates/docs/OLD.md"
+  bash "$KIT/tools/stamp.sh" seal "$P" >/dev/null
+  rm "$KIT/templates/docs/OLD.md"
+}
+upproject
+t "seal records the template each file came from" test "$(grep -c '^base [0-9a-f]\{40\} ' "$P/.tadpole-kit.stamp")" = "5"
+t "check accepts base lines" bash "$KIT/tools/stamp.sh" check "$P"
+plan="$(bash "$KIT/tools/upgrade-plan.sh" "$P")"
+t "nothing changed: every file is kept" sh -c "printf '%s' \"\$1\" | grep -q '^keep     AGENTS.md '" _ "$plan"
+t "a template this kit dropped is retired" sh -c "printf '%s' \"\$1\" | grep -q '^retired  docs/OLD.md '" _ "$plan"
+t "a manifest row the project lacks is added" sh -c "printf '%s' \"\$1\" | grep -q '^add      .github/workflows/ci.yml '" _ "$plan"
+t "an optional row is offered" sh -c "printf '%s' \"\$1\" | grep -q '^offer    docs/ROADMAP.md '" _ "$plan"
+tn "a row of another size is not added" sh -c "printf '%s' \"\$1\" | grep -q 'new-feature'" _ "$plan"
+tn "a row whose condition does not hold is not added" sh -c "printf '%s' \"\$1\" | grep -q 'docs/DESIGN.md'" _ "$plan"
+echo "changed" >> "$KIT/templates/docs/RULES.md"; echo "changed" >> "$KIT/templates/docs/ARCH.md"; echo "mine" >> "$P/docs/ARCH.md"; rm "$P/.claude/agents/quality-reviewer.md"
+plan="$(bash "$KIT/tools/upgrade-plan.sh" "$P")"
+t "a changed template refreshes an untouched file" sh -c "printf '%s' \"\$1\" | grep -q '^refresh  docs/RULES.md '" _ "$plan"
+t "a changed template and an edited file is a merge" sh -c "printf '%s' \"\$1\" | grep -q '^merge    docs/ARCH.md '" _ "$plan"
+t "an edited file whose template did not change is kept" sh -c "echo mine >> '$P/AGENTS.md'; bash '$KIT/tools/upgrade-plan.sh' '$P' | grep -q '^keep     AGENTS.md '"
+t "a file the project deleted is reported, not added back" sh -c "printf '%s' \"\$1\" | grep -q '^deleted  .claude/agents/quality-reviewer.md '" _ "$plan"
+t "the plan ends in a summary" sh -c "printf '%s' \"\$1\" | tail -1 | grep -q '^plan: 1 refresh, 1 merge'" _ "$plan"
+# the upgrade rewrote RULES.md and left the edited ARCH.md alone
+printf '# Rules v2\n' > "$P/docs/RULES.md"
+sed -i.bak -e 's|^file docs/RULES.md [0-9a-f]* |file docs/RULES.md - |' -e '/docs\/OLD.md$/d' -e '/quality-reviewer.md$/d' "$P/.tadpole-kit.stamp"; rm -f "$P/.tadpole-kit.stamp.bak"
+t "update hashes the lines marked with a dash" bash "$KIT/tools/stamp.sh" update "$P"
+t "update writes the kit version" grep -qx 'kit 9.9.9' "$P/.tadpole-kit.stamp"
+plan="$(bash "$KIT/tools/upgrade-plan.sh" "$P")"
+t "after update the rewritten file is kept" sh -c "printf '%s' \"\$1\" | grep -q '^keep     docs/RULES.md '" _ "$plan"
+t "after update the file the user kept is still a merge" sh -c "printf '%s' \"\$1\" | grep -q '^merge    docs/ARCH.md '" _ "$plan"
+t "update leaves one base line per file" test "$(grep -c '^base ' "$P/.tadpole-kit.stamp")" = "3"
+old="$WORK/old"; rm -rf "$old"; mkdir -p "$old"; printf '# A\n' > "$old/AGENTS.md"; printf 'schema 1\nkit 0.1.0\ndate 2026-01-01\nsize S\nfile root/AGENTS.template.md %s AGENTS.md\n' "$(git hash-object "$old/AGENTS.md")" > "$old/.tadpole-kit.stamp"
+t "a stamp without base lines plans a refresh" sh -c "bash '$KIT/tools/upgrade-plan.sh' '$old' | grep -q '^refresh  AGENTS.md '"
+rm -rf "$old/.tadpole-kit.stamp"; tn "no stamp: the plan refuses and names retrofit" bash "$KIT/tools/upgrade-plan.sh" "$old"
+t "and says so" sh -c "bash '$KIT/tools/upgrade-plan.sh' '$old' | grep -q retrofit"
 
 A="$WORK/attr"; mkdir -p "$A"; ( cd "$A" && git init -q . ) >/dev/null 2>&1; grep -v 'TEMPLATE:' "$ROOT/templates/root/.gitattributes" > "$A/.gitattributes"
 attr() { ( cd "$A" && git check-attr "$1" -- "$2" ) | sed 's/.*: //'; }

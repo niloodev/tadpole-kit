@@ -94,4 +94,4 @@ The final report, in the language of agent replies:
 
 ## Next
 
-The project's own root agent file takes over. At M and L the first change runs `new-feature`, which ends in `/close-stage` for work inside a roadmap stage and in `review-change` otherwise; at S, the Verify section and review rule of `AGENTS.md`. A project that already has `.tadpole-kit.stamp` is not bootstrapped again: that is an upgrade.
+The project's own root agent file takes over. At M and L the first change runs `new-feature`, which ends in `/close-stage` for work inside a roadmap stage and in `review-change` otherwise; at S, the Verify section and review rule of `AGENTS.md`. A project that already has `.tadpole-kit.stamp` is not bootstrapped again: that is an upgrade. Later questions about one practice, or one more reviewer or skill, go to the `tadpole-handbook` skill.

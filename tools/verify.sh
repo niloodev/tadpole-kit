@@ -232,7 +232,7 @@ if [ -f .tadpole-kit.stamp ]; then
   if [ "$src" -eq 0 ]; then
     changed="$(printf '%s\n' "$sout" | grep -cE '^(edited|missing) ')"
     if [ "$changed" -gt 0 ]; then
-      row "Stamp" "WARN" "$changed listed file(s) changed since sealing: seal again if this is still the bootstrap"
+      row "Stamp" "WARN" "$changed listed file(s) differ from the stamp: seal again if this is still the bootstrap; expected once the project edits its files"
     else
       row "Stamp" "PASS" "sealed, $(grep -c '^file ' .tadpole-kit.stamp) file(s), kit $(sed -n 's/^kit //p' .tadpole-kit.stamp | tr -d '\r')"
     fi

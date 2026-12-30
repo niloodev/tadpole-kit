@@ -3,6 +3,7 @@
 #   SKILL.md   from src/skills/<name>/SKILL.md
 #   kit/       a copy of handbook/, templates/, checklists/ and tools/
 #   LICENSE    a copy of the root LICENSE
+#   CHANGELOG.md  a copy of the root changelog, once a release wrote one: an upgrade reads it
 #   VERSION    the version in .claude-plugin/plugin.json
 # Modes:
 #   --dev       build into build/plugin/ (gitignored), with the manifests and evals beside it, for tests
@@ -28,6 +29,7 @@ build() { # out-dir version-string
     cp "$src/SKILL.md" "$1/$name/SKILL.md"
     for part in $PARTS; do cp -R "$part" "$1/$name/kit/$part"; done
     cp LICENSE "$1/$name/LICENSE"
+    if [ -f CHANGELOG.md ]; then cp CHANGELOG.md "$1/$name/CHANGELOG.md"; fi
     printf '%s\n' "$2" > "$1/$name/VERSION"
     echo "built  $1/$name"
   done

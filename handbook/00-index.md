@@ -57,13 +57,13 @@ To point an agent at this repo, say something like: "Read `AGENTS.md` in this re
 ### Agent, bootstrapping a project
 
 1. `AGENTS.md` at the repo root (the router).
-2. [02. Bootstrap playbook](02-bootstrap-playbook.md), or the executable version in `../src/skills/bootstrap-project/SKILL.md`.
+2. [02. Bootstrap playbook](02-bootstrap-playbook.md), or the `bootstrap-project` skill, which executes it.
 3. For each phase, read only the sections its **Read** line names.
 4. Copy templates, fill the placeholders, and run the [bootstrap checklist](../checklists/bootstrap.md).
 
 ### Agent, working in a project that is already bootstrapped
 
-The project's own root agent file takes over. Come back here only for a specific question, such as how to add a reviewer lens ([07](07-review-agents.md)) or how to write a skill ([08](08-skills.md)).
+The project's own root agent file takes over. Come back here only for a specific question, such as how to add a reviewer lens ([07](07-review-agents.md)) or how to write a skill ([08](08-skills.md)). With the kit installed, the `tadpole-handbook` skill finds the section for you.
 
 ## Phase matrix
 
@@ -86,7 +86,7 @@ What to read in each phase is written once, on the **Read** line of that phase i
 ```
 AGENTS.md                   router for agents pointed at this repo
 .claude-plugin/             plugin and marketplace manifests
-src/skills/                 the skills' own instructions (the playbook as an executable skill)
+src/skills/                 the skills' own instructions: bootstrap-project, tadpole-handbook, upgrade-project
 skills/                     the released, installable skills: built by the release script, never edited
 handbook/                   this material
 templates/
@@ -96,7 +96,7 @@ templates/
   claude/                   hooks/, agents/, skills/
   github/                   workflows/, pull_request_template.md, ISSUE_TEMPLATE/
 checklists/                 bootstrap, definition-of-done, stage-close, new-module, security-change
-tools/                      verify.sh, make-settings.sh, stamp.sh: run by the skills in the target project
+tools/                      verify.sh, make-settings.sh, stamp.sh, upgrade-plan.sh: run by the skills in the target project
 docs/                       this repo's own roadmap, decision log, ADRs and audit
 ```
 
@@ -136,4 +136,3 @@ docs/                       this repo's own roadmap, decision log, ADRs and audi
 - [01. Principles](01-principles.md)
 - [02. Bootstrap playbook](02-bootstrap-playbook.md)
 - [Bootstrap checklist](../checklists/bootstrap.md)
-- [Bootstrap skill](../src/skills/bootstrap-project/SKILL.md)
