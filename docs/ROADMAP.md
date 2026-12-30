@@ -38,6 +38,9 @@ Inserted stages use decimals.
 - Run the open installer on Windows (no Node on the Windows side of the build machine).
 - First live run of every GitHub workflow happens on the first push.
 - With the open installer, against the real remote: `npx skills update` after a release, and a pinned install (`#vX.Y.Z`). Neither can be rehearsed from a local folder.
+- Look at the symbol (`assets/banner.svg`, `.claude-plugin/icon.png`, `assets/social-preview.png`) and say whether it stays. The plugin directory takes the icon only once.
+- Upload `assets/social-preview.png` in the repository settings on GitHub (Social preview): no file in the repository sets it.
+- The release itself: push `main`, wait for the checks, run `bash scripts/release.sh --as 1.0.0`, read the diff, commit and push. CI tags `v1.0.0` and publishes. The script refuses to run while `main` and `origin/main` differ, so it was rehearsed in a scratch clone and not run here.
 - Start `bash tests/build/run.sh` yourself: clean headless bootstraps, which the unattended run was not allowed to start (decision #24).
 
 ## History

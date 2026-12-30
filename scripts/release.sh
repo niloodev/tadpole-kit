@@ -7,7 +7,8 @@
 #   1. refuses to run with uncommitted changes, off the main branch, behind or ahead of origin, or when
 #      the current version was never published (its tag is missing: CI creates tags, so it fetches them)
 #   2. runs the free checks (docs, manifest, tool tests)
-#   3. bumps the version in .claude-plugin/plugin.json and writes CHANGELOG.md; stops if no feat or fix
+#   3. bumps the version in .claude-plugin/plugin.json, writes CHANGELOG.md and the count line of README.md;
+#      stops if no feat or fix
 #      commit happened since the last release
 #   4. rebuilds skills/ from the sources (scripts/sync-skills.sh --release)
 #   5. checks the result again and validates the plugin (if the claude CLI is installed)
@@ -60,6 +61,7 @@ fi
 echo "== checks"
 bash scripts/check-docs.sh || exit 1
 bash scripts/check-manifest.sh || exit 1
+bash scripts/count.sh --check || exit 1
 for t in tests/*.test.sh; do bash "$t" >/dev/null || { echo "release: $t failed"; exit 1; }; done
 echo "checks: OK"
 
@@ -87,12 +89,15 @@ items="$(awk -v v="$version" '
   END { print n + 0 }' CHANGELOG.md)"
 [ "$items" -gt 0 ] || undo "no feat or fix commit since v$current, so there is nothing to release"
 
+bash scripts/count.sh --write || undo "the count line of README.md could not be written"
+
 echo "== skills"
 bash scripts/sync-skills.sh --release || undo "building skills/ failed"
 bash scripts/sync-skills.sh --check || undo "skills/ does not match the sources"
 
 echo "== the result"
 bash scripts/check-docs.sh || undo "the docs check fails on the release (a commit title put something in CHANGELOG.md that the check rejects)"
+bash scripts/count.sh --check || undo "the count line of README.md is not the counted one"
 if command -v claude >/dev/null 2>&1; then
   claude plugin validate . --strict >/dev/null 2>&1 || undo "plugin validation failed (claude plugin validate . --strict)"
   echo "plugin: valid"

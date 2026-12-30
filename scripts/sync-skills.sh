@@ -40,6 +40,7 @@ case "$mode" in
     rm -rf build/plugin
     mkdir -p build/plugin/.claude-plugin
     cp .claude-plugin/plugin.json .claude-plugin/marketplace.json build/plugin/.claude-plugin/
+    if [ -f .claude-plugin/icon.png ]; then cp .claude-plugin/icon.png build/plugin/.claude-plugin/; fi
     build build/plugin/skills "$version+dev"
     if [ -d evals ]; then cp -R evals build/plugin/evals; rm -rf build/plugin/evals/results; fi
     ;;

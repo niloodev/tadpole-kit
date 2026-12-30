@@ -1,9 +1,12 @@
-<h1 align="center">🐸 tadpole-kit</h1>
+<p align="center">
+  <img src="./assets/banner.svg" alt="tadpole-kit: how I work with AI agents, written down" width="720">
+</p>
 
-<h4 align="center">Every project starts as a tadpole. A technology-agnostic handbook to bootstrap any project with AI coding agents: architecture, context-efficient docs, parallel review agents, skills, hooks and a development workflow, distilled from real projects. Point your agent at it and start building, with <a href="https://claude.com/claude-code" target="_blank">Claude Code</a> or any agent that reads <a href="https://agents.md/" target="_blank">AGENTS.md</a>.</h4>
+<h4 align="center">Every project starts as a tadpole. A technology-agnostic handbook to bootstrap any project with AI coding agents: architecture, context-efficient docs, parallel review agents, skills, hooks and a development workflow, distilled from real projects. Install it as three skills and start building, with <a href="https://claude.com/claude-code" target="_blank">Claude Code</a> or any agent that reads <a href="https://agents.md/" target="_blank">AGENTS.md</a>.</h4>
 
 <p align="center">
   <a href="#about">About</a> •
+  <a href="#install">Install</a> •
   <a href="#how-to-use">How to use</a> •
   <a href="#contents">Contents</a> •
   <a href="#principles">Principles</a> •
@@ -20,14 +23,39 @@
 - **Built on real projects.** Every practice records where it came from (for example [frog-devland](https://github.com/niloodev/frog-devland), [magista-rpg](https://github.com/niloodev/magista-rpg), [vee](https://github.com/niloodev/vee) and two private products). Chapter [14](./handbook/14-case-studies.md) shows how the practices evolved and which mistakes to avoid.
 - **Copy-ready.** [`templates/`](./templates) holds the actual files: `AGENTS.md`, `CLAUDE.md`, docs, reviewer subagents, skills, hooks, CI and release workflows, plus a manifest of which file each project size gets. Fill the `{{PLACEHOLDERS}}` and go.
 
+In numbers, counted by [`scripts/count.sh`](./scripts/count.sh) at each release:
+
+v0.0.0: 15 chapters, 43 template files (7 reviewers, 6 skills, 2 hooks, 2 workflows), 5 checklists, 4 tools and 3 installable skills.
+
+## Install
+
+In Claude Code:
+
+```
+/plugin marketplace add niloodev/tadpole-kit
+/plugin install tadpole-kit@niloodev
+```
+
+In other agents that load skill folders (Codex, Cursor and others):
+
+```
+npx skills add niloodev/tadpole-kit
+```
+
+Each skill carries the handbook, the templates and the tools with it: nothing is fetched at run time. The skills run with your permissions, so read [`SECURITY.md`](./SECURITY.md) first. To stay on one version, install a tag: `npx skills add niloodev/tadpole-kit#v1.0.0`.
+
 ## How to use
 
-- **Install as a Claude Code plugin:** `/plugin marketplace add niloodev/tadpole-kit`, then `/plugin install tadpole-kit@niloodev`.
-- **Install in other agents** (Codex, Cursor and others that load skill folders): `npx skills add niloodev/tadpole-kit`.
-- **Starting a new project:** open your agent in the new (empty) project folder and run `/tadpole-kit:bootstrap-project`, or just say "bootstrap this project".
-- **Retrofitting an existing project:** same, plus "retrofit mode". The skill audits what exists and proposes only what is missing.
+| You want to | Say | Skill |
+|---|---|---|
+| Start a new project | "bootstrap this project", in the empty folder | `bootstrap-project` |
+| Bring the practices to a project that exists | "retrofit this project with tadpole-kit" | `bootstrap-project`: it audits what exists and proposes only what is missing |
+| Know how the kit does one thing, or add one piece | "how does tadpole-kit say to write commits?", "add a reviewer the tadpole way" | `tadpole-handbook`: answers from the section that covers it and names the source |
+| Move a bootstrapped project to a newer kit | "upgrade this project to the new tadpole-kit" | `upgrade-project`: refreshes what you never edited, shows a diff for what you did |
+
+In Claude Code the skills are also commands: `/tadpole-kit:bootstrap-project`, `/tadpole-kit:tadpole-handbook`, `/tadpole-kit:upgrade-project`.
+
 - **Without installing:** clone this repository and tell your agent: "Bootstrap this project following `<path to the clone>`. Read its AGENTS.md first."
-- The skills run with your permissions: read [`SECURITY.md`](./SECURITY.md) first.
 - **Copied the skill by hand before?** Delete `~/.claude/skills/bootstrap-project` and install as above: the skill now carries the handbook and templates with it and no longer clones this repository at run time.
 - **Reading as a human:** start at [`handbook/00-index.md`](./handbook/00-index.md), then [01](./handbook/01-principles.md) and [02](./handbook/02-bootstrap-playbook.md); pick the rest by need.
 
@@ -82,6 +110,7 @@ docs/                     this repo's own roadmap, decision log, ADRs and audit
 tools/                    scripts the skills run in a project: verify.sh, make-settings.sh, stamp.sh, upgrade-plan.sh
 evals/ tests/             trigger cases, full bootstrap cases, and tests of the tools
 scripts/                  checks run in CI, sync-skills.sh (builds the skills), release.sh (prepares a release)
+assets/                   the symbol (symbol.txt) and the images scripts/make-assets.py draws from it
 ```
 
 ## Tools

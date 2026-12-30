@@ -31,6 +31,8 @@ jobs:
         run: find . -name '*.json' -not -path './.git/*' -print0 | xargs -0 -n1 jq empty
       - name: Manifest and placeholder map match the templates
         run: bash scripts/check-manifest.sh
+      - name: The numbers in the README are the counted ones
+        run: bash scripts/count.sh --check
       - name: Tools pass their tests
         run: bash tests/verify.test.sh && bash tests/tools.test.sh && bash tests/hooks.test.sh
       - name: Plugin and marketplace manifests are valid

@@ -1,7 +1,7 @@
 {
   "name": "tadpole-kit",
   "version": "0.0.0",
-  "description": "Bootstrap any project for AI coding agents, from interview to first commit: architecture, context-efficient docs, parallel review agents, skills, hooks, workflow and CI.",
+  "description": "How I work with AI coding agents, written down and installable: bootstrap or retrofit a project (architecture, context-efficient docs, parallel review agents, skills, hooks, CI), look up one practice, and upgrade a project when the kit changes.",
   "author": {
     "name": "Ezequiel Nilo (niloodev)",
     "url": "https://github.com/niloodev"
@@ -9,5 +9,5 @@
   "homepage": "https://github.com/niloodev/tadpole-kit",
   "repository": "https://github.com/niloodev/tadpole-kit",
   "license": "MIT",
-  "keywords": ["bootstrap", "handbook", "agents", "skills", "review", "architecture", "docs"]
+  "keywords": ["bootstrap", "retrofit", "upgrade", "handbook", "agents", "skills", "review", "architecture", "docs"]
 }

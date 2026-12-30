@@ -28,6 +28,8 @@ tadpole-kit is a handbook that also ships as installable skills. This page says 
 |---|---|---|
 | `bash scripts/check-docs.sh` | Links, anchors, no em dash, no private terms | Free |
 | `bash scripts/check-manifest.sh` | Every template is in the manifest, every placeholder in the map | Free |
+| `bash scripts/count.sh --check` | The numbers line of the README is the counted one (the release rewrites it) | Free |
+| `python3 scripts/make-assets.py` | Redraws the images after a change to `assets/symbol.txt`. Run it by hand; the images are committed | Free |
 | `bash tests/verify.test.sh`, `tests/tools.test.sh`, `tests/hooks.test.sh` | The tools and hook templates | Free |
 | `claude plugin eval build/plugin --ablation none --no-publish` | The skill loads for the right requests | Model calls |
 | `bash tests/build/run.sh` | Full bootstraps on throwaway folders | Model calls; you start it, not an agent |
