@@ -32,7 +32,7 @@ With roles, or with resources that belong to a user. A project with one user and
 | **Fail closed** | One global guard. Every entry must declare `public` or a minimum role, or it is denied | Forgetting a decorator becomes a 403, not a leak |
 | **Role and ownership come from the database** | Load the user per request; never trust a role claim in the token or the client | Revoked or demoted users lose access immediately |
 | **Checked on the server** | The guard at the entry may enforce the declared minimum role; ownership and permission that depends on state are checked in the service ([03](03-architecture.md#the-data-edge-entry-service-model)). The UI may hide buttons, but the server decides | "Permission checked only in the screen" is a named anti-pattern |
-| **Every entry is listed** | The table of `docs/API.md`, its only home ([format](05-documentation-system.md#api)). "Every new route goes in this table" | The security reviewer can diff the table against the code |
+| **Every entry is listed** | The table of `docs/API.md`, its only home ([format](05-documentation-system.md#api)), or the roles table of `docs/DOMAIN.md` when the project has no API doc. "Every new route goes in this table" | The security reviewer can diff the table against the code |
 | **Role hierarchy is explicit** | `STUDENT < PROFESSOR < ADMIN` (example) | Tests can check "role just below is denied" |
 | **Server actions are endpoints** | In frameworks with server functions, every exported function is a public endpoint and must check the session | Easy to forget because it looks like a local call |
 | **Interfaces share one service** | REST, MCP, CLI and sockets call the same service that enforces rules | No interface can bypass a rule |
@@ -88,7 +88,7 @@ With secrets or env vars. A project that reads neither keeps only the first rule
 
 ## 6. Containers and deploy
 
-With containers or a served product. For a static site only the HTTPS and Content Security Policy rows apply (the policy goes in a `<meta>` tag or the host's headers file).
+With containers or a served product. For a static site only the HTTPS and Content Security Policy rows apply. The policy goes in the host's headers file; on a static host without header control only a `<meta>` policy applies, and it cannot set `frame-ancestors` or a report address.
 
 | Rule | How |
 |---|---|
@@ -102,7 +102,7 @@ With containers or a served product. For a static site only the HTTPS and Conten
 
 ## 7. Supply chain
 
-With dependencies. A standard-library project keeps the CI toolchain row and records "no dependencies" as a control.
+With dependencies. A standard-library project keeps the CI toolchain row and records "no dependencies" as a control (the Dependencies row of the SECURITY doc).
 
 | Rule | How |
 |---|---|
@@ -116,7 +116,7 @@ With dependencies. A standard-library project keeps the CI toolchain row and rec
 
 ## 8. Native code and processes
 
-**Tools without a server** (command-line tool, script, library). Their input is untrusted even when the user is the only one running them: a file may come from someone else.
+**Tools without a server** (command-line tool, script, library). Their input is untrusted even when the user is the only one running them: a file may come from someone else. A local tool that is not `sensitive` has no security reviewer and no SECURITY doc: the quality reviewer (its "Input handling" item) and the project rules cover path and process handling.
 
 | Risk | Rule |
 |---|---|
@@ -192,20 +192,21 @@ Template: [`../templates/docs/SECURITY.md`](../templates/docs/SECURITY.md). Its 
 
 | Section | Content |
 |---|---|
-| Controls | Table: area, control, where in code. One row per control the project really has |
-| Known points (accepted) | Risks consciously accepted, with reason and date |
-| Policies | CSP reasoning, privacy approach, data sources, when the project has them |
+| Controls | `Area`, `Control`, `Where`. One row per control the project really has |
+| Known points (accepted) | `Point`, `Why accepted`, `Revisit when`. Risks consciously accepted |
 | Checklist for changes | The rows of [the change checklist](#12-the-change-checklist) that apply |
 
-Which controls a project has, by shape:
+Which control rows of the template a project keeps, by shape. The names are the `Area` cells of the template; a control it has no row for is added as a row of the project's own.
 
 | Project | Control rows | Read |
 |---|---|---|
-| Server web app with roles, database, HTTP API | Auth, authorization, input, session, secrets, containers, supply chain, privacy | Sections 1 to 7, 9, 10 |
-| Single-page app, no backend, static hosting | Input, HTML injection, Content Security Policy, supply chain, what is stored in the browser; with roles, the line "role checks in the browser are not a security boundary" | Sections 1 (top), 2, 3, 6 (two rows), 7, 9 |
-| Command-line tool | Input from arguments and files, paths, child processes, supply chain; secrets only if it handles any | Sections 2, 3, 7, 8 |
-| Library on a registry | Input validation at the public API, no hidden I/O, supply chain, what the package ships | Sections 2, 3, 7, 8 |
-| Dependency-free script | Input from arguments and files, paths, child processes; "no dependencies" as the supply-chain control | Sections 2, 3, 8 |
+| Server web app with roles, database, HTTP API | Auth, Authorization, Input, Output, Session, Secrets, Config, Containers, Content Security Policy, Dependencies, Supply chain | Sections 1 to 7, 9, 10 |
+| Single-page app, no backend, static hosting | Input, Output, Browser data, Secrets, Content Security Policy (a `<meta>` policy when the host gives no header control), Dependencies, Supply chain; with roles, Auth | Sections 1 (top), 2, 3, 6 (two rows), 7, 9 |
+| Command-line tool | Input, Paths and arguments, Child processes when it starts any, Secrets, Dependencies, Supply chain | Sections 2, 3, 7, 8 |
+| Library on a registry | Input, Secrets, Dependencies, Supply chain; Paths and arguments when it takes paths | Sections 2, 3, 7, 8 |
+| Dependency-free script | Input, Paths and arguments, Child processes when it starts any, Secrets, Dependencies ("none" is the control) | Sections 2, 3, 8 |
+
+Personal data is the last item of the template's checklist for changes, not a control row.
 
 The doc is read by the security reviewer first, and by the implementer whenever the change touches what the doc lists (sessions, permissions, routes, actions, exports; for a tool: input parsing, paths, child processes).
 

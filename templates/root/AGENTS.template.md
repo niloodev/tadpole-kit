@@ -1,7 +1,9 @@
-<!-- TEMPLATE: root agent instructions (source of truth for every coding agent). Target: /AGENTS.md. Fill every placeholder (sources: templates/placeholders.tsv), keep it within the router cap (handbook/04-context-engineering.md, context budget), delete this comment. Markers are the parenthesised conditions at the start of a line or table row, or alone on the line under a heading (then they cover the whole section). Delete what a marker that does not apply covers, then delete the markers. -->
+<!-- TEMPLATE: root agent instructions (source of truth for every coding agent). Target: /AGENTS.md. Fill every placeholder (sources: templates/placeholders.tsv), keep it within the router cap (handbook/04-context-engineering.md, context budget), delete this comment. Markers are the parenthesised conditions at the start of a line, list item (also right after a checkbox) or table row, or alone on the line under a heading (then they cover the whole section). Delete what a marker that does not apply covers, then delete the markers. At size L, when the file passes 60 lines, drop the Layout section first (the concept index already carries the paths). -->
 # {{PROJECT_NAME}}
 
-{{ONE_LINE_PITCH}} Status: {{STATUS_LINE}}.
+{{ONE_LINE_PITCH}}.
+
+Status: {{STATUS_LINE}}.
 
 Stack: {{STACK_ONE_LINE}}
 
@@ -30,13 +32,17 @@ Read the document for a topic before changing anything in it.
 - `{{DIR_2}}/`: {{ROLE_2}}
 
 ## Commands
-Everything goes through `{{ENTRY_POINT}}`: `{{BUILD_CMD}}` · `{{TEST_CMD}}` · `{{LINT_CMD}}` · `{{RUN_CMD}}` · `{{HELP_CMD}}`.
+Everything goes through `{{ENTRY_POINT}}`: `{{TEST_CMD}}` · `{{LINT_CMD}}` · `{{RUN_CMD}}`.
+(if the entry point has a help command) List them all: `{{HELP_CMD}}`.
 (if a formatter) Also `{{FORMAT_CMD}}`.
 (if services) Also `{{SERVICES_UP_CMD}}` and `{{SERVICES_DOWN_CMD}}`.
-Before finishing any task, these are green: {{LINT_CMD}}, {{TEST_CMD}}, {{BUILD_CMD}}.
-(if a formatter) And {{FORMAT_CHECK_CMD}}.
-(if a separate type check) And {{TYPECHECK_CMD}}.
-(UI only) And, when a user flow changed, {{E2E_CMD}}.
+Before finishing any task, these are green:
+- `{{LINT_CMD}}`
+- `{{TEST_CMD}}`
+- (if there is something to build) `{{BUILD_CMD}}`
+- (if a formatter) `{{FORMAT_CHECK_CMD}}`
+- (if a separate type check) `{{TYPECHECK_CMD}}`
+- (UI only) `{{E2E_CMD}}`, when a user flow changed
 
 ## Verify
 (S only)
@@ -46,7 +52,7 @@ Before saying a change is done, run every check above and report each one. Never
 (S only)
 After each change, run the `quality-reviewer` agent on the diff. Fix confirmed findings, re-run Verify, then report each verdict.
 (if the security reviewer is installed) Also run `security-reviewer` when the change touches secrets, the network or untrusted input.
-(UI only, if a design critic) Before showing a UI change to the user, run `/{{DESIGN_CRITIC}} critique` and `audit`; fix clear findings.
+(if a design critic) Before showing a UI change to the user, run `/{{DESIGN_CRITIC}} critique` and `audit`; fix clear findings.
 (if the project uses PRs) Before any push that opens or updates a PR, re-read the whole branch diff against `{{MAIN_BRANCH}}` as a strict reviewer would (names, casts, duplicated rules, untested branches), show the findings and fix only the approved ones. Docs-only PR: may skip, say so.
 
 ## Next
@@ -56,7 +62,7 @@ After each change, run the `quality-reviewer` agent on the diff. Fix confirmed f
 ## Workflow per stage
 (M+)
 1. Implement the stage scope with the `new-feature` skill, checks green.
-2. (UI only, if a design critic) `/{{DESIGN_CRITIC}} critique` and `audit` on the changed screens; fix clear findings, list the rest. `docs/DESIGN.md` wins.
+2. (if a design critic) `/{{DESIGN_CRITIC}} critique` and `audit` on the changed screens; fix clear findings, list the rest. `docs/DESIGN.md` wins.
 3. Stop and ask the user to validate it (browser, device, CLI or API). Do not run reviewers before the ok.
 4. With the ok, ask the user to run `/close-stage N` (only the user can start it): checks, reviewers in parallel, fixes, roadmap, decisions and changelog updated, approval, commit on the stage branch.
 5. (if the project uses PRs) Before every push that opens or updates a PR: `pr-review` on the whole branch, findings to the user, fix the approved ones (docs-only PR: may skip, say so). Push or open the PR only when asked.
@@ -65,8 +71,8 @@ After each change, run the `quality-reviewer` agent on the diff. Fix confirmed f
 - **Docs change in the same commit** as the behavior they describe.
 - **Tests are mandatory** for every behavior.
 - (if roles) Every permission has a test for the denied path.
-- **Business rules live only in {{RULES_HOME}}.** Entries and clients never reimplement them.
-- (if contracts/generated code) **Contracts first**: {{CONTRACT_SOURCE}} is the source of truth; generated code is never edited by hand.
+- **Business rules live only in {{RULES_HOME}}.** No other layer reimplements them.
+- (if generated code) **Contracts first**: {{CONTRACT_SOURCE}} is the source of truth; generated code is never edited by hand.
 - **Conventional Commits** on a branch, never directly on `{{MAIN_BRANCH}}`. No push or merge unless the user asks. {{COMMIT_RULE}}
 - **Out of scope**: see `docs/DOMAIN.md#scope`. Do not build anything listed there without a recorded decision.
 - If a request contradicts `docs/DECISIONS.md`, stop and ask.

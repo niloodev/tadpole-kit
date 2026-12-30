@@ -12,7 +12,7 @@ The core docs (`AGENTS.md`, `docs/ARCH.md`, `docs/RULES.md`) usually already com
 (L, or M with 4+ areas) Through the concept index in `AGENTS.md`, read only the `docs/concepts/*.md` of the areas whose files changed.
 
 Also read first: `docs/SECURITY.md`.
-(if it exposes an interface) And `docs/API.md`.
+And `docs/API.md` when the project has one.
 
 ## Scope
 
@@ -24,23 +24,24 @@ If the brief names a base commit, use it in place of `{{MAIN_BRANCH}}`; if it sa
 
 ## Checklist
 
-1. (if roles or several users) **Authorization**: every new route, command, action or tool declares who may use it and checks it in the service layer, on the trusted side, never only in a client. Look for IDOR (ids from the request used without ownership checks). Whether a role may do something by the domain rules belongs to the domain reviewer when one is installed.
-2. (if it exposes an interface twice) **Parity**: when the same capability is exposed twice (e.g. REST and MCP, HTTP and socket), both enforce the same rules through the same service.
-3. (if sessions) **Auth and session**: token expiry and revocation, cookie flags (`HttpOnly`, `Secure`, `SameSite`), constant-time comparisons, rate limits on login, no account enumeration.
-4. **Input**: every external input (requests, arguments, files, environment) validated with limits before use; no untyped escape hatches; uploads and input files checked for type and size.
-5. **Injection**: no string-built SQL, query or shell command; no `eval` or its equivalents on input.
-6. (if it reads files or arguments) **Files and arguments**: a path from input is resolved and kept inside the allowed root (`..`, absolute paths, symlinks); archives never extract outside their target; an argument never becomes part of a shell string.
-7. (if it starts processes) **Child processes**: started with an argument list and no shell; the program is fixed or checked against a list; the environment is passed on purpose; there is a timeout.
-8. (if unsafe or FFI code) **Unsafe and FFI**: each block sits behind a safe wrapper with a comment saying why it is sound; lengths, indexes and pointers that come from input are checked before use.
-9. (UI only) **Output**: no raw HTML injection; text from users or files is rendered escaped.
-10. (if it exports CSV or spreadsheets) **Exports**: cells escaped for `= + - @`.
-11. (if events) **Realtime**: typed events, authorized handlers, rate limits, no data leaking across users or rooms.
-12. **Secrets**: no secrets in code, fixtures, logs or build args; `.claude/settings.local.json` and local secret files such as `.env` stay out of git.
-13. (if env vars) **Config**: a new env var is in the schema and in `.env.example`, and in `docs/DEPLOY.md` when the project has one.
-14. (if services) **Containers**: non-root runtime, services bound to 127.0.0.1, build secrets via `--mount=type=secret`.
-15. (if no backend) **Browser data**: nothing kept in the browser is treated as secret or as proof of a role; no key or token ships in the bundle.
-16. (if personal data) **Privacy**: personal data minimized, never in logs, never in caches shared between users.
-17. (if dependencies) **Dependencies**: if the manifest changed, run `{{AUDIT_CMD}}` (e.g. `npm audit --omit=dev`, `cargo audit`) and report new advisories.
+1. (if roles) **Authorization**: every new route, command, action or tool declares who may use it, and who may do what is checked where `docs/ARCH.md` says the rules live. Whether a role may do something by the domain rules belongs to the domain reviewer when one is installed.
+2. (if roles and a backend) **Trusted side**: the check runs on the server, never only in a client. Look for IDOR (ids from the request used without ownership checks).
+3. **Parity**, where the code exposes the same capability twice (e.g. REST and MCP, HTTP and socket): both enforce the same rules through the same code.
+4. **Auth and session**, where the code has sessions: token expiry and revocation, cookie flags (`HttpOnly`, `Secure`, `SameSite`), constant-time comparisons, rate limits on login, no account enumeration.
+5. **Input**: every external input (requests, arguments, files, environment) validated with limits before use; no untyped escape hatches; uploads and input files checked for type and size.
+6. **Injection**: no string-built SQL, query or shell command; no `eval` or its equivalents on input.
+7. **Files and arguments**, where the code reads paths or arguments: a path from input is resolved and kept inside the allowed root (`..`, absolute paths, symlinks); archives never extract outside their target; an argument never becomes part of a shell string.
+8. **Child processes**, where the code starts any: started with an argument list and no shell; the program is fixed or checked against a list; the environment is passed on purpose; there is a timeout.
+9. **Unsafe and FFI**, where the code has any: each block sits behind a safe wrapper with a comment saying why it is sound; lengths, indexes and pointers that come from input are checked before use.
+10. (UI only) **Output**: no raw HTML injection; text from users or files is rendered escaped.
+11. **Exports**, where the code writes CSV or spreadsheets: cells escaped for `= + - @`.
+12. **Realtime**, where the code has events: typed events, authorized handlers, rate limits, no data leaking across users or rooms.
+13. **Secrets**: no secrets in code, fixtures, logs or build args; `.claude/settings.local.json` and local secret files such as `.env` stay out of git.
+14. (if env vars) **Config**: a new env var is in the schema and in `.env.example`, and in `docs/DEPLOY.md` when the project has one.
+15. (if services) **Containers**: non-root runtime, services bound to 127.0.0.1, build secrets via `--mount=type=secret`.
+16. (if a browser app with no backend) **Browser data**: nothing kept in the browser is treated as secret or as proof of a role; no key or token ships in the bundle.
+17. **Privacy**, where the code handles personal data: it is minimized, never in logs, never in caches shared between users.
+18. **Dependencies**, where the project has any: if the manifest changed, run `{{AUDIT_CMD}}` (e.g. `npm audit --omit=dev`, `cargo audit`) and report new advisories.
 
 For each confirmed finding, explain how to exploit it in one sentence.
 

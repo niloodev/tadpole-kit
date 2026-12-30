@@ -1,4 +1,4 @@
-<!-- TEMPLATE: target .github/pull_request_template.md. Delete this comment. -->
+<!-- TEMPLATE: target .github/pull_request_template.md. Delete the lines whose marker does not apply, then the markers. Delete this comment. -->
 ## What
 
 <!-- One or two sentences, in user terms. -->
@@ -14,8 +14,8 @@
 ## Checklist
 
 - [ ] Every check in `AGENTS.md` (Commands) green
-- [ ] E2E run (if a user flow changed)
-- [ ] (UI) Design critique run before validation (if the project uses a design critic)
+- [ ] (UI only) E2E run, when a user flow changed
+- [ ] (if a design critic) Design critique run before validation
 - [ ] User validated the observable behavior (browser, device, CLI or API)
 - [ ] Reviewers run; verdicts below
 - [ ] Docs updated in this PR (concept doc, API, DECISIONS, CHANGELOG, ROADMAP)

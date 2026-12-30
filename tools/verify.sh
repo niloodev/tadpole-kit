@@ -49,7 +49,7 @@ kit_files() {
     case "$f" in
       .claude/skills/*/kit/*|.claude/settings.local.json|.claude/.review-state|.claude/worktrees/*) continue ;;
       .claude/skills/bootstrap-project/*|.claude/skills/tadpole-handbook/*|.claude/skills/upgrade-project/*) continue ;;
-      AGENTS.md|CLAUDE.md|README.md|CHANGELOG.md|LICENSE|.env.example|.editorconfig|.gitattributes) echo "$f" ;;
+      AGENTS.md|CLAUDE.md|README.md|CHANGELOG.md|LICENSE|.env.example|.editorconfig|.gitattributes|.gitignore) echo "$f" ;;
       docs/*|.claude/*|.github/*) echo "$f" ;;
       SUMMARY.md|*/SUMMARY.md)
         d="$(dirname "$f")"
@@ -96,11 +96,11 @@ else
 fi
 
 # 3. Leftover size and stack markers: delete the line, or keep it and delete the marker.
-hits="$(scan '\((M\+[,)]|S only\)|UI only\)|L, (or|when) )')"
+hits="$(scan '\((M\+[,)]|S only\)|UI only[,)]|L, (or|when) )')"
 if [ -n "$hits" ]; then
   row "Markers" "FAIL" "$(printf '%s\n' "$hits" | first_hits)"
 else
-  soft="$(scan '^[[:space:]]*([-*] |[0-9]+\. |\| |[-*] \[ \] |#+ .*)?\((if [a-z]|TS\))')"
+  soft="$(scan '^[[:space:]]*(#+ |[-*] (\[ \] )?|[0-9]+\. |\| |> )?\((if [a-z]|TS\))')"
   if [ -n "$soft" ]; then
     row "Markers" "WARN" "condition markers may be left: $(printf '%s\n' "$soft" | first_hits)"
   else

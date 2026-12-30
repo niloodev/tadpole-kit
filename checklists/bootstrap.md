@@ -17,7 +17,8 @@ Sizes: **S** solo tool, script, library or CLI; **M** product with users; **L** 
 
 ## Phase 4. Repository skeleton and tooling
 
-- [ ] (new) One git repository on `main`; `.editorconfig`, `.gitattributes` and `.gitignore` in place
+- [ ] (new) One git repository on `main`
+- [ ] `.editorconfig`, `.gitattributes` and `.gitignore` in place (retrofit: the missing ones added, the ignore lines merged)
 - [ ] Formatter and type check (where the stack has them), linter and test runner run from one entry point (the stack's own tool counts); the runtime version is pinned
 - [ ] One trivial test per layer that has code
 - [ ] With env vars: `.env.example` commented and the env checked at start

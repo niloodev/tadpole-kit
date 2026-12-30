@@ -31,19 +31,19 @@ If the brief names a base commit, use it in place of `{{MAIN_BRANCH}}`; if it sa
 2. **Allocation and memory**: allocations or clones in hot loops; a whole input held in memory when it could be streamed; unbounded caches, queues or channels; listeners, timers, handles, textures or object URLs never released.
 3. **I/O**: unbuffered reads or writes, one system call or one file open per item, blocking I/O on a path that has to stay responsive.
 4. **Startup**: work at start or at import that the common path does not need (eager initialization, reading config or the network before it is used).
-5. **Polling**: any loop or timer that is not documented in an ADR exception table is a finding.
+5. **Polling**: any loop or timer that is not recorded as a decision is a finding.
 6. (UI only) **Rendering / UI thread**: wide store selectors, unstable props, O(n^2) work in render, I/O or locks on the UI thread, high-frequency events without throttling, subscriptions alive while hidden.
 7. (if a database) **Data layer**: N+1 queries, missing indexes for new filters, over-fetching (select only what is used), writes not batched.
-8. (if networked) **Network / realtime**: payload size, broadcast to everyone instead of targeted rooms, missing caching, requests in sequence that could run together.
+8. **Network / realtime**, where the code talks to a network: payload size, broadcast to everyone instead of targeted rooms, missing caching, requests in sequence that could run together.
 9. (UI only) **Bundle**: heavy dependencies loaded eagerly (use lazy loading), type-only imports.
 10. (if compiled) **Binary size**: release profile settings; a heavy dependency or feature pulled in for little use.
 11. (UI only) **Low-power mode**: work stops or slows when the app is hidden or the device asks to save power. (Reduced motion is the accessibility reviewer's item.)
 
 ## Measuring
 
-- (if served) **Never start servers.** Measure only if the app is already up (`{{HEALTH_URL}}` responds); otherwise say measurement was not run and why.
+- (if it has to be running) **Never start servers.** Measure only if the app is already up (`{{HEALTH_URL}}` responds); otherwise say measurement was not run and why.
 - Measure with commands only (the project's own scripts or benchmarks, a profiler, a timed run). Write no project files.
-- (if served) Do not measure dev-server overhead as if it were the app.
+- (if it has to be running) Do not measure dev-server overhead as if it were the app.
 
 For each finding say **at what scale it appears**.
 

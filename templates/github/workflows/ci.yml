@@ -1,11 +1,12 @@
 # TEMPLATE: CI on push to main and on PRs. Target: .github/workflows/ci.yml.
 # Replace every placeholder with the project command (ideally the same entry point the agents use).
 # Steps and jobs carry a marker comment such as "# (if a formatter)": delete the ones that do not apply to this
-# project, then delete the marker comments. Split into one job per app in a monorepo. Delete this header.
+# project, then delete the marker comments. Split into one job per app in a monorepo.
+# With pull requests: keep the "branches" filter under "push". Without them: delete that line so every branch is checked.
+# Delete the commented matrix block if unused. Delete this header.
 name: CI
 
 on:
-  # (if the project uses PRs) keep the branch filter; without pull requests delete the "branches" line below so every branch is checked
   push:
     branches: ["{{MAIN_BRANCH}}"]
   pull_request:
@@ -20,7 +21,7 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    # (if it targets more than one operating system) uncomment the matrix and replace the line above with: runs-on: ${{ matrix.os }}
+    # Several operating systems: uncomment the matrix and replace the line above with: runs-on: ${{ matrix.os }}
     # strategy:
     #   fail-fast: false
     #   matrix:
@@ -73,11 +74,17 @@ jobs:
         run: |
           {{TEST_CMD}}
 
+      # (if there is something to build) delete this step otherwise
       - name: Build
         run: |
           {{BUILD_CMD}}
 
-      # (if contracts/generated code) generated artifacts (API spec, clients, schema dumps) must be committed up to date
+      # (if a library) uncomment: the packaging dry run shows what would be published
+      # - name: Packaging dry run
+      #   run: |
+      #     {{PACKAGE_DRY_RUN_CMD}}
+
+      # (if generated code) generated artifacts (API spec, clients, schema dumps) must be committed up to date
       - name: Generated artifacts are up to date
         run: |
           {{GENERATE_CMD}}

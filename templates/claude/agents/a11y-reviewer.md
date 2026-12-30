@@ -23,10 +23,8 @@ If the brief names a base commit, use it in place of `{{MAIN_BRANCH}}`; if it sa
 
 ## Step 1: automated checks
 
-(if automated accessibility checks)
-
-Run `{{A11Y_E2E_CMD}}` (e.g. axe specs in default, high-contrast and enlarged-font modes).
-(if served) Run it only if the app is already up (`{{HEALTH_URL}}` responds). If not, do not start it: report that it was not run.
+Where the project has automated accessibility checks, run them: `{{A11Y_E2E_CMD}}` (e.g. axe specs in default, high-contrast and enlarged-font modes).
+(if it has to be running) Run them only if the app is already up (`{{HEALTH_URL}}` responds). If not, do not start it: report that it was not run.
 
 ## Step 2: checklist (WCAG 2.2 AA{{EXTRA_STANDARDS}})
 
@@ -40,7 +38,7 @@ Run `{{A11Y_E2E_CMD}}` (e.g. axe specs in default, high-contrast and enlarged-fo
 8. (if web) **Reflow**: usable at 320 px width and at 200% zoom without scrolling in two directions.
 9. **Targets**: at least the size `docs/DESIGN.md` sets (WCAG 2.2 AA asks for at least 24 by 24 CSS px).
 10. **States**: empty, loading (skeleton hidden from assistive technology), error; status changes announced.
-11. (if networked) **Network states**: offline and slow server.
+11. **Network states**, where the code talks to a network: offline and slow server.
 12. **Robust data**: long text, zero, negatives, extremes, empty lists.
 13. **Copy**: clear, in {{UI_LANGUAGE}}, consistent terms with `docs/DOMAIN.md`.
 

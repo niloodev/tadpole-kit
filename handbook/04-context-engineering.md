@@ -277,7 +277,7 @@ Claude Code's own documentation targets about 200 lines per `CLAUDE.md`, imports
 | Root router file (`AGENTS.md`) | 60 lines or less, every size | `tools/verify.sh` |
 | Nested agent file | 3-6 bullets | Docs reviewer |
 | Always-loaded core (router + imports) | about 30 KB or less | `wc -c` check |
-| `RULES.md` | 40 lines or less (10-15 rules) | Docs reviewer |
+| `RULES.md` | 40 lines or less (the rules that apply; 8 is fine) | Docs reviewer |
 | `DESIGN.md` | 150 lines or less | Docs reviewer |
 | `ARCH.md` | about 150 lines or less | Docs reviewer |
 | `DOMAIN.md` | about 200 lines or less | Docs reviewer |

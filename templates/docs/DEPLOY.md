@@ -1,9 +1,9 @@
-<!-- TEMPLATE: how the project reaches its users and how it is operated. Target: /docs/DEPLOY.md (read on demand, about 100 lines). Each section fits one way of shipping: keep only this project's. Delete the lines whose marker does not apply (on a heading, the whole section), then the markers. USER_INSTALL_CMD and PUBLISH_CMD may name a repository or a registry entry that does not exist yet: write the command the project will have and say in one line that it is not published yet. Delete this comment. -->
+<!-- TEMPLATE: how the project reaches its users and how it is operated. Target: /docs/DEPLOY.md (read on demand, about 100 lines). Each section fits one way of shipping: keep only this project's. Delete the lines whose marker does not apply (on a heading, the whole section), then the markers. Hosted = it runs on a server or is published as a static site. Install table: one row per platform only when the command differs; otherwise one row for all of them. TESTED_ON is honest: tested means the checks ran there. An install or publish command that does not exist yet: write the command the project will have and say it is not published yet. Delete this comment. -->
 # Deploy
 
 ## Environments
 
-(if served or a static site)
+(if hosted)
 
 | Env | How it runs | URL |
 |---|---|---|
@@ -13,7 +13,7 @@
 
 ## First publication
 
-(if served or a static site)
+(if hosted)
 
 1. {{STEP_1}}
 2. {{STEP_2}}
@@ -34,15 +34,16 @@
 |---|---|---|
 | {{PLATFORM}} | `{{USER_INSTALL_CMD}}` | `{{UPDATE_CMD}}` |
 
-The rows above are the supported platforms; any other is untested. Requirements: {{REQUIREMENTS}}.
+{{TESTED_ON}}. Requirements: {{REQUIREMENTS}}.
+(if a private repository) Installing from a private repository needs the user's own git credentials for it.
 
 ## Publishing a version
 
 (if a registry)
 
-1. Set the new version in `{{MANIFEST}}` and move the `[Unreleased]` notes of `CHANGELOG.md` under it.
-2. With every check green on a clean `{{MAIN_BRANCH}}`: `{{PUBLISH_CMD}}`. A published version cannot be taken back: ask first.
-3. Tag the commit `vX.Y.Z`.
+1. Bump: set the new version in `{{MANIFEST}}` and commit; if the project keeps a changelog, move its `[Unreleased]` notes under the version in the same commit.
+2. Tag the commit `vX.Y.Z`.
+3. Publish, with every check green on a clean `{{MAIN_BRANCH}}`: `{{PUBLISH_CMD}}`. A published version cannot be taken back: ask first.
 
 ## Run from a clone
 

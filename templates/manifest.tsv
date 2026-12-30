@@ -25,6 +25,32 @@
 #   prs          changes land through pull requests
 #   binaries     it ships binaries or installers
 #   mit          the user chose the MIT license
+# Markers used in templates beyond the conditions above, grouped by what decides them. Size markers, "(UI only)"
+# and joins with "and" or "or" follow from these. A marker never asks for more than the interview or the project shows.
+#   A condition under another spelling: (if env vars) env; (if the project uses PRs) prs; (if the review gate is
+#     installed) gate; (if it exposes an interface) interface; (if a workspace or plugins) workspace;
+#     (if the security reviewer is installed) its manifest row holds
+#   Question 2: (if roles); (if roles nest) there is a hierarchy; (if roles and accounts) there are accounts to
+#     sign in with; (if roles and a backend) a server decides, not the browser
+#   Question 3: (if web); (if a CLI); (if a library); (if an HTTP API); (if a browser app with no backend);
+#     (if a CLI or a tool that takes paths) its user names files or folders
+#   Question 4 and the stack chosen: (if a database) a database engine; (if it stores data) anything persistent,
+#     files included; (if a schema tool); (if compiled); (if dependencies); (if a formatter);
+#     (if a separate type check); (if generated code); (if the language has re-export files);
+#     (if units are folders with suffix files) the web and TypeScript form of a unit; (if a composition root)
+#   Phase 4, the entry point: (if there is something to build); (if the entry point has a help command);
+#     (if it has to be running) a server or app must be up before anyone can try or measure it
+#   Question 8 and phase 1: (if personal data); (if laws or contracts apply); (if the domain has states);
+#     (if the domain has its own vocabulary); (if the domain has entities with invariants)
+#   Question 10: (if hosted) it runs on a server or is published as a static site; (if a static site);
+#     (if installed by its users); (if a registry); (if cloned and run);
+#     (if its users run it themselves: CLI, library, script) nobody opens it in a browser
+#   Question 11: (if a logo); (if a license); (if the author handle is known); (if a private repository)
+#   Question 13: (if a design critic); (if a design source); (if the project has a component lab)
+#   Question 14: (if external services)
+#   The code, in docs only (add the row back when the feature appears): (if sessions); (if events);
+#     (if networked); (if it starts processes)
+#   Retrofit: (if retrofit and the code does not follow this file yet)
 # Checked by scripts/check-manifest.sh.
 template	target	S	M	L	note
 root/AGENTS.template.md	AGENTS.md	yes	yes	yes	The router. 60 lines or fewer. The template has another name so no agent loads it as instructions

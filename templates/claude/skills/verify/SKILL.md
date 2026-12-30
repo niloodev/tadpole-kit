@@ -15,8 +15,8 @@ Run every step, even if an earlier one fails, then report. **Never claim success
 | (if a formatter) Format | `{{FORMAT_CHECK_CMD}}` |
 | (if a separate type check) Types | `{{TYPECHECK_CMD}}` |
 | Tests | `{{TEST_CMD}}` |
-| Build | `{{BUILD_CMD}}` |
-| (if contracts/generated code) Generated artifacts up to date | `{{GENERATE_CMD}} && git diff --exit-code {{GENERATED_PATHS}}` |
+| (if there is something to build) Build | `{{BUILD_CMD}}` |
+| (if generated code) Generated artifacts up to date | `{{GENERATE_CMD}} && git diff --exit-code {{GENERATED_PATHS}}` |
 | (UI only) E2E, when a user flow changed and the app is up | `{{E2E_CMD}}` |
 
 ## 2. Consistency against the diff
@@ -25,8 +25,8 @@ Use `git status --short` and `git diff {{MAIN_BRANCH}}...HEAD`:
 
 - Every new behavior has a test.
 - (if roles) Every permission has a test for an allowed role and one for the role below.
-- No business rules outside the service layer.
-- (if contracts/generated code) Generated files regenerated and committed.
+- No business rules outside the layer `docs/ARCH.md` names for them.
+- (if generated code) Generated files regenerated and committed.
 - Docs updated in the same change: `docs/DECISIONS.md`, `docs/ROADMAP.md`, `CHANGELOG.md` `[Unreleased]`, and where the project has them `docs/API.md` and the concept doc.
 - Language and writing rules from `docs/RULES.md` (no em dash, no comments except doc comments).
 

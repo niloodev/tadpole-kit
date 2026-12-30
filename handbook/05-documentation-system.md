@@ -68,8 +68,8 @@ One file for every project: `docs/ARCH.md`. Its sections depend on the project.
 
 | Project | Sections |
 |---|---|
-| Layered app (web, mobile, API) | Layers + dependency rule, data edge and envelope, unit anatomy table, composition levels (UI), DoD, anti-patterns, slots |
-| Command-line tool, library, script | What the layers collapse to, the unit, where rules live, the boundary and how it is enforced (or "planned"), DoD, slots. No envelope or composition sections ([03](03-architecture.md#adapting-to-other-shapes)) |
+| Layered app (web, mobile, API) | Layers + dependency rule, data edge and envelope, unit anatomy with the table of a folder unit, composition levels (UI), DoD, anti-patterns (M and L), slots |
+| Command-line tool, library, script | What the layers collapse to, the unit, where rules live, the boundary and how it is enforced (or "planned"), DoD, slots. No envelope, folder-unit table or composition sections: about 50 lines for a tool, about 40 for a script ([03](03-architecture.md#adapting-to-other-shapes)) |
 | Native or workspace project | Scope line, Goals table (Goal / Target / Measured), crates or packages table, threads table (thread / waits on / when it exists), flows as arrow chains, invariants, slots |
 
 Both adapt [03. Architecture](03-architecture.md). Who may use which route or command is not in ARCH: see [API](#api). Example flow line (frog-devland): `sensor -> nilo::Msg::Measured -> Nilo::wanted_height -> resize`.
@@ -84,7 +84,7 @@ Optional. Use a `## Modules index` section inside ARCH for most projects, or a s
 
 ## RULES
 
-10-15 terse, testable rules, in the stack's own idiom. Typical set (from vee, magista-rpg and a public-transparency portal), with the condition for each:
+Terse, testable rules, in the stack's own idiom. Keep the ones that apply: 8 is fine, and a rule is never invented to reach a number. Typical set (from vee, magista-rpg and a public-transparency portal), with the condition for each:
 
 | Rule | Applies |
 |---|---|
@@ -94,11 +94,11 @@ Optional. Use a `## Modules index` section inside ARCH for most projects, or a s
 | Fixed import order | Where the formatter does not already fix it |
 | Identifiers in English; UI text in the users' language | Always |
 | Secrets only in `.env`; never in code or docs | With secrets |
-| Skeletons shaped like the final layout; no bare spinners or "Loading..." text | With a UI |
+| Skeletons shaped like the final layout for content that loads asynchronously; no bare spinners or "Loading..." text | With a UI |
 | Every new route declares who can use it | With roles |
 | Named exports only, in source code | TypeScript and JavaScript |
 | The core never prints and never exits; only the entry does | Command-line tool |
-| Every public item has a doc comment; a public change follows SemVer | Library |
+| Every public item has a doc comment; the public surface follows SemVer | Library |
 
 ## DOMAIN
 
@@ -131,7 +131,7 @@ A project with roles and no API doc keeps who may do what in the roles table of 
 Three sections, each holding only what this project has:
 
 1. **Controls:** `| Area | Control | Where |`. The rows depend on the project: a server app lists auth, sessions and containers; a command-line tool lists input from arguments and files, paths and child processes. The per-shape list is in [11](11-security-baseline.md#13-the-security-doc).
-2. **Known points (accepted):** risks consciously accepted, with the decision number.
+2. **Known points (accepted):** `| Point | Why accepted | Revisit when |`, risks consciously accepted.
 3. **Checklist for changes:** what to do when adding a route, an input, a command, an event, an env var, an upload. Both the implementer and the security reviewer use it. See [checklists/security-change.md](../checklists/security-change.md).
 
 ## DEPLOY
@@ -142,11 +142,11 @@ How the project reaches its users, and how it is operated if something runs. The
 |---|---|---|
 | Hosted product (server, database) | Environments, First publication, Environment variables, Backup and restore | How each environment runs and its URL, the first publish steps, the variable table (`Variable`, `Default`, `Required`, `Purpose`), backup and restore commands |
 | Static site | Environments, First publication, Static site | The build command and output folder, who publishes it; nothing in the published files is secret |
-| Tool installed by its users | Install; Release with binaries | Per platform: install and update commands; the listed platforms are the supported ones |
-| Library on a registry | Publishing a version; Install when it has an install command | Version bump, changelog, the publish command (it cannot be taken back: ask first), the tag |
+| Tool installed by its users | Install; Release with binaries | Install and update commands, one row per platform only when the command differs; one sentence on where it is tested and where it is only expected to work; from a private repository, the user's own git credentials |
+| Library on a registry | Publishing a version; Install when it has an install command | In this order: the version bump (with the changelog notes, if the project keeps a changelog), the tag, the publish command (it cannot be taken back: ask first) |
 | Cloned script | Run from a clone | Requirements, clone, `git pull` to update, the run command |
 
-At bootstrap an install or publish command may name a repository or registry entry that does not exist yet: write the command the project will have and say in one line that it is not published yet.
+An install or publish command that does not exist yet follows the rule of [13, the README template](13-writing-and-presentation.md#7-the-readme-template): write the command the project will have and say it is not published yet.
 
 A new variable follows the [env triple rule](09-development-workflow.md#9-environment-variables). Release mechanics per distribution: [09, releases](09-development-workflow.md#12-releases).
 

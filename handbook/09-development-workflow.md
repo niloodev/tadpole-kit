@@ -405,7 +405,7 @@ Template: [`../templates/github/workflows/ci.yml`](../templates/github/workflows
 
 | Project | Jobs | Notes |
 |---|---|---|
-| Command-line tool, library, script | One job: lint, format check, tests, build (or the syntax check) | No services. A library adds a packaging dry run (`npm pack --dry-run`, `cargo publish --dry-run`, `python -m build`) |
+| Command-line tool, library, script | One job: lint, format check, tests, build (or the syntax check) | No services. A library adds the packaging dry run step the template carries commented out (`npm pack --dry-run`, `cargo publish --dry-run`, `python -m build`) |
 | Single-page app, static site | One job: the checks. With user flows, e2e and the accessibility checks against the built site | No service container; serve the build output |
 | Server app with a database | `backend` (or `core`): the checks, integration tests against a real DB service container, no mocks | |
 | With generated code | Drift check: `{{GENERATE_CMD}} && git diff --exit-code` | Generated specs and clients are committed and must be current |
@@ -416,7 +416,7 @@ What runs at which size:
 
 | Step | S | M | L |
 |---|---|---|---|
-| Lint, tests, build | Yes | Yes | Yes |
+| Lint, tests, and build when there is something to build | Yes | Yes | Yes |
 | Format check | Yes, when the project has a formatter | Same | Same |
 | Type check | Yes, when the stack has a separate one | Same | Same |
 | Drift check | With generated code | Same | Same |
@@ -437,7 +437,7 @@ jobs:
 
 Keep lint and format check on one system (`if: matrix.os == 'ubuntu-latest'`); run tests and build on all. A shell step on Windows needs `shell: bash` when it uses the entry script.
 
-Settings worth copying:
+Settings the template carries:
 
 ```yaml
 on:
@@ -445,8 +445,12 @@ on:
   pull_request:
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 ```
+
+- **Branch filter.** With pull requests, pushes are checked on the main branch only and every pull request is checked. Without pull requests, delete the `branches` line so every branch is checked.
+- **Cancel in progress** only for pull requests: a new push to a pull request replaces the run before it, and a run on the main branch always finishes.
+- The build step goes when there is nothing to build.
 
 - **Pin the toolchain** (language version, linter version) and write why next to it ("a new lint must not break a release by surprise").
 - Cache dependencies.
@@ -459,7 +463,7 @@ How a release leaves the repository depends on how people get the project.
 | Distribution | Release is | Notes |
 |---|---|---|
 | Binaries or installers | A tag that triggers [`release.yml`](../templates/github/workflows/release.yml): checks, build, package, checksums, GitHub release | The flow below |
-| Registry package (npm, crates.io, PyPI) | The version bump in the manifest, a tag, then the publish command (`npm publish`, `cargo publish`, `twine upload` or the registry's trusted publishing from CI) | Publishing cannot be undone: it needs a yes each time, and a dry run first. Prefer trusted publishing (OIDC) over a long-lived token in secrets |
+| Registry package (npm, crates.io, PyPI) | In this order: the version bump in the manifest (with the changelog notes, if the project keeps a changelog), the tag, then the publish command (`npm publish`, `cargo publish`, `twine upload` or the registry's trusted publishing from CI) | Publishing cannot be undone: it needs a yes each time, and a dry run first. Prefer trusted publishing (OIDC) over a long-lived token in secrets |
 | Static site | The build output deployed by the host: GitHub Pages (an Actions workflow that uploads the build folder), Netlify, Cloudflare Pages, Vercel. A deploy workflow of its own, not part of `ci.yml` | GitHub Pages on a **private** repository needs a paid plan: on a free plan make the repository public or pick another host. Set the base path when the site is served from a subfolder |
 | Cloned script | A tag and a changelog entry; users pull | Nothing to build or upload |
 | Server | A `deploy.sh` or `prod:*` scripts with `init`, `up`, `update`, `backup`, `restore`, `logs` | Steps in `docs/DEPLOY.md` |

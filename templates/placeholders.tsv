@@ -5,7 +5,7 @@
 #   repeat the row as needed, delete the row or section when it does not apply.
 # A value used in several files is the same in all of them. Checked by scripts/check-manifest.sh.
 name	kind	source
-A11Y_E2E_CMD	command	Command that runs the accessibility checks (UI only); none: delete the step. Configured but no spec or no browser yet: say so in the file instead of naming a command that checks nothing
+A11Y_E2E_CMD	command	Command that runs the accessibility checks (UI only); none yet: keep the step and write "none yet" in its place. Configured but no spec or no browser yet: say so in the file instead of naming a command that checks nothing
 AGENT_LANGUAGE	answer	Language the agent replies and reports in
 APP_PORT	decision	Non-default host port of the app
 ARCH_RULE_1	local	root/README.md
@@ -14,7 +14,7 @@ AREA_GLOB	local	docs/concept.md
 AREA_SLUG	decision	Kebab-case name of the feature area; the concept file, its rule link and the index line share it
 AREA_TEST_GLOB	local	docs/concept.md
 AREA_TITLE	local	docs/concept.md
-AUDIT_CMD	command	Dependency audit command of the stack, e.g. npm audit --omit=dev, cargo audit
+AUDIT_CMD	command	Dependency audit command of the stack, e.g. npm audit --omit=dev, cargo audit; no package manager: delete the mention
 AUTHOR_HANDLE	answer	Author handle
 AUTHOR_NAME	answer	Author name
 AUTHOR_URL	answer	Author URL; default https://github.com/<handle>
@@ -28,7 +28,7 @@ BUDGETS	answer	The budgets from the interview, as target values
 BUDGET_GOAL	answer	One budget from the interview, e.g. "idle memory"
 BUDGET_MEASURED	derived	The measured value and the stage it was measured at. Use the value phase 4 already produced when there is one (a bundle or binary size from the first build); otherwise "not measured yet"
 BUDGET_TARGET	answer	Its target value
-BUILD_CMD	command	Full build command
+BUILD_CMD	command	Full build command; nothing to build: delete the mention or step
 CAPABILITIES	local	docs/DOMAIN.md
 CODE	local	docs/API.md
 CODE_LANGUAGE	answer	Language of identifiers and commits
@@ -70,6 +70,7 @@ ENTRY_FILE	local	docs/concept.md
 ENTRY_POINT	command	The single entry point chosen in phase 4, e.g. ./scripts/dev.sh, make, just, npm run. The stack's own tool counts, e.g. cargo with an alias for lint
 ENV_SCHEMA_PATH	decision	Path of the env schema written in phase 4
 ENV_UP_CMD	command	Full command that brings the project up for the owner to try a change
+ERROR_FORM	decision	The error form of the language, e.g. `Result<T, E>`, `(T, error)`, one exception type per failure
 EVENT	local	docs/API.md, docs/concept.md
 EXT	local	github/workflows/release.yml
 EXTERNAL_SERVICE	local	root/env.example
@@ -90,7 +91,7 @@ GENERATE_CMD	command	Full command that regenerates generated code; none: delete 
 GLOBAL_PROVIDERS_FILE	local	docs/ARCH.md
 GOAL_PARAGRAPH	local	claude/skills/_skill-template/SKILL.md
 HEALTH_URL	decision	URL that answers when the project is up; nothing is served: delete the step
-HELP_CMD	command	Full command that lists every command
+HELP_CMD	command	Command that lists the project's commands; the tool has none: delete the mention (the Commands section of AGENTS.md is the list)
 IDENTIFIER	local	docs/DOMAIN.md
 INSTALL_CMD	command	Full command that installs dependencies in CI
 INVARIANT	local	claude/agents/domain-reviewer.md, docs/DOMAIN.md, docs/module-SUMMARY.md
@@ -107,6 +108,7 @@ LICENSE_NAME	answer	Name of the license the user chose
 LIFETIME	local	docs/module-SUMMARY.md
 LINT_CMD	command	Full lint command through the entry point
 LINT_POLICY	local	docs/module-SUMMARY.md
+LINT_TOOL	local	docs/ARCH.md
 LIST	local	docs/adr.md
 LOCAL_DECISION	local	docs/concept.md
 LOGO_PATH	answer	Path of the logo file; no logo: delete the line that uses it
@@ -145,7 +147,9 @@ ORM	local	docs/ARCH.md
 OUTPUT_DIR	decision	Folder the build writes the static site to (if a static site)
 OUT_OF_SCOPE_LIST	local	docs/DOMAIN.md
 OWNER	local	docs/module-SUMMARY.md
-PACKAGE_CMD	command	Command that packages the release artifact (if it ships binaries)
+PACKAGE_CMD	command	Command that packages the release artifact (if binaries)
+PACKAGE_DRY_RUN_CMD	command	Command that shows what a publish would ship without publishing (if a library), e.g. npm pack --dry-run, cargo publish --dry-run, python -m build
+PACKAGING	local	docs/ARCH.md
 PATH	local	docs/API.md
 PLATFORM	local	docs/DEPLOY.md, github/workflows/release.yml
 POINT	local	docs/SECURITY.md
@@ -155,13 +159,13 @@ PROD_HOW	local	docs/DEPLOY.md
 PROD_URL	local	docs/DEPLOY.md
 PROJECT_NAME	answer	Project name; for a new repository, the repository name
 PROJECT_SLUG	derived	Project name in kebab case, for artifact names
-PUBLISH_CMD	command	Full command that publishes a version to the registry, e.g. cargo publish, npm publish (if a registry)
+PUBLISH_CMD	command	Full command that publishes a version to the registry, e.g. cargo publish, npm publish (if a registry); not published yet: write the command the project will have and say it is not published yet
 PUBLISH_HOW	decision	How the static site gets to its host: a deploy workflow, a host that builds from the repository, or an upload by hand
 PURPOSE	local	docs/API.md, docs/DEPLOY.md
 RATIO	local	docs/DESIGN.md
 REASON	local	docs/DECISIONS.md, docs/SECURITY.md, docs/adr.md
 REFERENCE_SCALE	answer	The reference scale from the interview, e.g. "500 books, 30 readers"
-RELEASE_BUILD_CMD	command	Full release build command (if it ships binaries)
+RELEASE_BUILD_CMD	command	Full release build command (if binaries)
 REPORT_SHAPE	local	claude/skills/_skill-template/SKILL.md
 REQUIREMENT	local	docs/DOMAIN.md
 REQUIREMENTS	local	docs/DEPLOY.md, root/README.md
@@ -214,11 +218,13 @@ STEP_2_INSTRUCTIONS	local	claude/skills/_skill-template/SKILL.md
 STEP_2_TITLE	local	claude/skills/_skill-template/SKILL.md
 STOP_CONDITION	local	claude/skills/_skill-template/SKILL.md
 TARGET	local	docs/adr.md
+TARGET_ARCHITECTURE	decision	Retrofit only: where the code should go and the order of moves, as a short list
 TECH_1	local	root/README.md
 TECH_1_URL	local	root/README.md
 TECH_2	local	root/README.md
 TECH_2_URL	local	root/README.md
 TERM	local	docs/DOMAIN.md
+TESTED_ON	derived	One honest sentence: "Supported and tested: <where the checks ran>; expected to work, not tested: <the others>"
 TEST_CMD	command	Full command that runs every test suite
 TEST_TOOL	local	docs/ARCH.md
 TITLE	local	docs/adr.md
@@ -235,7 +241,7 @@ UI_LANGUAGE	answer	Language of UI text (UI only)
 UPDATE_CMD	decision	The command a user runs to move to a newer version
 URL	local	root/README.md
 USAGE_EXAMPLE	derived	One or two real invocations or calls; nothing to run yet at bootstrap: say what is planned
-USER_INSTALL_CMD	decision	The command a user runs to install it, from the distribution decision; not published yet: the command it will have, said as such, or leave the line out
+USER_INSTALL_CMD	decision	The command a user runs to install it, from the distribution decision; not published yet: write the command the project will have and say it is not published yet
 VALUE	local	docs/DESIGN.md, docs/adr.md
 VAR	local	docs/DEPLOY.md
 WAIT	local	docs/module-SUMMARY.md

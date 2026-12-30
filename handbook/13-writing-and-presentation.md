@@ -101,12 +101,12 @@ A README is for humans. It is consistent across projects so readers know where t
 | Name and pitch (centered) | One sentence on what it is, ending with the core tech as links ("built with X and Y") | Never |
 | Nav (centered) | Anchor links separated by `•` | Never; drop the links of deleted sections |
 | About | Feature bullets, each with a **bold key phrase** | Never |
-| Setup | Requirements, the install command when users install it, the commands to work on the code, how to run the tests and list the commands; a Services URL table | Never. The install line goes when nobody installs it; Services when nothing is served |
-| Usage | How its users run it: a command, an import, a first call | It has no users running it directly (a hosted product people open in a browser) |
+| Setup | Requirements, the install command when users install it, the commands to work on the code, how to run the tests and list the commands; a Services URL table | Never. The install line goes when nobody installs it; the help line when the entry point has no help command; Services without the `services` condition (no local database or service) |
+| Usage | How its users run it themselves: a command, an import, a first call | People open it in a browser (a hosted product, a single-page app, a static site) |
 | Production | One or two lines on how it reaches its users (hosting, a registry, release binaries); the rest lives in `docs/DEPLOY.md` | The `deployed` condition does not hold |
 | Architecture | Short tree plus 2 to 5 rules, link to ARCH | Never; two lines are enough at size S |
 | Tools | Grouped by `#####` headings, each item `- [Name](url) (role)` | A group with no tool (no "Data" group when it stores no data) |
-| Author | Signature and license line | The author line when the handle is unknown; the license line with no license chosen |
+| Author | Signature and license line | With the handle unknown the author line is the name alone; the license line goes with no license chosen; the whole section, and its nav link, without an author and a license |
 
 **At bootstrap** little works yet. The README says so:
 
@@ -115,13 +115,13 @@ A README is for humans. It is consistent across projects so readers know where t
 | About | What exists today (the skeleton, the checks, the docs) and, under a "Planned" lead-in, what the roadmap or Next list promises. Never a planned feature in the present tense |
 | Setup | Only commands that run today |
 | Usage | The command or call that works today, even if it only prints help; what is only planned is said as planned |
-| Install and Production | The command the project will have. When it names a repository or registry entry that does not exist yet, say so in one line, or leave the line out until it is published |
+| Install and Production | An install or publish command that does not exist yet (the repository or the registry entry is not there): write the command the project will have and say it is not published yet. This is the one statement of the rule; the templates and `placeholders.tsv` repeat it word for word |
 
 Notes:
 
 - No badges by default. Add them only if they carry information (CI status for a library).
 - First person is fine for personal projects.
-- The README lists the agent setup as a dev tool ("Claude Code review agents") when it is part of how the project is built.
+- At sizes M and L the README lists the agent setup as a dev tool ("Claude Code review agents"). At S it does not.
 - The README must match reality: if it says a hook runs tests, the hook must run tests. The docs reviewer checks this.
 
 > Origin: the same template appears in frog-devland, magista-rpg, vee, blocari-cms, my-portfolio and both private projects.

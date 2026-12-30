@@ -23,12 +23,12 @@ If the brief names a base commit, use it in place of `{{MAIN_BRANCH}}`; if it sa
 
 ## Checklist
 
-1. (if laws or contracts apply) **Rule sources**: the change agrees with {{RULE_SOURCES}} (laws, policies, contracts listed in `docs/DOMAIN.md`).
-2. (if the domain has states) **State machine**: transitions use the pure rules that `docs/DOMAIN.md` names and are enforced in the service layer, not only at the edge.
+1. **Rule sources**, where laws, contracts or policies apply: the change agrees with the sources listed in `docs/DOMAIN.md` ({{RULE_SOURCES}}).
+2. **State machine**, where the domain has states: transitions use the pure rules that `docs/DOMAIN.md` names and are enforced where `docs/ARCH.md` says the rules live, not only at the edge.
 3. **Invariants**: e.g. `{{INVARIANT}}` holds after every write path.
 4. (if roles) **Permissions per role** match the domain (who may do what, at which state). Whether the check is enforced and cannot be bypassed is the security reviewer's item.
 5. (if a database) **Numbers shown vs database**: for every total, count or status the project shows, run a **read-only** query and compare (e.g. `{{DB_READONLY_CMD}} -c "SELECT ..."`). Only `SELECT`; never write. If the database is not reachable, do not start it: report that the comparison was not run.
-6. (if a cache) **Cache**: writes invalidate every cache entry or tag of the pages that show the changed data.
+6. **Cache**, where the code caches anything: writes invalidate every cache entry or tag of the pages that show the changed data.
 7. **Copy**: correct domain terms, no promises the system cannot keep, no competitor mentions.
 
 ## Report

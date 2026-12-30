@@ -44,8 +44,8 @@ Run the playbook's phases in order. Before each phase, read the sections its **R
 
 Rules that hold in every phase:
 
-- **Copy exactly the manifest rows that hold** for the size and conditions, no more. Fill every placeholder from the source `placeholders.tsv` names, the same value in every file. Delete the `TEMPLATE:` comment, what each marker that does not apply covers (`(M+)`, `(S only)`, `(UI only)`, `(if ...)`: the line or table row it starts, or the whole section when it stands alone under a heading), then the markers.
-- Templates are written web-first. Where a line does not fit the stack and has no marker, write what this project does or delete it. Never leave a statement that is false for the project.
+- **Copy exactly the manifest rows that hold** for the size and conditions, no more. Fill every placeholder from the source `placeholders.tsv` names, the same value in every file. Delete the `TEMPLATE:` comment, what each marker that does not apply covers (`(M+)`, `(S only)`, `(UI only)`, `(if ...)`: the line, list item or table row it starts, or the whole section when it stands alone under a heading), then the markers.
+- Where a line does not fit the project and has no marker, write what this project does or delete it. Never leave a statement that is false for the project.
 - Settings are generated: `make-settings.sh --allow "<safe command, exactly as run>" ... > .claude/settings.json`.
 - Write in the languages decided in phase 0. Never use the em dash character in generated text.
 - Phase 8 runs in the playbook's order: checks, README and license, `verify.sh`, checks again if files changed, checklist, stamp sealed last, commit, clean-clone check (a failure there is fixed by amending the unpublished bootstrap commit).

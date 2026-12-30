@@ -23,7 +23,8 @@ If the brief names a base commit, use it in place of `{{MAIN_BRANCH}}`; if it sa
 
 The brief says which checks ran on this exact diff and how they ended. Trust a result it reports; run a check yourself only when the brief does not cover it:
 
-- `{{LINT_CMD}}`, `{{TEST_CMD}}` and `{{BUILD_CMD}}`.
+- `{{LINT_CMD}}` and `{{TEST_CMD}}`.
+- (if there is something to build) `{{BUILD_CMD}}`.
 - (if a formatter) `{{FORMAT_CHECK_CMD}}`.
 - (if a separate type check) `{{TYPECHECK_CMD}}`.
 - (UI only) `{{E2E_CMD}}` only if the app is already up (`{{HEALTH_URL}}` responds). If it is not up, do not start it: report that e2e was not run and why.
@@ -31,14 +32,16 @@ The brief says which checks ran on this exact diff and how they ended. Trust a r
 
 ## Step 2: review
 
-1. **Architecture**: the layering, dependency and unit rules of `docs/ARCH.md` (thin entries, business rules in services, one public surface per unit).
+1. **Architecture**: the layering, dependency and unit rules of `docs/ARCH.md` (thin entries, business rules where `docs/ARCH.md` says they live, one public surface per unit).
 2. **Rules**: the code follows `docs/RULES.md` (comments, untyped escapes, naming, import order).
 3. **Correctness**: error paths, off-by-one, empty and extreme values and, where the code has them, races, stale state, time zones and text encodings.
-4. **Tests**: every behavior covered (with roles, also the denied path of every permission); say exactly which test is missing.
-5. (UI only) **Layout tests**: flag tests that only measure layout (visual fidelity is human-validated).
-6. **Dead code and lies**: unused exports, comments or docs that no longer match the code.
-7. **Business rules leaking** out of the service layer, into entries, views or callers.
-8. **Docs changed with the behavior**: the docs that describe what changed, and the decision log, are in the same change. Wording, size and duplication belong to the docs reviewer when one is installed.
+4. **Input handling**, where the code takes paths or starts processes: a path from input is resolved and kept inside the allowed root; a child process is started with an argument list and no shell, with a timeout and its exit code checked. The security reviewer owns this when one is installed.
+5. **Tests**: every behavior covered; say exactly which test is missing.
+6. (if roles) **Denied paths**: every permission has a test for the denied path.
+7. (UI only) **Layout tests**: flag tests that only measure layout (visual fidelity is human-validated).
+8. **Dead code and lies**: unused exports, comments or docs that no longer match the code.
+9. **Business rules leaking** out of where `docs/ARCH.md` says they live, into entries, views or callers.
+10. **Docs changed with the behavior**: the docs that describe what changed, and the decision log, are in the same change. Wording, size and duplication belong to the docs reviewer when one is installed.
 
 ## Report
 

@@ -1,4 +1,4 @@
-<!-- TEMPLATE: public README for humans (English). Target: /README.md. Fill placeholders. Delete the lines whose marker does not apply (on a heading, the whole section), then the markers; when a section goes, its link in the navigation goes too. The subtitle names one or two main technologies: with one, cut from " and" to the closing "</a>". At bootstrap little runs yet: USAGE_EXAMPLE says what is planned, and USER_INSTALL_CMD is the command the project will have (it may name a repository or registry entry that does not exist yet: say so in one line, or leave that line out until it is published). Production is one or two lines on how it reaches its users (hosting, a registry, release binaries); the rest lives in docs/DEPLOY.md. Delete this comment. See handbook/13-writing-and-presentation.md. -->
+<!-- TEMPLATE: public README for humans (English). Target: /README.md. Fill placeholders. Delete the lines whose marker does not apply (on a heading, the whole section), then the markers; when a section goes, its link in the navigation goes too. The subtitle names one or two main technologies: with one, cut from " and" to the closing "</a>". Author: keep one of the two author lines, the one with the handle when it is known. Without an author and a license, delete the Author section and its nav link. At bootstrap little runs yet: USAGE_EXAMPLE says what is planned. An install or publish command that does not exist yet: write the command the project will have and say it is not published yet. Production is one or two lines on how it reaches its users (hosting, a registry, release binaries); the rest lives in docs/DEPLOY.md. Delete this comment. See handbook/13-writing-and-presentation.md. -->
 (if a logo) <p align="center"><img src="{{LOGO_PATH}}" alt="{{PROJECT_NAME}}" width="160" /></p>
 
 <h1 align="center">{{PROJECT_NAME}}</h1>
@@ -31,7 +31,8 @@ Requirements: {{REQUIREMENTS}}.
 {{SETUP_COMMANDS}}
 ```
 
-Run `{{TEST_CMD}}` to run the tests, and `{{HELP_CMD}}` to list all commands.
+Run `{{TEST_CMD}}` to run the tests.
+(if the entry point has a help command) Run `{{HELP_CMD}}` to list all commands.
 
 ### Services
 
@@ -43,7 +44,7 @@ Run `{{TEST_CMD}}` to run the tests, and `{{HELP_CMD}}` to list all commands.
 
 ## Usage
 
-(if it is run by its users: CLI, library, app)
+(if its users run it themselves: CLI, library, script)
 
 ```bash
 {{USAGE_EXAMPLE}}
@@ -88,6 +89,8 @@ Full details in `docs/ARCH.md`.
 - (M+) [Claude Code](https://claude.com/claude-code) (parallel review agents and project skills)
 
 ## Author
+
+**made by {{AUTHOR_NAME}}**
 
 (if the author handle is known) **made by {{AUTHOR_HANDLE}} | {{AUTHOR_NAME}}**
 

@@ -2,7 +2,7 @@
 name: review-change
 description: Review one change with parallel specialist reviewers, fix confirmed findings, prepare the environment and ask the owner for approval. Use after verify passes, before the commit of a feature or fix ("review this", "ready to ship?"). Do not use to close a whole roadmap stage (that is /close-stage).
 ---
-<!-- TEMPLATE: project skill. Target: .claude/skills/review-change/SKILL.md. Fill the reviewers, delete the lines whose marker does not apply (on a heading, the whole section), then the markers and this comment. See handbook/07-review-agents.md. -->
+<!-- TEMPLATE: project skill. Target: .claude/skills/review-change/SKILL.md. Fill the reviewers, delete the lines whose marker does not apply (on a heading, the whole section), then the markers and this comment; renumber the steps after deleting a section. See handbook/07-review-agents.md. -->
 # Review change
 
 Skip only for docs-only changes, and say that you skipped it.
@@ -47,4 +47,6 @@ Then ask approve / adjust. **Do not commit or report the change as finished befo
 
 ## Next
 
-(if the project uses PRs) After the commit, before any push that opens or updates a PR: the `pr-review` skill.
+(if the project uses PRs)
+
+After the commit, before any push that opens or updates a PR: the `pr-review` skill.

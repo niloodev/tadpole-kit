@@ -193,8 +193,8 @@ Template: [`../templates/docs/DESIGN.md`](../templates/docs/DESIGN.md). Always l
 
 | Section | Content |
 |---|---|
-| Source | With a design source: the design file link or prototype package path. Without one: "designed in this doc" |
-| Node map | With a design source: design node, screen, code path, stage. Otherwise a screen map: screen, code path, stage |
+| Source | With a design source: the design file link or prototype package path. Without one: "designed by the agent" |
+| Screen map | Only with a design source: design node, screen or component, stage. Without one the doc has no screen map |
 | Tokens | Table: token, value, use, contrast notes |
 | Recipes | Card, list row, form field, empty state |
 | Charts | Palette, never color alone, table alternative |
@@ -202,6 +202,8 @@ Template: [`../templates/docs/DESIGN.md`](../templates/docs/DESIGN.md). Always l
 | Accessibility | Mandatory rules |
 | Performance mode | What it disables |
 | Skeletons | Rules |
+
+The template carries Source, Tokens, Screen map, Accessibility, Robust data and Skeletons. Add the other rows as sections when the project has them.
 
 ## 12. Non-web stacks
 

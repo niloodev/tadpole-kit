@@ -20,7 +20,7 @@ The single home for scope. Building anything listed under "Out of scope" needs a
 
 ## Glossary
 
-(if the domain has them)
+(if the domain has its own vocabulary)
 
 Terms the code, the docs and any text shown to users must use.
 
@@ -38,7 +38,7 @@ Terms the code, the docs and any text shown to users must use.
 
 ## Entities and invariants
 
-(if the domain has them)
+(if the domain has entities with invariants)
 
 What must always hold for each entity.
 
@@ -52,4 +52,4 @@ What must always hold for each entity.
 |---|---|---|---|
 | {{STATE_A}} | {{STATE_B}} | {{REQUIREMENT}} | {{ROLE}} |
 
-Transitions are pure functions in `{{CODE_PATH}}` and are enforced in the service layer.
+Transitions are pure functions in `{{CODE_PATH}}` and are enforced where `docs/ARCH.md` says the rules live.

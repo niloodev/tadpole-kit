@@ -484,12 +484,13 @@ At bootstrap there is no code yet: configure the enforcement the stack allows no
 
 - The UI sections of this chapter apply as written.
 - `core/services` are plain modules the features call; `core/models` are adapters over browser storage or a third-party API, behind an interface so tests pass a fake.
-- With roles: the service checks them so the UI stays consistent, but nothing in the browser is a security boundary ([11](11-security-baseline.md#1-authorization)). Say so in `docs/ARCH.md`.
+- With roles: the service checks them so the UI stays consistent, but nothing in the browser is a security boundary ([11](11-security-baseline.md#1-authorization)). Say so in `docs/SECURITY.md`.
 
 ### CLI
 
 - **One command:** ENTRY is `main` (parse arguments, call the core, print, exit). **Several commands:** one function or file per command, listed in a command table; `cmd/<command>/` only when the stack's convention asks for it.
 - **Single package or crate:** a library target (the core) and a binary target (the entry) where the stack has both (`src/lib.rs` and `src/main.rs`; a package and its `__main__.py`).
+- The entry may open what the user named (files, standard input) and pass it in; rules never open anything themselves.
 - The entry maps the core's errors to exit codes and to catalog messages on stderr ([envelope](#envelope-and-error-catalog)).
 - Output formatting is the "view": keep it separate from logic so `--json` is trivial.
 - Agent-aware: detect a missing TTY and take a non-interactive path instead of prompting.
